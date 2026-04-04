@@ -58,7 +58,7 @@ class Sapata_Isolada:
 
         return S_est
 
-    def dimensoes_da_sapata(self, a: float, b: float, S_est: float, balanco_igual: bool = True, R: float = 1) -> tuple[float, ...]:
+    def base_da_sapata(self, a: float, b: float, S_est: float, balanco_igual: bool = True, R: float = 1) -> tuple[float, ...]:
         """Detalhamento da sapata (dimensões em planta)
 
         Args:
@@ -66,13 +66,15 @@ class Sapata_Isolada:
             b (float): lado 2 do pilar em metros.
             S_est (float): área estimada da sapata em metros quadrados.
             balanco_igual (bool): define se os balanços são iguais nas duas direções.
-            R (float): relação entre A / B, com valores entre 1 e 3.
+            R (float): razão entre os lados 1 e 2 (A / B), com valores entre 1 e 3.
 
         Returns:
             tuple[float, ...]:
                 A (lado 1 da sapata em metros),
                 B (lado 2 da sapata em metros),
-                S_sap (área da sapata em metros quadrados).
+                S_sap (área da sapata em metros quadrados),
+                c_a (balanço do lado 1 da sapata em metros),
+                c_b (balanço do lado 2 da sapata em metros).
         """
         if balanco_igual:
             B = (b - a) / 2 + math.sqrt(math.pow(b - a, 2) / 4 + S_est)
@@ -100,9 +102,12 @@ class Sapata_Isolada:
                 A = 0.6
             S_sap = A * B
 
-        return A, B, S_sap
+        c_a = (A - a) / 2
+        c_b = (B - b) / 2
 
-    def
+        return A, B, S_sap, c_a, c_b
+
+    def altura_da_sapata(self):
 
 
 
