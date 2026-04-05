@@ -107,8 +107,71 @@ class Sapata_Isolada:
 
         return A, B, S_sap, c_a, c_b
 
-    def altura_da_sapata(self):
+    def altura_da_sapata_rigida(self, A: float, B: float, a: float, b: float) -> tuple[float, ...]:
+        """Cálculo da altura da sapata, considerando-a como sapata rígida
+        Args:
+            A (float): lado 1 da sapata em metros.
+            B (float): lado 2 da sapata em metros.
+            a (float): lado 1 do pilar em metros.
+            b (float): lado 2 do pilar em metros.
+            cobrimento (float): cobrimento da armadura da sapata em metros.
+            bitola_1 (float): diâmetro das barras de aço do lado 1 da sapata em metros.
+            bitola_2 (float): diâmetro das barras de aço do lado 2 da sapata em metros.
+            bf (float): comprimento do colarinho, apoio da forma do pilar, em metros.
+        Returns:
+            tuple[float, ...]:
+                H (limite de rígidez),
+                h (altura da sapata em metros),
+                d (altura útil da sapata em metros),
+                h1 (altura da inclinação da parte superior da sapata em metros),
+                h0 (altura das faces verticais nas extremidades da sapata em metros),
+                alfa (ângulo da superfície inclinada da sapata em graus).
+        """
+        H = max((A - a) / 3, (B - b) / 3)
+        if H % 0.05 > 0:
+            h = (H // 0.05) * 0.05 + 0.05
+        else:
+            h = H
+        d = h - cobrimento - max(bitola_1, bitola_2) / 2
+        if d % 0.05 > 0:
+            d = (d // 0.05) * 0.05
 
+        h1 = (min(B1 - b1, B2 - b2) - 2 * bf) * math.tan(math.radians(30)) / 2
+        h0 = max(h / 3, 0.2, h - h1)
+        if h0 % 0.05 > 0:
+            h0 = (h0 // 0.05) * 0.05 + 0.05
+        h1 = h - h0
+        alfa = math.degrees(math.atan(h1 * 2 / (min(B1 - b1, B2 - b2) - 2 * bf)))
+
+        return H, h, d, h0, h1, alfa
+
+    def ancoragem_pilar(self, aco: int = 500):
+        """Cálculo da ancoragem
+        Args:
+            aco (int): resistência do aço estrutural em MPa.
+        Returns:
+            tuple[float, ...]:
+                eta_1 (parâmetro que considera a rugosidade da barra de aço),
+                eta_2 (parâmetro que considera a posição da barra na peça),
+                eta_3 (parâmetro que considera o diâmetro da barra)
+        """
+
+        # resistência de aderência
+        if aco == 500:
+            eta_1 = 2.25
+        else:
+            eta_1 = 1.0
+        # boa aderência
+        n_2 = 1
+        # tamanho da bitola
+        if bitola < 32:
+            n_3 = 1
+        else:
+            n_3 = (132 - bitola) / 100
+        # tensão última de aderência
+        f_bd = n_1 * n_2 * n_3 * self.f_ctd
+        # comprimento de ancoragem básico
+        return arredondar(max(bitola * self.f_yd * 10 / (4 * f_bd), 25 * bitola)/10)
 
 
 
