@@ -1,20 +1,21 @@
-#Geral
+# geral
+import tkinter
+import ttkthemes
+
+# para ícone
+import os
+import sys
+from PIL import Image, ImageTk
+"""
 import tkinter as tk
 from tkinter import ttk, font, filedialog, messagebox
 from ttkthemes import ThemedTk
 import json
-import os
-import sys
-#Para ícone
-from PIL import Image, ImageTk
-
-#Arquivos do programa
-
+"""
+# arquivos do programa
+import Interface_inicial, Configuracao_menus
 
 #Variáveis importantes
-root = None
-arquivo_dados = None
-caminho_arquivo_salvo = None
 """ Listas de unidades
 unidade_comprimento = ('m', 'cm', 'mm')
 unidade_forca = ('N', 'kN')
@@ -26,14 +27,13 @@ unidades_atuais = {"comprimento": "cm", "força": "kN", "momento": "kN.cm", "ten
 
 def principal() -> None:
     # criar janela
-    root = ThemedTk()
+    root = ttkthemes.ThemedTk()
     root.title("SapCalc")
     root.geometry("1280x720+10+10")
     root.resizable(False, False)
-
     # definir o ícone do app
     def recurso_caminho(caminho):
-        """Retorna caminho absoluto, compatível com o executável"""
+        # Retorna caminho absoluto, compatível com o executável
         try:
             caminho_base = sys._MEIPASS
         except AttributeError:
@@ -44,7 +44,20 @@ def principal() -> None:
     icone = ImageTk.PhotoImage(imagem)
     root.iconphoto(True, icone)
 
-    #Roda continuamente o programa
+    # definir outros itens
+    Configuracao_menus.barra_de_menu(root)
+    Configuracao_menus.estilos(root, True)
+    Configuracao_menus.unidades(root, True)
+
+    #definir os atalhos
+    """
+    root.bind("<Control-s>", lambda event: salvar(False))
+    root.bind("<Control-S>", lambda event: salvar(False))
+    root.bind("<Return>", lambda event: avancar(root))
+    root.bind("<KP_Enter>", lambda event: avancar(root))"""
+
+    # rodar continuamente o programa
+    Interface_inicial.tela_de_inicio(root)
     root.mainloop()
 
 if __name__ == '__main__':
