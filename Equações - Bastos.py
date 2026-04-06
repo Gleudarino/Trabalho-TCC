@@ -210,7 +210,7 @@ class Sapata_Isolada:
                 x_A (distância da seção de referência S_1A à extremidade da sapata),
                 x_B (distância da seção de referência S_1B à extremidade da sapata),
                 M_1Ad (momento fletor na seção de referência S_1A),
-                M_1Bd (momento fletor na seção de referência S_1B).
+                M_1Bd (momento fletor na seção de referência S_1B),
                 "aumente a área da sapata" (caso seja necessário aumentar a área da sapata),
                 "aumente a altura da sapata" (caso seja necessário aumentar a altura da sapata).
 
@@ -235,43 +235,61 @@ class Sapata_Isolada:
         else:
             raise NotImplementedError
 
-    def armadura_de_flexao(self, M_1Ad, M_1Bd, d, f_yk, gama_s) -> tuple[float, ...]:
+    def armadura_de_flexao(self, M_1Ad: float, M_1Bd: float, d: float, f_yk: int, A: float, B: float, cobrimento: float, bitola_1: float, bitola_2: float, h0: float, l_b_sap_A: float, l_b_sap_B: float, gama_s: float = 1.15) -> tuple[float, ...]:
         """Cálculo da armadura de flexão
 
         Args:
+            M_1Ad (float): momento fletor na seção de referência S_1A.
+            M_1Bd (float): momento fletor na seção de referência S_1B.
+            d (float): altura da sapata em metros.
+            f_yk (int): resistência característica ao escoamento do aço.
+            A (float): lado 1 da sapata em metros.
+            B (float): lado 2 da sapata em metros.
+            cobrimento (float): cobrimento da armadura da sapata em metros.
+            bitola_1 (float): diâmetro das barras de aço do lado 1 da sapata em metros.
+            bitola_2 (float): diâmetro das barras de aço do lado 2 da sapata em metros.
+            h0 (float): altura das faces verticais nas extremidades da sapata em metros.
+            l_b_sap_A (float): comprimento de ancoragem para a barra da sapata do lado 1 em metros.
+            l_b_sap_B (float): comprimento de ancoragem para a barra da sapata do lado 2 em metros.
+            gama_s (float, optional): coeficiente de ponderação da segurança aplicado à resistência do aço.
 
+        Returns:
+            tuple[float, ...]:
         """
         # área da armadura
-        A_sA = M_1Ad / (0.85 * d * f_yk / gama_s)            # comprimento de A, distribuída ao longo de B
-        A_sB = M_1Bd / (0.85 * d * f_yk / gama_s)            # comprimento de B, distribuída ao longo de A
+        A_sA = M_1Ad / (0.85 * d * f_yk / gama_s)            # comprimento em A, distribuída ao longo de B
+        A_sB = M_1Bd / (0.85 * d * f_yk / gama_s)            # comprimento em B, distribuída ao longo de A
 
         # área de armadura por metro de largura
         Tx_A = A_sA / ((B - 2 * cobrimento) / 100)
         Tx_B = A_sB / ((A - 2 * cobrimento) / 100)
 
         # número de barras
-        area_bitola = ((bitola_sapata /10 / 2) ** 2) * pi
-        barras_A = A_sA / area_bitola
-        barras_B = A_sB / area_bitola
+        S_bit_1 = math.pow(bitola_1 / 2, 2) * math.pi   # em metros quadrados
+        S_bit_2 = math.pow(bitola_2 / 2, 2) * math.pi   # em metros quadrados
+        barras_A = A_sA / S_bit_1
+        barras_B = A_sB / S_bit_2
 
         if barras_A % 1 > 0:
-            barras_A = int((barras_A // 1) + 1)
+            barras_A = barras_A // 1 + 1
         if barras_B % 1 > 0:
-            barras_B = int((barras_B // 1) + 1)
+            barras_B = barras_B // 1 + 1
 
         # taxa de armadura
-        rho_A = barras_A * area_bitola / (100 * d)
-        rho_B = barras_B * area_bitola / (100 * d)
+        rho_A = barras_A * S_bit_1 / d
+        rho_B = barras_B * S_bit_2 / d
 
+        # espaçamento
         s_A = (B - 2 * cobrimento) / barras_A
         s_B = (A - 2 * cobrimento) / barras_B
 
-        s_A = ((s_A // 0.5) + 1) / 2
-        s_B = ((s_B // 0.5) + 1) / 2
+        # ancoramento
+        gancho_A_v = ((h0 - 2 * cobrimento - bitola_1) // 0.05) * 0.05
+        gancho_A_incl = ((l_b_sap_A - gancho_A_v) // 0.05) * 0.05 + 0.05
+        gancho_B_v = ((h0 - 2 * cobrimento - bitola_2) // 0.05) * 0.05
+        gancho_B_incl = ((l_b_sap_B - gancho_B_v) // 0.05) * 0.05 + 0.05
 
-        l_b_sap = ancoragem(bitola_sapata)/10
-        gancho_vert = int((h_0 - 2 * (cobrimento + bitola_sapata/20))//1)
-        gancho_incl = int((l_b_sap - gancho_vert)//1 + 1)
+        return A_sA, A_sB, Tx_A, Tx_B, S_bit_1, S_bit_2, barras_A, barras_B, rho_A, rho_B, s_A, s_B, gancho_A_v, gancho_A_incl, gancho_B_v, gancho_B_incl
 
 
 
