@@ -13,7 +13,7 @@ from ttkthemes import ThemedTk
 import json
 """
 # arquivos do programa
-import Interface_inicial, Configuracao_menus
+import Interface_inicial, Configuracao_menus, Salvar_carregar
 
 #Variáveis importantes
 """ Listas de unidades
@@ -31,6 +31,7 @@ def principal() -> None:
     root.title("SapCalc")
     root.geometry("1280x720+10+10")
     root.resizable(False, False)
+
     # definir o ícone do app
     def recurso_caminho(caminho):
         # Retorna caminho absoluto, compatível com o executável
@@ -50,14 +51,16 @@ def principal() -> None:
     Configuracao_menus.unidades(root, True)
 
     #definir os atalhos
-    """
-    root.bind("<Control-s>", lambda event: salvar(False))
-    root.bind("<Control-S>", lambda event: salvar(False))
-    root.bind("<Return>", lambda event: avancar(root))
-    root.bind("<KP_Enter>", lambda event: avancar(root))"""
+    root.bind("<Control-s>", lambda event: Salvar_carregar.salvar(False))
+    root.bind("<Control-S>", lambda event: Salvar_carregar.salvar(False))
+    #root.bind("<Return>", lambda event: avancar(root))
+    #root.bind("<KP_Enter>", lambda event: avancar(root))
+
+    def inicio() -> None:
+        Interface_inicial.tela_de_inicio(root)
 
     # rodar continuamente o programa
-    Interface_inicial.tela_de_inicio(root)
+    inicio()
     root.mainloop()
 
 if __name__ == '__main__':
