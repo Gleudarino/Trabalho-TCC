@@ -1,10 +1,5 @@
 # geral
-import tkinter
-import ttkthemes
-
-# para ícone
-import os
-import sys
+import ttkthemes, os, sys
 from PIL import Image, ImageTk
 """
 import tkinter as tk
@@ -12,8 +7,9 @@ from tkinter import ttk, font, filedialog, messagebox
 from ttkthemes import ThemedTk
 import json
 """
+
 # arquivos do programa
-import Interface_inicial, Configuracao_menus, Salvar_carregar
+import Interface_inicial, Sistema_menu, Sistema_validacao, Sistema_traducao
 
 #Variáveis importantes
 """ Listas de unidades
@@ -46,20 +42,17 @@ def principal() -> None:
     root.iconphoto(True, icone)
 
     # definir outros itens
-    Configuracao_menus.barra_de_menu(root)
-    Configuracao_menus.estilos(root, True)
-    Configuracao_menus.unidades(root, True)
 
-    #definir os atalhos
-    root.bind("<Control-s>", lambda event: Salvar_carregar.salvar(False))
-    root.bind("<Control-S>", lambda event: Salvar_carregar.salvar(False))
-    #root.bind("<Return>", lambda event: avancar(root))
-    #root.bind("<KP_Enter>", lambda event: avancar(root))
-
-    def inicio() -> None:
-        Interface_inicial.tela_de_inicio(root)
 
     # rodar continuamente o programa
+    def inicio() -> None:
+        tradutor = Sistema_traducao.Tradutor("pt")
+
+        Sistema_menu.barra_de_menu(root, tradutor, True)
+        Sistema_menu.estilos(root, True)
+        Sistema_menu.unidades(root, True)
+
+        Interface_inicial.Tela_de_inicio(root, tradutor)
     inicio()
     root.mainloop()
 

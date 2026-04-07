@@ -1,0 +1,11 @@
+{
+	"tela_inicio": {
+		"boas_vindas": "Bem-vindo(a) ao SapCalc!",
+		"espaco_branco": "\n",
+		"arquivo": "Arquivo:",
+		"formato": ".json",
+		"avancar": "Avançar",
+		"quantidade": "Quantidade:",
+		"sapata": "Sapata"
+	}
+}

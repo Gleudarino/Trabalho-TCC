@@ -5,45 +5,55 @@ from typing import Any
 
 
 #Fontes globais
-fontes_disponiveis = None
-fonte_titulo = None
-fonte_titulo_local = None
-fonte_padrao = None
-fonte_padrao_negrito = None
+tradutor: Any
+fontes_disponiveis = Any
+fonte_titulo = Any
+fonte_titulo_local = Any
+fonte_padrao = Any
+fonte_padrao_negrito = Any
 
 #Estilos globais
-estilo = None
-estilo_atual = None
-estilos_disponiveis = None
+estilo = Any
+estilo_atual = Any
+estilos_disponiveis = Any
 
 
 # centro de menus
-def barra_de_menu(root) -> None:
-    #cria a barra de menu
+def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
+    global tradutor
+    tradutor = traducao
+    # definir atalhos e configurações
+
+    # criar a barra de menu
     barra_menu = tkinter.Menu(root)
     root.config(menu=barra_menu)
 
-    #cria os menus
-    arquivo = tkinter.Menu(barra_menu, tearoff=0)
-    arquivo.add_command(label='Novo')
-    arquivo.add_command(label='Abrir')
-    arquivo.add_command(label='Salvar     Ctrl+S')
-    arquivo.add_command(label='Salvar como...')
-    arquivo.add_separator()
-    arquivo.add_command(label='Sair', command=root.quit)
-    barra_menu.add_cascade(label='Arquivo', menu=arquivo)
+    # criar os menus
+    menu_arquivo = tkinter.Menu(barra_menu, tearoff=0)
+    menu_arquivo.add_command(label='Novo')
+    menu_arquivo.add_command(label='Abrir')
+    menu_arquivo.add_command(label='Salvar     Ctrl+S')
+    menu_arquivo.add_command(label='Salvar como...')
+    menu_arquivo.add_separator()
+    menu_arquivo.add_command(label='Sair', command=root.quit)
+    barra_menu.add_cascade(label='Arquivo', menu=menu_arquivo)
 
-    editar = tkinter.Menu(barra_menu, tearoff=0)
-    editar.add_command(label='Unidades', command=lambda: unidades(root))
-    editar.add_command(label='Estilos', command=lambda: estilos(root))
-    barra_menu.add_cascade(label='Editar', menu=editar)
+    menu_editar = tkinter.Menu(barra_menu, tearoff=0)
+    menu_editar.add_command(label='Unidades', command=lambda: unidades(root))
+    menu_editar.add_command(label='Estilos', command=lambda: estilos(root))
+    barra_menu.add_cascade(label='Editar', menu=menu_editar)
 
-    ajuda = tkinter.Menu(barra_menu, tearoff=0)
-    ajuda.add_command(label='Ajuda', command=lambda: assistencia(root))
-    ajuda.add_command(label='Glossário', command=lambda: glossario(root))
-    ajuda.add_separator()
-    ajuda.add_command(label='Sobre', command=lambda: sobre(root))
-    barra_menu.add_cascade(label='Ajuda', menu=ajuda)
+    menu_idioma = tkinter.Menu(menu_editar, tearoff=0)
+    menu_idioma.add_command(label="Português", command=lambda: tradutor.mudar_idioma("pt"))
+    menu_idioma.add_command(label="English", command=lambda: tradutor.mudar_idioma("en"))
+    menu_editar.add_cascade(label='Idioma', menu=menu_idioma)
+
+    menu_ajuda = tkinter.Menu(barra_menu, tearoff=0)
+    menu_ajuda.add_command(label='Ajuda', command=lambda: assistencia(root))
+    menu_ajuda.add_command(label='Glossário', command=lambda: glossario(root))
+    menu_ajuda.add_separator()
+    menu_ajuda.add_command(label='Sobre', command=lambda: sobre(root))
+    barra_menu.add_cascade(label='Ajuda', menu=menu_ajuda)
 
 
 #define posição e ícones para janelas
@@ -227,10 +237,10 @@ def estilos(root, inicializando: bool = False) -> None:
         frame3.grid_columnconfigure(2, weight=1)
 
         # Atualiza os exemplos
-        def alteracoes(event):
+        def alteracoes(_event):
             # tema
             novo_tema = selecao_tema.get()
-            estilo.theme_use(selecao_tema.get())
+            estilo.theme_use(novo_tema)
 
             # fonte
             nova_fonte = selecao_fonte.get()
@@ -264,31 +274,3 @@ def estilos(root, inicializando: bool = False) -> None:
 
         selecao_tema.bind("<<ComboboxSelected>>", alteracoes)
         selecao_fonte.bind("<<ComboboxSelected>>", alteracoes)
-
-
-
-#define caracteres permitidos
-def validar_texto(texto: str) -> bool:
-    # símbolos proibidos
-    proibido: list[str] = ['<', '>', ':', '"', '/', '|', '*', '?', '\\']
-    for simbolo in proibido:
-        if simbolo in texto:
-            return False
-    else:
-        return True
-
-#define números permitidos
-def validar_numero(texto: str) -> bool:
-    # proibe espaços
-    if " " in texto:
-        return False
-    # permite vazio e símbolo de menos
-    if texto == "" or texto == "-":
-        return True
-    # tenta transformar em float
-    try:
-        float(texto)
-        return True
-    except ValueError:
-        return False
-
