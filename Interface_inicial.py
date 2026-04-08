@@ -53,8 +53,9 @@ class Tela_de_inicio:
             dados.update({f'sapata_{i + 1}': sapatas[i]})
 
         # avança para coleta de dados
+        print(dados)
         self.tela_inicio.destroy()
-        Interface_barra_lateral.tela_barra_lateral(self.root, dados)
+        Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, dados)
         Interface_dados.tela_de_dados(self.root, dados)
 
     def atualizar_texto(self) -> None:
@@ -143,4 +144,3 @@ class Tela_de_inicio:
         self.combobox_quantidade_sapata.current(0)
         self.combobox_quantidade_sapata.bind("<<ComboboxSelected>>", self.criar_entries)
         self.criar_entries(True)
-

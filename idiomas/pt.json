@@ -7,5 +7,9 @@
 		"avancar": "Avançar",
 		"quantidade": "Quantidade:",
 		"sapata": "Sapata"
+	},
+	"tela_lateral": {
+		"info_nomes": "Informações",
+		"arquivo": "Nome do arquivo:"
 	}
 }

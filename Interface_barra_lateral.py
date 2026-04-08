@@ -5,55 +5,57 @@ from tkinter import ttk
 # arquivos do programa
 import Sistema_validacao
 
+class Barra_lateral:
+    def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
 
-def tela_barra_lateral(root: ttkthemes.ThemedTk, dados: dict) -> None:
-    # definir atalhos e configurações
-    # root.bind("<Return>", lambda event: avancar())
-    # root.bind("<KP_Enter>", lambda event: avancar())
-    texto_para_validar = root.register(Sistema_validacao.validar_texto)
-    numero_para_validar = root.register(Sistema_validacao.validar_numero)
+        # inicialização
+        self.root = root
+        self.dados = dados
+        self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
+        self.numero_para_validar = self.root.register(Sistema_validacao.validar_numero)
+        self.tradutor = traducao
+        self.tradutor.registrar(self.atualizar_texto)
+        self.barra_lateral()
+        self.atualizar_texto()
 
 
-    # define a tela
-    tela_lateral = tkinter.ttk.Frame(root)
-    tela_lateral.pack(expand=True, fill='y', side='left')
+    def atualizar_texto(self) -> None:
+        traduzir = self.tradutor.traduzir
 
-    # define os widgets dos nomes
-    quadro_nomes = tkinter.ttk.Frame(tela_lateral)
-    quadro_nomes.grid(column=0, row=0, sticky='nw')
+        # .configure(text=traduzir("tela_lateral."))
+        self.quadro_info_nomes.configure(text=traduzir("tela_lateral.info_nomes"))
+        self.texto_titulo_info_arquivo.configure(text=traduzir("tela_lateral.arquivo"))
 
-    nome_arquivo_titulo = tkinter.ttk.Label(quadro_nomes, text='Arquivo:')
-    nome_arquivo_titulo.pack(fill='x', expand=True)
-    nome_arquivo_texto = tkinter.ttk.Label(quadro_nomes, text=dados['nome_do_arquivo'])
-    saudacao_separador = tkinter.ttk.Separator(quadro_nomes, orient="horizontal")
-    saudacao_separador.pack(fill='x', expand=True)
-    saudacao_texto2 = tkinter.ttk.Label(quadro_nomes, text='\n')
-    saudacao_texto2.pack(fill='x', expand=True)
 
-    # Tela Informações da Sapata
-    tela_info = ttk.LabelFrame(tela_dados, text="Informações", padding=5)
-    tela_info.pack(expand=True, fill="both", anchor="n")
+    def barra_lateral(self) -> None:
+        # define a tela
+        self.tela_lateral = tkinter.ttk.Frame(self.root)
+        self.tela_lateral.pack(expand=True, fill='y', side='left')
 
-    # Informações do arquivo
-    texto_info_arquivo = ttk.Label(tela_info, text="Nome do arquivo:", font=fonte_padrao_negrito)
-    texto_info_arquivo.grid(column=0, row=0, sticky="w")
-    texto_info_arquivo_valor = ttk.Label(tela_info, text="", anchor="w", width=20)
-    texto_info_arquivo_valor.grid(column=1, row=0, sticky="w")
+        # define os widgets de informaçõese dos nomes
+        self.quadro_info_nomes = tkinter.ttk.Labelframe(self.tela_lateral)
+        self.quadro_info_nomes.pack(in_=self.tela_lateral, expand=True, fill='x', side='top', anchor='n')
 
-    # Informações do tipo de sapata
-    texto_info_tipo_sapata = ttk.Label(tela_info, text="Tipo de sapata:", font=fonte_padrao_negrito)
-    texto_info_tipo_sapata.grid(column=0, row=1, sticky="w")
-    lista_tipo_sapata = ["Sapata Isolada"]
-    texto_info_tipo_sapata_valor = ttk.Combobox(tela_info, values=lista_tipo_sapata, state="readonly", width=16)
-    texto_info_tipo_sapata_valor.grid(column=1, row=1, sticky="w")
-    texto_info_tipo_sapata_valor.current(0)
-    Tipo_sapata(0)
-    # se necessário adicionar outros tipos de sapatas
-    # texto_info_tipo_sapata_valor.bind("<<ComboboxSelected>>", Tipo_sapata)
+        self.texto_titulo_info_arquivo = tkinter.ttk.Label(self.quadro_info_nomes)
+        self.texto_titulo_info_arquivo.grid(column=0, row=0, sticky='w')
+        self.texto_info_arquivo = tkinter.ttk.Label(self.quadro_info_nomes)
+        self.texto_info_arquivo.grid(column=1, row=0, sticky='ew')
+        self.separador_info = tkinter.ttk.Separator(self.quadro_info_nomes)
+        self.separador_info.grid(column=0, row=1, columnspan=2, sticky='ew')
+        self.lista_titulo_nome_sapata: list = []
+        self.lista_nome_sapata: list = []
+        self.criar_caixas_de_texto()
 
-    # Informações do tipo de rigidez
-    texto_info_rigidez_sapata = ttk.Label(tela_info, text="Tipo de rigidez:", font=fonte_padrao_negrito)
-    texto_info_rigidez_sapata.grid(column=0, row=2, sticky="w")
-    lista_rigidez_sapata = ["Rígida", "Flexível"]
-    texto_info_rigidez_sapata_valor = ttk.Combobox(tela_info, values=lista_rigidez_sapata, state="readonly", width=8)
-    texto_info_rigidez_sapata_valor.grid(column=1, row=2, sticky="w")
+
+    def criar_caixas_de_texto(self) -> None:
+        for i in range(1, len(self.dados.keys())):
+            contador_row = i + 1
+            texto_titulo_nome_sapata = tkinter.ttk.Label(self.quadro_info_nomes)
+            texto_titulo_nome_sapata.grid(column=0, row=contador_row, sticky='w')
+            self.lista_titulo_nome_sapata.append(texto_titulo_nome_sapata)
+
+            texto_nome_sapata = tkinter.ttk.Label(self.quadro_info_nomes)
+            texto_nome_sapata.grid(column=1, row=contador_row, sticky='ew')
+            self.lista_nome_sapata.append(texto_nome_sapata)
+
+        self.atualizar_texto()
