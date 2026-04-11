@@ -10,12 +10,12 @@ def validar_texto(texto: str) -> bool:
         return True
 
 #define números permitidos
-def validar_numero(texto: str) -> bool:
+def validar_numero(texto: str, permitir_negativo: bool = True) -> bool:
     # proibe espaços
     if " " in texto:
         return False
     # permite vazio e símbolo de menos
-    if texto == "" or texto == "-":
+    if texto == "" or (texto == "-" and permitir_negativo):
         return True
     # tenta transformar em float
     try:
