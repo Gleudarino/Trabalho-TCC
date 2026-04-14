@@ -27,6 +27,7 @@ class Tela_de_inicio:
         self.intvar_quantidade_sapata = None
         self.lista_quantidade_sapata = None
         self.combobox_quantidade_sapata = None
+        self.dados = None
 
         # inicialização
         self.root = root
@@ -38,8 +39,13 @@ class Tela_de_inicio:
 
     def avancar(self) -> None:
         # conteúdo do arquivo
-        dados: dict = {
-            'nome_do_arquivo': self.stringvar_nome_arquivo.get() + '.json' if self.stringvar_nome_arquivo.get() != '' else 'Sem título.json'
+        self.dados: dict = {
+            "info_arquivo": {
+                "nome_do_arquivo": self.stringvar_nome_arquivo.get() + ".json" if self.stringvar_nome_arquivo.get() != "" else "Sem título.json",
+                "coeficientes": {
+                    "k_maj": 1.05, "gama_f": 1.4, "gama_c": 1.4, "gama_s": 1.15
+                }
+            }
         }
         sapata_1: dict = {}
         sapata_2: dict = {}
@@ -50,13 +56,13 @@ class Tela_de_inicio:
         for i in range(min(len(self.entradas_vars), len(sapatas))):
             nome: dict = self.entradas_vars[i].get() if self.entradas_vars[i].get() != '' else f'Sapata {i + 1}'
             sapatas[i].update({'nome_da_sapata': nome})
-            dados.update({f'sapata_{i + 1}': sapatas[i]})
+            self.dados.update({f'sapata_{i + 1}': sapatas[i]})
 
         # avança para coleta de dados
-        print(dados)
+        print(self.dados)
         self.tela_inicio.destroy()
-        Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, dados)
-        Interface_dados.tela_de_dados(self.root, dados)
+        Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, self.dados)
+        Interface_dados.tela_de_dados(self.root, self.dados)
 
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir

@@ -12,7 +12,14 @@
 		"info_nomes": "Informações Gerais",
 		"arquivo": "Nome do arquivo:",
 		"sapata": "Sapata",
-		"gama_f": "coeficiente\nno "
+		"coeficiente": "Coeficiente",
+		"k_maj": "K_maj",
+		"info_sapatas": "Informações das Sapatas",
+		"bitola": "Bitola da armadura de flexão [mm]:",
+		"altura": "Aumentar altura (h) da sapata [cm]:",
+		"lado_1": "Aumentar lado 1 (A) da sapata [cm]:",
+		"lado_2": "Aumentar lado 2 (B) da sapata [cm]:",
+		"alteracao": "Aplicar alterações"
 	},
 	"grego": {
 		"alpha": "α",
