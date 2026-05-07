@@ -4,7 +4,7 @@ from tkinter import ttk
 
 # arquivos do programa
 import Sistema_validacao
-import Interface_barra_lateral, Interface_dados
+import Interface_barra_lateral, Interface_notebook
 
 
 class Tela_de_inicio:
@@ -59,10 +59,10 @@ class Tela_de_inicio:
             self.dados.update({f'sapata_{i + 1}': sapatas[i]})
 
         # avança para coleta de dados
-        print(self.dados)
+        # print(self.dados)
         self.tela_inicio.destroy()
         Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, self.dados)
-        Interface_dados.tela_de_dados(self.root, self.dados)
+        Interface_notebook.Notebook(self.root, self.tradutor, self.dados)
 
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir

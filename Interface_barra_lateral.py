@@ -92,8 +92,8 @@ class Barra_lateral:
         self.tela_lateral_scroll.pack(fill="both", expand=True)
 
         # define os widgets de ações
-        self.quadro_acoes = tkinter.ttk.Labelframe(self.tela_lateral, padding=5)
-        self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40)
+        self.quadro_acoes = tkinter.ttk.Frame(self.tela_lateral, relief="groove", borderwidth=1, padding=5)
+        self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40, pady=8)
 
         self.botao_aplicar_alteracao = tkinter.ttk.Button(self.quadro_acoes)
         self.botao_aplicar_alteracao.place(anchor="center", relx=.5, rely=.5, relwidth=0.75)
@@ -103,105 +103,122 @@ class Barra_lateral:
         self.info_sapatas()
 
     def info_geral(self) -> None:
-            # define os widgets de informações gerais
-        self.quadro_info_gerais = tkinter.ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
-        self.quadro_info_gerais.pack(expand=True, fill='both', side='top', anchor='n')
+        # define os widgets de informações gerais
+        self.quadro_info_gerais = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
+        self.quadro_info_gerais.pack(expand=True, fill="both", side="top", anchor="n")
+
+        # configuração das colunas
+        self.quadro_info_gerais.columnconfigure(0, weight=0)
         self.quadro_info_gerais.columnconfigure(1, weight=1)
+        self.quadro_info_gerais.columnconfigure(2, weight=0)
         self.quadro_info_gerais.columnconfigure(3, weight=1)
+        padx = 5
+        pady = 3
 
-        self.texto_titulo_geral_arquivo = tkinter.ttk.Label(self.quadro_info_gerais, padding=2.5)
-        self.texto_titulo_geral_arquivo.grid(column=0, row=0, sticky='w')
-        self.texto_geral_arquivo = tkinter.ttk.Label(self.quadro_info_gerais)
-        self.texto_geral_arquivo.grid(column=1, row=0, columnspan=3, sticky='ew')
+        # arquivo
+        self.texto_titulo_geral_arquivo = ttk.Label(self.quadro_info_gerais)
+        self.texto_titulo_geral_arquivo.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        self.texto_geral_arquivo = ttk.Label(self.quadro_info_gerais)
+        self.texto_geral_arquivo.grid(column=1, row=0, columnspan=3, sticky="ew", padx=padx, pady=pady)
 
-        self.separador_geral = tkinter.ttk.Separator(self.quadro_info_gerais)
-        self.separador_geral.grid(column=0, row=1, columnspan=4, sticky='ew')
+        # separador
+        self.separador_geral = ttk.Separator(self.quadro_info_gerais)
+        self.separador_geral.grid(column=0, row=1, columnspan=4, sticky="ew", padx=padx, pady=8)
 
-        self.texto_titulo_geral_coeficiente_k_maj = tkinter.ttk.Label(self.quadro_info_gerais, padding=2.5)
-        self.texto_titulo_geral_coeficiente_k_maj.grid(column=0, row=2, sticky='w')
+        # K_maj
+        self.texto_titulo_geral_coeficiente_k_maj = ttk.Label(self.quadro_info_gerais)
+        self.texto_titulo_geral_coeficiente_k_maj.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
         self.intvar_geral_coeficiente_k_maj = tkinter.IntVar()
-        self.entrada_geral_coeficiente_k_maj = tkinter.ttk.Entry(self.quadro_info_gerais,
-                                                                 textvariable=self.intvar_geral_coeficiente_k_maj, validate='key', validatecommand=(self.numero_para_validar, "%P"), width=8)
-        self.entrada_geral_coeficiente_k_maj.grid(column=1, row=2, sticky='w')
+        self.entrada_geral_coeficiente_k_maj = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_k_maj, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_k_maj.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
 
-        self.texto_titulo_geral_coeficiente_gama_f = tkinter.ttk.Label(self.quadro_info_gerais, padding=2.5)
-        self.texto_titulo_geral_coeficiente_gama_f.grid(column=0, row=3, sticky='w')
+        # gama_f
+        self.texto_titulo_geral_coeficiente_gama_f = ttk.Label(self.quadro_info_gerais)
+        self.texto_titulo_geral_coeficiente_gama_f.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
         self.intvar_geral_coeficiente_gama_f = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_f = tkinter.ttk.Entry(self.quadro_info_gerais,
-                                                                  textvariable=self.intvar_geral_coeficiente_gama_f, validate='key', validatecommand=(self.numero_para_validar, "%P"), width=8)
-        self.entrada_geral_coeficiente_gama_f.grid(column=1, row=3, sticky='w')
+        self.entrada_geral_coeficiente_gama_f = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_f, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_f.grid(column=1, row=3, sticky="w", padx=padx, pady=pady)
 
-        self.texto_titulo_geral_coeficiente_gama_c = tkinter.ttk.Label(self.quadro_info_gerais, padding=2.5)
-        self.texto_titulo_geral_coeficiente_gama_c.grid(column=2, row=2, sticky='w')
+        # gama_c
+        self.texto_titulo_geral_coeficiente_gama_c = ttk.Label(self.quadro_info_gerais)
+        self.texto_titulo_geral_coeficiente_gama_c.grid(column=2, row=2, sticky="w", padx=padx, pady=pady)
         self.intvar_geral_coeficiente_gama_c = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_c = tkinter.ttk.Entry(self.quadro_info_gerais,
-                                                                  textvariable=self.intvar_geral_coeficiente_gama_c, validate='key', validatecommand=(self.numero_para_validar, "%P"), width=8)
-        self.entrada_geral_coeficiente_gama_c.grid(column=3, row=2, sticky='w')
+        self.entrada_geral_coeficiente_gama_c = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_c, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_c.grid(column=3, row=2, sticky="w", padx=padx, pady=pady)
 
-        self.texto_titulo_geral_coeficiente_gama_s = tkinter.ttk.Label(self.quadro_info_gerais, padding=2.5)
-        self.texto_titulo_geral_coeficiente_gama_s.grid(column=2, row=3, sticky='w')
+        # gama_s
+        self.texto_titulo_geral_coeficiente_gama_s = ttk.Label(self.quadro_info_gerais)
+        self.texto_titulo_geral_coeficiente_gama_s.grid(column=2, row=3, sticky="w", padx=padx, pady=pady)
         self.intvar_geral_coeficiente_gama_s = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_s = tkinter.ttk.Entry(self.quadro_info_gerais,
-                                                                  textvariable=self.intvar_geral_coeficiente_gama_s, validate='key', validatecommand=(self.numero_para_validar, "%P"), width=8)
-        self.entrada_geral_coeficiente_gama_s.grid(column=3, row=3, sticky='w')
+        self.entrada_geral_coeficiente_gama_s = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_s, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_s.grid(column=3, row=3, sticky="w", padx=padx, pady=pady)
+
 
     def info_sapatas(self):
-        #     # define os widgets de informações das sapatas
-        self.quadro_info_sapatas = tkinter.ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
-        self.quadro_info_sapatas.pack(expand=True, fill='both', side='top', anchor='n')
+        # define os widgets de informações das sapatas
+        self.quadro_info_sapatas = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
+        self.quadro_info_sapatas.pack(expand=True, fill="both", side="top", anchor="n")
 
+        # LISTAS
         self.lista_quadros_sapata: list = []
         self.lista_titulos_sapata: list = []
         self.lista_caixas_sapata: list = []
         self.lista_variaveis_bitola_sapata: list = []
         lista_tamanhos_bitola: list = [6.3, 8.0, 10.0, 12.5, 16.0, 20.0, 25.0, 32.0, 40.0]
+        padx = 5
+        pady = 3
+        width = 8
+
 
         for i in range(1, len(self.dados.keys())):
-            labelframe = tkinter.ttk.Labelframe(self.quadro_info_sapatas, padding=5)
-            labelframe.pack(expand=True, fill='x', side='top', anchor='n')
-            labelframe.columnconfigure(1, weight=1)
+            labelframe = ttk.Labelframe(self.quadro_info_sapatas, padding=5)
+            labelframe.pack(expand=True, fill="x", side="top", anchor="n")
+
+            # configuração das colunas
+            labelframe.columnconfigure(0, weight=1)
+            labelframe.columnconfigure(1, weight=0)
             self.lista_quadros_sapata.append(labelframe)
 
-            # definir tamanho da bitola da armadura
+            # bitola
             floatvar_bitola = tkinter.DoubleVar()
             self.lista_variaveis_bitola_sapata.append(floatvar_bitola)
-            titulo_bitola = tkinter.ttk.Label(labelframe, padding=2.5)
-            titulo_bitola.grid(column=0, row=0, sticky='w')
+            titulo_bitola = ttk.Label(labelframe)
+            titulo_bitola.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_bitola)
-            caixa_selecao_bitola = tkinter.ttk.Combobox(labelframe, textvariable=floatvar_bitola, values=lista_tamanhos_bitola, state='readonly')
-            caixa_selecao_bitola.grid(column=1, row=0, sticky='ew')
+            caixa_selecao_bitola = ttk.Combobox(labelframe, textvariable=floatvar_bitola, values=lista_tamanhos_bitola, state="readonly", width=width)
+            caixa_selecao_bitola.grid(column=1, row=0, sticky="ew", padx=padx, pady=pady)
             caixa_selecao_bitola.current(2)
             self.lista_caixas_sapata.append(caixa_selecao_bitola)
 
-            # definir tamanho para aumentar a altura da sapata
+            # altura
             intvar_altura = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_altura)
-            titulo_altura = tkinter.ttk.Label(labelframe, padding=2.5)
-            titulo_altura.grid(column=0, row=1, sticky='w')
+            titulo_altura = ttk.Label(labelframe)
+            titulo_altura.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_altura)
-            caixa_girar_altura = tkinter.ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_altura, validate='key', validatecommand=(self.numero_para_validar, "%P"))
-            caixa_girar_altura.grid(column=1, row=1, sticky='ew')
+            caixa_girar_altura = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_altura, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            caixa_girar_altura.grid(column=1, row=1, sticky="ew", padx=padx, pady=pady)
             caixa_girar_altura.set(0)
             self.lista_caixas_sapata.append(caixa_girar_altura)
 
-            # definir tamanho para aumentar o comprimento do lado 1 da sapata
+            # lado 1
             intvar_lado_1 = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_lado_1)
-            titulo_lado_1 = tkinter.ttk.Label(labelframe, padding=2.5)
-            titulo_lado_1.grid(column=0, row=2, sticky='w')
+            titulo_lado_1 = ttk.Label(labelframe)
+            titulo_lado_1.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_lado_1)
-            caixa_girar_lado_1 = tkinter.ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_1, validate='key', validatecommand=(self.numero_para_validar, "%P"))
-            caixa_girar_lado_1.grid(column=1, row=2, sticky='ew')
+            caixa_girar_lado_1 = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_1, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            caixa_girar_lado_1.grid(column=1, row=2, sticky="ew", padx=padx, pady=pady)
             caixa_girar_lado_1.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_1)
 
-            # definir tamanho para aumentar o comprimento do lado 1 da sapata
+            # lado 2
             intvar_lado_2 = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_lado_2)
-            titulo_lado_2 = tkinter.ttk.Label(labelframe, padding=2.5)
-            titulo_lado_2.grid(column=0, row=3, sticky='w')
+            titulo_lado_2 = ttk.Label(labelframe)
+            titulo_lado_2.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_lado_2)
-            caixa_girar_lado_2 = tkinter.ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_2, validate='key', validatecommand=(self.numero_para_validar, "%P"))
-            caixa_girar_lado_2.grid(column=1, row=3, sticky='ew')
+            caixa_girar_lado_2 = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_2, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            caixa_girar_lado_2.grid(column=1, row=3, sticky="ew", padx=padx, pady=pady)
             caixa_girar_lado_2.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_2)

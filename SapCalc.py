@@ -25,7 +25,7 @@ def principal() -> None:
     # criar janela
     root = ttkthemes.ThemedTk()
     root.title("SapCalc")
-    root.geometry("1280x720+10+10")
+    root.geometry("1080x720+10+10")
     root.resizable(False, False)
 
     # definir o ícone do app
