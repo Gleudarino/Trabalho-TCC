@@ -15,12 +15,12 @@ ro_c = 25 kN/m3     # concreto
 class Sapata_Isolada:
     """Funções para cálculo de sapatas isoladas"""
 
-    def carga_vertical_centrada(self, N_gk: float, N_qk: float, N_k: float = 0, N_sap: float = 0, K_maj: float = 0.05, gama_f: float = 1.4) -> tuple[float, float]:
+    def carga_vertical_centrada(self, N_gk: float = 0, N_qk: float = 0, N_k: float = 0, N_sap: float = 0, K_maj: float = 0.05, gama_f: float = 1.4) -> tuple[float, float]:
         """Cálculo da carga solicitante de cálculo
 
         Args:
-            N_gk (float): carga característca vertical devida às ações permanentes.
-            N_qk (float): carga característca vertical devida às ações variáveis.
+            N_gk (float, optional): carga característca vertical devida às ações permanentes.
+            N_qk (float, optional): carga característca vertical devida às ações variáveis.
             N_k (float, optional): carga característca vertical total.
             N_sap (float, optional): carga característica vertical devida ao peso da sapata e do solo acima dela.
             K_maj (float, optional): coeficiente majorador da carga vertical das ações permanentes.
@@ -76,8 +76,8 @@ class Sapata_Isolada:
             a (float): lado 1 do pilar em metros.
             b (float): lado 2 do pilar em metros.
             S_est (float): área estimada da sapata em metros quadrados.
-            balanco_igual (bool): define se os balanços são iguais nas duas direções.
-            R (float): razão entre os lados 1 e 2 (A / B), com valores entre 1 e 3.
+            balanco_igual (bool, optional): define se os balanços são iguais nas duas direções.
+            R (float, optional): razão entre os lados 1 e 2 (A / B), com valores entre 1 e 3.
 
         Returns:
             tuple[float, ...]:

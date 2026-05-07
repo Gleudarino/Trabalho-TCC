@@ -3,41 +3,476 @@ import tkinter, ttkthemes
 from tkinter import ttk
 
 # arquivos do programa
-import Sistema_validacao
-
-
-def tela_de_dados(root: ttkthemes.ThemedTk, dados: dict) -> None:
-    # definir atalhos e configurações
-    # root.bind("<Return>", lambda event: avancar())
-    # root.bind("<KP_Enter>", lambda event: avancar())
-
-
-    # define a tela
-    tela_dados = tkinter.ttk.Frame(root)
-    tela_dados.pack(expand=True, fill='both', side='left')
-
-    #define o texto de entrada
-    tela_saudacao = tkinter.ttk.Frame(tela_dados)
-    tela_saudacao.place(relx=0.5, rely=0.5, anchor='s')
-
-    #linha da saudação
-    saudacao_texto = tkinter.ttk.Label(tela_saudacao, text='Bem-vindo(a) a tela de dados!')
-    saudacao_texto.pack(fill='x', expand=True)
-    saudacao_separador = tkinter.ttk.Separator(tela_saudacao, orient="horizontal")
-    saudacao_separador.pack(fill='x', expand=True)
-    saudacao_texto2 = tkinter.ttk.Label(tela_saudacao, text='\n')
-    saudacao_texto2.pack(fill='x', expand=True)
-
+import Sistema_validacao, Sistema_barra_rolagem
 
 
 class Coleta_de_dados:
+    def __init__(self, root: ttkthemes.ThemedTk, aba_notebook: tkinter.ttk.Frame, traducao, dados: dict) -> None:
 
-    def acoes(self):
-            # define os widgets de ações
-        self.quadro_acoes = tkinter.ttk.Frame(self.tela_lateral)
-        self.quadro_acoes.pack(in_=self.tela_lateral, expand=True, fill='both', side='top', anchor='n')
+        self.tela_dados = None
+        self.tela_lateral_scroll = None
+        self.quadro_acoes = None
+        self.botao_calcular = None
 
-        self.botao_voltar = tkinter.ttk.Button(self.quadro_acoes)
-        self.botao_voltar.place(anchor='center', relx=.25, rely=.5, width=70)
-        self.botao_avancar = tkinter.ttk.Button(self.quadro_acoes)
-        self.botao_avancar.place(anchor='center', relx=.75, rely=.5, width=70)
+        # widgets do desenho
+        self.tela_dados_desenho = None
+        self.desenho = None
+
+        # widgets do pilar
+        self.tela_dados_pilar = None
+        self.texto_titulo_pilar_x = None
+        self.entrada_pilar_x = None
+        self.caixa_selecao_pilar_x = None
+        self.texto_titulo_pilar_y = None
+        self.entrada_pilar_y = None
+        self.caixa_selecao_pilar_y = None
+        self.texto_titulo_pilar_bitola = None
+        self.entrada_pilar_bitola = None
+        self.caixa_selecao_pilar_bitola = None
+        
+        # widgets das cargas
+        self.tela_dados_cargas = None
+        self.texto_titulo_cargas_normal = None
+        self.intvar_cargas_normal = None
+        self.botao_radial_cargas_normal_divididas = None
+        self.texto_cargas_normal_divididas = None
+        self.entrada_cargas_normal_divididas_per = None
+        self.caixa_selecao_cargas_normal_divididas_per = None
+        self.entrada_cargas_normal_divididas_var = None
+        self.caixa_selecao_cargas_normal_divididas_var = None
+        self.botao_radial_cargas_normal_unica = None
+        self.entrada_cargas_normal_unica = None
+        self.caixa_selecao_cargas_normal_unica = None
+        self.texto_titulo_cargas_momento_x = None
+        self.entrada_cargas_momento_x = None
+        self.caixa_selecao_cargas_momento_x = None
+        self.texto_titulo_cargas_momento_y = None
+        self.entrada_cargas_momento_y = None
+        self.caixa_selecao_cargas_momento_y = None
+
+        # widgets dos materiais
+        self.tela_dados_material = None
+        self.texto_titulo_material_concreto = None
+        self.caixa_selecao_material_concreto = None
+        self.texto_titulo_material_aco = None
+        self.caixa_selecao_material_aco = None
+        self.texto_titulo_material_solo = None
+        self.entrada_material_solo = None
+        self.caixa_selecao_material_solo = None
+
+        # widgets dos outros
+        self.tela_dados_outros = None
+        self.texto_titulo_outros_cobrimento = None
+        self.entrada_outros_cobrimento = None
+        self.caixa_selecao_outros_cobrimento = None
+        self.texto_titulo_outros_colarinho = None
+        self.entrada_outros_colarinho = None
+        self.caixa_selecao_outros_colarinho = None
+        self.texto_titulo_outros_balanco = None
+        self.lista_outros_balanco = None
+        self.caixa_selecao_outros_balanco = None
+        self.texto_titulo_outros_balanco_razao = None
+        self.doublevar_outros_balanco_razao = None
+        self.entrada_outros_balanco_razao = None
+
+
+        # inicialização
+        self.root = root
+        self.aba_notebook = aba_notebook
+        self.dados = dados
+        self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
+        self.numero_para_validar = self.root.register(Sistema_validacao.validar_numero)
+        self.tradutor = traducao
+        self.tradutor.registrar(self.atualizar_texto)
+        self.tela_de_dados()
+        self.atualizar_texto()
+
+
+    def atualizar_texto(self) -> None:
+        traduzir = self.tradutor.traduzir                       # .configure(text=traduzir("tela_dados."))
+        self.tela_dados.configure(text=traduzir("tela_dados.titulo_tela_dados"))
+        self.botao_calcular.configure(text=traduzir("tela_dados.calcular"))
+
+        # widgets do pilar
+        self.tela_dados_pilar.configure(text=traduzir("tela_dados.pilar"))
+        self.texto_titulo_pilar_x.configure(text=traduzir("tela_dados.pilar_x"))
+        self.texto_titulo_pilar_y.configure(text=traduzir("tela_dados.pilar_y"))
+        self.texto_titulo_pilar_bitola.configure(text=traduzir("tela_dados.pilar_bitola"))
+
+        # widgets das cargas
+        self.tela_dados_cargas.configure(text=traduzir("tela_dados.cargas"))
+        self.texto_titulo_cargas_normal.configure(text=traduzir("tela_dados.carga_normal"))
+        self.botao_radial_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_per"))
+        self.texto_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_var"))
+        self.botao_radial_cargas_normal_unica.configure(text=traduzir("tela_dados.carga_normal_total"))
+        self.texto_titulo_cargas_momento_x.configure(text=traduzir("tela_dados.carga_momento_x"))
+        self.texto_titulo_cargas_momento_y.configure(text=traduzir("tela_dados.carga_momento_y"))
+
+        # widgets dos materiais
+        self.tela_dados_material.configure(text=traduzir("tela_dados.material"))
+        self.texto_titulo_material_concreto.configure(text=traduzir("tela_dados.material_concreto"))
+        self.texto_titulo_material_aco.configure(text=traduzir("tela_dados.material_aco"))
+        self.texto_titulo_material_solo.configure(text=traduzir("tela_dados.material_solo"))
+
+        # widgets dos outros
+        self.tela_dados_outros.configure(text=traduzir("tela_dados.outros"))
+        self.texto_titulo_outros_cobrimento.configure(text=traduzir("tela_dados.outros_cobrimento"))
+        self.texto_titulo_outros_colarinho.configure(text=traduzir("tela_dados.outros_colarinho"))
+        self.texto_titulo_outros_balanco.configure(text=traduzir("tela_dados.outros_balanco"))
+        self.lista_outros_balanco = [traduzir("tela_dados.outros_lista_balanco_igual"), traduzir("tela_dados.outros_lista_balanco_diferente")]
+        self.caixa_selecao_outros_balanco["values"] = self.lista_outros_balanco
+        self.caixa_selecao_outros_balanco.current(0)
+        self.texto_titulo_outros_balanco_razao.configure(text=traduzir("tela_dados.outros_balanco_razao"))
+
+
+    def tela_de_dados(self) -> None:
+        # lista de unidades
+        unidade_comprimento = ('m', 'cm', 'mm')
+        unidade_carga = ('N', 'kN')
+        unidade_momento = ('N.m', 'kN.m', 'kN.cm')
+        unidade_tensao = ('MPa', 'kN/cm²', 'kgf/cm²')
+        unidade_bitola = ('cm', 'mm')
+        resistencia_concreto = ('C20', 'C25', 'C30', 'C35', 'C40', 'C45')
+        resistencia_aco = ('CA-50', 'CA-60')
+
+        # define a tela
+        self.tela_dados = ttk.LabelFrame(self.aba_notebook, padding=5)
+        self.tela_dados.pack(expand=True, fill="both", side="top", anchor="n")
+        self.tela_lateral_scroll = Sistema_barra_rolagem.ScrollFrame(self.tela_dados)
+        self.tela_lateral_scroll.pack(fill="both", expand=True)
+
+        # define os widgets de ações
+        self.quadro_acoes = tkinter.ttk.Frame(self.tela_dados, relief="groove", borderwidth=1, padding=5)
+        self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40)
+        self.botao_calcular = tkinter.ttk.Button(self.quadro_acoes)
+        self.botao_calcular.place(anchor="center", relx=.5, rely=.5, relwidth=0.75)
+
+
+        # define a tela de dados - Desenho
+        self.tela_dados_desenho = ttk.Frame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_dados_desenho.pack(expand=True, fill="both", anchor="n", pady=25)
+        if True:
+            self.desenho = tkinter.Canvas(self.tela_dados_desenho, width=400, height=240, highlightthickness=0)
+            self.desenho.pack(expand=True, fill="both", anchor="n")
+
+            # dimensões da sapata
+            A = 220  # largura sapata
+            B = 160  # altura sapata
+            a = 70  # largura pilar
+            b = 50  # altura pilar
+            x0 = 80 + A / 2
+            y0 = 40
+            cx = x0 + A / 2
+            cy = y0 + B / 2
+            px0 = cx - a / 2
+            py0 = cy - b / 2
+            px1 = cx + a / 2
+            py1 = cy + b / 2
+
+            # sapata
+            self.desenho.create_rectangle(x0, y0, x0 + A, y0 + B, width=3, outline="#222")
+            # pilar
+            self.desenho.create_rectangle(px0, py0, px1, py1, width=2, fill="#d9d9d9", outline="#000")
+            # diagonais
+            self.desenho.create_line(x0, y0, px0, py0, width=2)
+            self.desenho.create_line(x0, y0 + B, px0, py1, width=2)
+            self.desenho.create_line(x0 + A, y0, px1, py0, width=2)
+            self.desenho.create_line(x0 + A, y0 + B, px1, py1, width=2)
+            # eixos
+            self.desenho.create_line(cx, y0 - 15, cx, y0 + B + 15, dash=(4, 2), fill="gray")
+            self.desenho.create_line(x0 - 15, cy, x0 + A + 15, cy, dash=(4, 2), fill="gray")
+            # A
+            self.desenho.create_line(x0, y0 - 20, x0 + A, y0 - 20, arrow="both")
+            self.desenho.create_text(cx, y0 - 30, text="A", font=("Segoe UI", 10, "bold"))
+            # a
+            self.desenho.create_line(px0, py1 + 20, px1, py1 + 20, arrow="both")
+            self.desenho.create_text(cx, py1 + 30, text="a", font=("Segoe UI", 10, "bold"))
+            # B
+            self.desenho.create_line(x0 - 25, y0, x0 - 25, y0 + B, arrow="both")
+            self.desenho.create_text(x0 - 38, cy, text="B", angle=90, font=("Segoe UI", 10, "bold"))
+            # b
+            self.desenho.create_line(px1 + 20, py0, px1 + 20, py1, arrow="both")
+            self.desenho.create_text(px1 + 32, cy, text="b", angle=90, font=("Segoe UI", 10, "bold"))
+            # N
+            self.desenho.create_oval(cx - 4, cy - 4,cx + 4, cy + 4,fill="black")
+            self.desenho.create_text(cx - 12, cy - 12, text="N", font=("Segoe UI", 10, "bold"))
+            # Ma
+            self.desenho.create_line(cx, cy + 30, cx, cy - 40, arrow="last", width=2, fill="blue")
+            self.desenho.create_text(cx + 18, cy - 40, text="M_a", fill="blue", font=("Segoe UI", 10, "bold"))
+            # Mb
+            self.desenho.create_line(cx - 30, cy, cx + 40, cy, arrow="last", width=2, fill="red")
+            self.desenho.create_text(cx + 35, cy + 12, text="M_b", fill="red", font=("Segoe UI", 10, "bold"))
+
+
+        # define a tela de dados - Pilar
+        self.tela_dados_pilar = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_dados_pilar.pack(expand=True, fill="both", anchor="n")
+        if True:
+            # configuração das colunas
+            self.tela_dados_pilar.columnconfigure(0, weight=1)
+            self.tela_dados_pilar.columnconfigure(1, weight=0)
+            self.tela_dados_pilar.columnconfigure(2, weight=0)
+            padx = 5
+            pady = 3
+            width = 15
+
+            # pilar em x
+            self.texto_titulo_pilar_x = ttk.Label(self.tela_dados_pilar)
+            self.texto_titulo_pilar_x.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            self.entrada_pilar_x = ttk.Entry(self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_x.grid(column=1, row=0, padx=padx, pady=pady)
+            self.caixa_selecao_pilar_x = ttk.Combobox(self.tela_dados_pilar, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_pilar_x.grid(column=2, row=0, padx=padx, pady=pady, sticky="w")
+            self.caixa_selecao_pilar_x.current(1)
+
+            # pilar em y
+            self.texto_titulo_pilar_y = ttk.Label(self.tela_dados_pilar)
+            self.texto_titulo_pilar_y.grid( column=0, row=1, sticky="w", padx=padx, pady=pady)
+            self.entrada_pilar_y = ttk.Entry( self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_y.grid( column=1, row=1, padx=padx, pady=pady)
+            self.caixa_selecao_pilar_y = ttk.Combobox( self.tela_dados_pilar, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_pilar_y.grid( column=2, row=1, padx=padx, pady=pady, sticky="w")
+            self.caixa_selecao_pilar_y.current(1)
+
+            # bitola
+            self.texto_titulo_pilar_bitola = ttk.Label(self.tela_dados_pilar)
+            self.texto_titulo_pilar_bitola.grid( column=0, row=2, sticky="w", padx=padx, pady=pady)
+            self.entrada_pilar_bitola = ttk.Entry( self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_bitola.grid( column=1, row=2, padx=padx, pady=pady)
+            self.caixa_selecao_pilar_bitola = ttk.Combobox( self.tela_dados_pilar, values=unidade_bitola, state="readonly", width=8)
+            self.caixa_selecao_pilar_bitola.grid( column=2, row=2, padx=padx, pady=pady, sticky="w")
+            self.caixa_selecao_pilar_bitola.current(0)
+
+
+        # define a tela de dados - Cargas
+        self.tela_dados_cargas = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_dados_cargas.pack(expand=True, fill="both", anchor="n")
+        if True:
+            # configuração das colunas
+            self.tela_dados_cargas.columnconfigure(0, weight=1)
+            padx = 5
+            pady = 3
+            width = 15
+
+            def cargas_normal_atualizar():
+                if self.intvar_cargas_normal.get() == 1:
+                    entrada_div = "normal"
+                    entrada_tot = "disabled"
+                    caixa_div = "readonly"
+                    caixa_tot = "disabled"
+                else:
+                    entrada_div = "disabled"
+                    entrada_tot = "normal"
+                    caixa_div = "disabled"
+                    caixa_tot = "readonly"
+
+                self.entrada_cargas_normal_divididas_per.configure(state=entrada_div)
+                self.caixa_selecao_cargas_normal_divididas_per.configure(state=caixa_div)
+                self.entrada_cargas_normal_divididas_var.configure(state=entrada_div)
+                self.caixa_selecao_cargas_normal_divididas_var.configure(state=caixa_div)
+                self.entrada_cargas_normal_unica.configure(state=entrada_tot)
+                self.caixa_selecao_cargas_normal_unica.configure(state=caixa_tot)
+
+            # normal
+            self.texto_titulo_cargas_normal = ttk.Label(self.tela_dados_cargas)
+            self.texto_titulo_cargas_normal.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            self.intvar_cargas_normal = tkinter.IntVar(value=1)
+
+            self.botao_radial_cargas_normal_divididas = ttk.Radiobutton(self.tela_dados_cargas, variable=self.intvar_cargas_normal, value=1, command=cargas_normal_atualizar)
+            self.botao_radial_cargas_normal_divididas.grid(column=1, row=0, sticky="w", padx=padx, pady=pady)
+            self.texto_cargas_normal_divididas = ttk.Label(self.tela_dados_cargas)
+            self.texto_cargas_normal_divididas.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+
+            self.entrada_cargas_normal_divididas_per = ttk.Entry(self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_divididas_per.grid(column=2, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_divididas_per = ttk.Combobox(self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_divididas_per.grid(column=3, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_divididas_per.current(1)
+
+            self.entrada_cargas_normal_divididas_var = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_divididas_var.grid( column=2, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_divididas_var = ttk.Combobox( self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_divididas_var.grid( column=3, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_divididas_var.current(1)
+
+            self.botao_radial_cargas_normal_unica = ttk.Radiobutton( self.tela_dados_cargas, variable=self.intvar_cargas_normal, value=2, command=cargas_normal_atualizar)
+            self.botao_radial_cargas_normal_unica.grid( column=1, row=2, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_normal_unica = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_unica.grid( column=2, row=2, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_unica = ttk.Combobox( self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_unica.grid( column=3, row=2, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_unica.current(1)
+
+            cargas_normal_atualizar()
+
+            # momento x
+            self.texto_titulo_cargas_momento_x = ttk.Label( self.tela_dados_cargas)
+            self.texto_titulo_cargas_momento_x.grid( column=0, row=3, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_momento_x = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_momento_x.grid( column=2, row=3, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_x = ttk.Combobox( self.tela_dados_cargas, values=unidade_momento, state="readonly", width=8)
+            self.caixa_selecao_cargas_momento_x.grid( column=3, row=3, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_x.current(2)
+
+            # momento y
+            self.texto_titulo_cargas_momento_y = ttk.Label( self.tela_dados_cargas)
+            self.texto_titulo_cargas_momento_y.grid( column=0, row=4, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_momento_y = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_momento_y.grid( column=2, row=4, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_y = ttk.Combobox( self.tela_dados_cargas, values=unidade_momento, state="readonly", width=8)
+            self.caixa_selecao_cargas_momento_y.grid( column=3, row=4, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_y.current(2)
+
+
+        # define a tela de dados - Materiais
+        self.tela_dados_material = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_dados_material.pack(expand=True, fill="both", anchor="n")
+        if True:
+            # configuração das colunas
+            self.tela_dados_material.columnconfigure(0, weight=1)
+            padx = 5
+            pady = 3
+            width = 15
+
+            # concreto
+            self.texto_titulo_material_concreto = ttk.Label(self.tela_dados_material)
+            self.texto_titulo_material_concreto.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_material_concreto = ttk.Combobox(self.tela_dados_material, values=resistencia_concreto, state="readonly", width=12)
+            self.caixa_selecao_material_concreto.grid(column=1, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_material_concreto.current(0)
+
+            # AÇO
+            self.texto_titulo_material_aco = ttk.Label(self.tela_dados_material)
+            self.texto_titulo_material_aco.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_material_aco = ttk.Combobox(self.tela_dados_material, values=resistencia_aco, state="readonly", width=12)
+            self.caixa_selecao_material_aco.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_material_aco.current(0)
+
+            # SOLO
+            self.texto_titulo_material_solo = ttk.Label(self.tela_dados_material)
+            self.texto_titulo_material_solo.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+            self.entrada_material_solo = ttk.Entry(self.tela_dados_material, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_material_solo.grid(column=1, row=2, padx=padx, pady=pady)
+            self.caixa_selecao_material_solo = ttk.Combobox(self.tela_dados_material, values=unidade_tensao, state="readonly", width=8)
+            self.caixa_selecao_material_solo.grid(column=2, row=2, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_material_solo.current(0)
+
+
+        # define a tela de dados - Outros
+        self.tela_dados_outros = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_dados_outros.pack(expand=True, fill="both", anchor="n")
+        if True:
+            # configuração das colunas
+            self.tela_dados_outros.columnconfigure(0, weight=1)
+            padx = 5
+            pady = 3
+            width = 15
+
+            # cobrimento
+            self.texto_titulo_outros_cobrimento = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_cobrimento.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            self.entrada_outros_cobrimento = ttk.Entry(self.tela_dados_outros, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_outros_cobrimento.grid(column=1, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_outros_cobrimento = ttk.Combobox(self.tela_dados_outros, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_cobrimento.grid(column=2, row=0, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_outros_cobrimento.current(1)
+
+            # colarinho
+            self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_colarinho.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+            self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_outros_colarinho.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_colarinho.grid(column=2, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_outros_colarinho.current(1)
+
+            # balanço
+            def validar_balanco(texto):
+                # Bloqueia espaços
+                if " " in texto:
+                    return False
+                # Permite vazio
+                if texto == "":
+                    return True
+                try:
+                    valor = float(texto)
+                    return 1 <= valor <= 3
+                except ValueError:
+                    return False
+
+            def razaobalanco(_event):
+                selecionado = self.caixa_selecao_outros_balanco.get()
+                if selecionado == self.lista_outros_balanco[1]:
+                    self.entrada_outros_balanco_razao.configure(state="normal")
+                else:
+                    self.entrada_outros_balanco_razao.configure(state="disabled")
+
+            validarbalanco = self.root.register(validar_balanco)
+
+            self.texto_titulo_outros_balanco = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_balanco.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+            self.lista_outros_balanco = ["0", "1"]
+            self.caixa_selecao_outros_balanco = ttk.Combobox(self.tela_dados_outros, values=self.lista_outros_balanco, state="readonly", width=12)
+            self.caixa_selecao_outros_balanco.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_outros_balanco.current(0)
+            self.caixa_selecao_outros_balanco.bind("<<ComboboxSelected>>", razaobalanco)
+
+            # razão do balanço
+            self.texto_titulo_outros_balanco_razao = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_balanco_razao.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
+            self.doublevar_outros_balanco_razao = tkinter.DoubleVar(self.tela_dados_outros, value=1)
+            self.entrada_outros_balanco_razao = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_outros_balanco_razao, validate="key", validatecommand=(validarbalanco, "%P"), width=width, state="disabled")
+            self.entrada_outros_balanco_razao.grid(column=1, row=3, sticky="w", padx=padx, pady=pady)
+
+
+
+            """
+            self.texto_titulo_outros_cobrimento = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_cobrimento.grid(column=0, row=0, sticky="w")
+            self.entrada_outros_cobrimento = ttk.Entry(self.tela_dados_outros,  validate="key", validatecommand=(self.numero_para_validar, "%P"), width=11)
+            self.entrada_outros_cobrimento.grid(column=1, row=0, sticky="w")
+            self.caixa_selecao_outros_cobrimento = ttk.Combobox(self.tela_dados_outros,  values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_cobrimento.grid(column=2, row=0, sticky="w")
+            self.caixa_selecao_outros_cobrimento.current(1)
+            
+            self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_colarinho.grid(column=0, row=0, sticky="w")
+            self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros,  validate="key", validatecommand=(self.numero_para_validar, "%P"), width=11)
+            self.entrada_outros_colarinho.grid(column=1, row=0, sticky="w")
+            self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros,  values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_colarinho.grid(column=2, row=0, sticky="w")
+            self.caixa_selecao_outros_colarinho.current(1)
+
+            def validar_balanco(texto):
+                # Permite apenas números inteiros e decimais
+                if " " in texto:  # Bloqueia espaços
+                    return False
+                if texto == "":  # Permite campo vazio
+                    return True
+                try:
+                    valor = float(texto)  # Testa se pode ser convertido para float
+                    return 1 <= valor <= 3
+                except ValueError:
+                    return False
+            def razaobalanco(_event):
+                selecionado = self.caixa_selecao_outros_balanco.get()
+                if selecionado == self.lista_outros_balanco[1]:
+                    self.entrada_outros_balanco_razao.config(state="normal")
+                else:
+                    self.entrada_outros_balanco_razao.config(state="disabled")
+            validarbalanco = self.root.register(validar_balanco)
+
+            self.texto_titulo_outros_balanco = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_balanco.grid(column=0, row=1, sticky="w")
+            self.lista_outros_balanco = ["0", "1"]
+            self.caixa_selecao_outros_balanco = ttk.Combobox(self.tela_dados_outros,  values=self.lista_outros_balanco, state="readonly", width=8)
+            self.caixa_selecao_outros_balanco.grid(column=1, row=1, sticky="w")
+            self.caixa_selecao_outros_balanco.current(0)
+            self.caixa_selecao_outros_balanco.bind("<<ComboboxSelected>>", razaobalanco)
+
+            self.texto_titulo_outros_balanco_razao = ttk.Label(self.tela_dados_outros)
+            self.texto_titulo_outros_balanco_razao.grid(row=2, column=0, sticky="w")
+            self.doublevar_outros_balanco_razao = tkinter.DoubleVar(self.tela_dados_outros, value=1)
+            self.entrada_outros_balanco_razao = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_outros_balanco_razao, validate="key", validatecommand=(validarbalanco, "%P"), width=11, state="disabled")
+            self.entrada_outros_balanco_razao.grid(row=2, column=1, sticky="w")"""
+
