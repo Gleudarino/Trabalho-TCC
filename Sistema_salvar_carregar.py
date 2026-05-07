@@ -2,6 +2,7 @@
 import tkinter
 from tkinter import messagebox, filedialog
 import json
+from typing import Any
 
 
 def salvar_arquivo(pular: bool, dados: dict) -> bool:
@@ -34,3 +35,18 @@ def salvar_arquivo(pular: bool, dados: dict) -> bool:
                 tkinter.messagebox.showerror("Erro", f"Erro ao salvar:\n{e}")
                 return False
         return True
+
+
+dados_salvos: Any = {}
+
+class Salvar_informacoes:
+    def __init__(self, dados_salvar: dict) -> None:
+        global dados_salvos
+        dados_salvos = dados_salvar
+        self.retornar()
+
+    def retornar(self):
+        return dados_salvos
+    # print(dados_salvos)
+    # print('Salvando arquivo...')
+

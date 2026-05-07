@@ -9,6 +9,7 @@ import Sistema_validacao, Sistema_barra_rolagem
 class Coleta_de_dados:
     def __init__(self, root: ttkthemes.ThemedTk, aba_notebook: tkinter.ttk.Frame, traducao, dados: dict) -> None:
 
+        # geral
         self.tela_dados = None
         self.tela_lateral_scroll = None
         self.quadro_acoes = None
@@ -18,7 +19,14 @@ class Coleta_de_dados:
         self.tela_dados_desenho = None
         self.desenho = None
 
-        # widgets do pilar
+        # region widgets do pilar
+        self.doublevar_entrada_pilar_x = None
+        self.stringvar_caixa_selecao_pilar_x = None
+        self.doublevar_entrada_pilar_y = None
+        self.stringvar_caixa_selecao_pilar_y = None
+        self.doublevar_entrada_pilar_bitola = None
+        self.stringvar_caixa_selecao_pilar_bitola = None
+
         self.tela_dados_pilar = None
         self.texto_titulo_pilar_x = None
         self.entrada_pilar_x = None
@@ -29,11 +37,11 @@ class Coleta_de_dados:
         self.texto_titulo_pilar_bitola = None
         self.entrada_pilar_bitola = None
         self.caixa_selecao_pilar_bitola = None
+        # endregion
         
-        # widgets das cargas
+        # region widgets das cargas
         self.tela_dados_cargas = None
         self.texto_titulo_cargas_normal = None
-        self.intvar_cargas_normal = None
         self.botao_radial_cargas_normal_divididas = None
         self.texto_cargas_normal_divididas = None
         self.entrada_cargas_normal_divididas_per = None
@@ -50,7 +58,20 @@ class Coleta_de_dados:
         self.entrada_cargas_momento_y = None
         self.caixa_selecao_cargas_momento_y = None
 
-        # widgets dos materiais
+        self.intvar_cargas_normal = None
+        self.doublevar_entrada_cargas_normal_divididas_per = None
+        self.stringvar_caixa_selecao_cargas_normal_divididas_per = None
+        self.doublevar_entrada_cargas_normal_divididas_var = None
+        self.stringvar_caixa_selecao_cargas_normal_divididas_var = None
+        self.doublevar_entrada_cargas_normal_unica = None
+        self.stringvar_caixa_selecao_cargas_normal_unica = None
+        self.doublevar_entrada_cargas_momento_x = None
+        self.stringvar_caixa_selecao_cargas_momento_x = None
+        self.doublevar_entrada_cargas_momento_y = None
+        self.stringvar_caixa_selecao_cargas_momento_y = None
+        # endregion
+
+        # region widgets dos materiais
         self.tela_dados_material = None
         self.texto_titulo_material_concreto = None
         self.caixa_selecao_material_concreto = None
@@ -60,7 +81,13 @@ class Coleta_de_dados:
         self.entrada_material_solo = None
         self.caixa_selecao_material_solo = None
 
-        # widgets dos outros
+        self.stringvar_caixa_selecao_material_concreto = None
+        self.stringvar_caixa_selecao_material_aco = None
+        self.doublevar_entrada_material_solo = None
+        self.stringvar_caixa_selecao_material_solo = None
+        # endregion
+
+        # region widgets dos outros
         self.tela_dados_outros = None
         self.texto_titulo_outros_cobrimento = None
         self.entrada_outros_cobrimento = None
@@ -72,8 +99,15 @@ class Coleta_de_dados:
         self.lista_outros_balanco = None
         self.caixa_selecao_outros_balanco = None
         self.texto_titulo_outros_balanco_razao = None
-        self.doublevar_outros_balanco_razao = None
         self.entrada_outros_balanco_razao = None
+
+        self.doublevar_entrada_outros_cobrimento = None
+        self.stringvar_caixa_selecao_outros_cobrimento = None
+        self.doublevar_entrada_outros_colarinho = None
+        self.stringvar_caixa_selecao_outros_colarinho = None
+        self.stringvar_caixa_selecao_outros_balanco = None
+        self.doublevar_entrada_outros_balanco_razao = None
+        # endregion
 
 
         # inicialização
@@ -216,31 +250,39 @@ class Coleta_de_dados:
             pady = 3
             width = 15
 
+            # variáveis
+            self.doublevar_entrada_pilar_x = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_pilar_x = tkinter.StringVar()
+            self.doublevar_entrada_pilar_y = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_pilar_y = tkinter.StringVar()
+            self.doublevar_entrada_pilar_bitola = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_pilar_bitola = tkinter.StringVar()
+
             # pilar em x
             self.texto_titulo_pilar_x = ttk.Label(self.tela_dados_pilar)
             self.texto_titulo_pilar_x.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-            self.entrada_pilar_x = ttk.Entry(self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_x = ttk.Entry(self.tela_dados_pilar, textvariable=self.doublevar_entrada_pilar_x, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
             self.entrada_pilar_x.grid(column=1, row=0, padx=padx, pady=pady)
-            self.caixa_selecao_pilar_x = ttk.Combobox(self.tela_dados_pilar, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_pilar_x = ttk.Combobox(self.tela_dados_pilar, textvariable=self.stringvar_caixa_selecao_pilar_x, values=unidade_comprimento, state="readonly", width=8)
             self.caixa_selecao_pilar_x.grid(column=2, row=0, padx=padx, pady=pady, sticky="w")
             self.caixa_selecao_pilar_x.current(1)
 
             # pilar em y
             self.texto_titulo_pilar_y = ttk.Label(self.tela_dados_pilar)
-            self.texto_titulo_pilar_y.grid( column=0, row=1, sticky="w", padx=padx, pady=pady)
-            self.entrada_pilar_y = ttk.Entry( self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_pilar_y.grid( column=1, row=1, padx=padx, pady=pady)
-            self.caixa_selecao_pilar_y = ttk.Combobox( self.tela_dados_pilar, values=unidade_comprimento, state="readonly", width=8)
-            self.caixa_selecao_pilar_y.grid( column=2, row=1, padx=padx, pady=pady, sticky="w")
+            self.texto_titulo_pilar_y.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+            self.entrada_pilar_y = ttk.Entry(self.tela_dados_pilar, textvariable=self.doublevar_entrada_pilar_y, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_y.grid(column=1, row=1, padx=padx, pady=pady)
+            self.caixa_selecao_pilar_y = ttk.Combobox(self.tela_dados_pilar, textvariable=self.stringvar_caixa_selecao_pilar_y, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_pilar_y.grid(column=2, row=1, padx=padx, pady=pady, sticky="w")
             self.caixa_selecao_pilar_y.current(1)
 
             # bitola
             self.texto_titulo_pilar_bitola = ttk.Label(self.tela_dados_pilar)
-            self.texto_titulo_pilar_bitola.grid( column=0, row=2, sticky="w", padx=padx, pady=pady)
-            self.entrada_pilar_bitola = ttk.Entry( self.tela_dados_pilar, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_pilar_bitola.grid( column=1, row=2, padx=padx, pady=pady)
-            self.caixa_selecao_pilar_bitola = ttk.Combobox( self.tela_dados_pilar, values=unidade_bitola, state="readonly", width=8)
-            self.caixa_selecao_pilar_bitola.grid( column=2, row=2, padx=padx, pady=pady, sticky="w")
+            self.texto_titulo_pilar_bitola.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+            self.entrada_pilar_bitola = ttk.Entry(self.tela_dados_pilar, textvariable=self.doublevar_entrada_pilar_bitola, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_pilar_bitola.grid(column=1, row=2, padx=padx, pady=pady)
+            self.caixa_selecao_pilar_bitola = ttk.Combobox(self.tela_dados_pilar, textvariable=self.stringvar_caixa_selecao_pilar_bitola, values=unidade_bitola, state="readonly", width=8)
+            self.caixa_selecao_pilar_bitola.grid(column=2, row=2, padx=padx, pady=pady, sticky="w")
             self.caixa_selecao_pilar_bitola.current(0)
 
 
@@ -273,6 +315,19 @@ class Coleta_de_dados:
                 self.entrada_cargas_normal_unica.configure(state=entrada_tot)
                 self.caixa_selecao_cargas_normal_unica.configure(state=caixa_tot)
 
+            # variáveis
+            self.doublevar_entrada_cargas_normal_divididas_per = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_cargas_normal_divididas_per = tkinter.StringVar()
+            self.doublevar_entrada_cargas_normal_divididas_var = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_cargas_normal_divididas_var = tkinter.StringVar()
+            self.doublevar_entrada_cargas_normal_unica = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_cargas_normal_unica = tkinter.StringVar()
+            self.doublevar_entrada_cargas_momento_x = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_cargas_momento_x = tkinter.StringVar()
+            self.doublevar_entrada_cargas_momento_y = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_cargas_momento_y = tkinter.StringVar()
+
+
             # normal
             self.texto_titulo_cargas_normal = ttk.Label(self.tela_dados_cargas)
             self.texto_titulo_cargas_normal.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
@@ -283,44 +338,44 @@ class Coleta_de_dados:
             self.texto_cargas_normal_divididas = ttk.Label(self.tela_dados_cargas)
             self.texto_cargas_normal_divididas.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
-            self.entrada_cargas_normal_divididas_per = ttk.Entry(self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_divididas_per = ttk.Entry(self.tela_dados_cargas, textvariable=self.doublevar_entrada_cargas_normal_divididas_per, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
             self.entrada_cargas_normal_divididas_per.grid(column=2, row=0, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_cargas_normal_divididas_per = ttk.Combobox(self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_divididas_per = ttk.Combobox(self.tela_dados_cargas, textvariable=self.stringvar_caixa_selecao_cargas_normal_divididas_per, values=unidade_carga, state="readonly", width=8)
             self.caixa_selecao_cargas_normal_divididas_per.grid(column=3, row=0, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_cargas_normal_divididas_per.current(1)
 
-            self.entrada_cargas_normal_divididas_var = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_cargas_normal_divididas_var.grid( column=2, row=1, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_cargas_normal_divididas_var = ttk.Combobox( self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
-            self.caixa_selecao_cargas_normal_divididas_var.grid( column=3, row=1, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_normal_divididas_var = ttk.Entry(self.tela_dados_cargas, textvariable=self.doublevar_entrada_cargas_normal_divididas_var, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_divididas_var.grid(column=2, row=1, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_divididas_var = ttk.Combobox(self.tela_dados_cargas, textvariable=self.stringvar_caixa_selecao_cargas_normal_divididas_var, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_divididas_var.grid(column=3, row=1, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_cargas_normal_divididas_var.current(1)
 
-            self.botao_radial_cargas_normal_unica = ttk.Radiobutton( self.tela_dados_cargas, variable=self.intvar_cargas_normal, value=2, command=cargas_normal_atualizar)
-            self.botao_radial_cargas_normal_unica.grid( column=1, row=2, sticky="w", padx=padx, pady=pady)
-            self.entrada_cargas_normal_unica = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_cargas_normal_unica.grid( column=2, row=2, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_cargas_normal_unica = ttk.Combobox( self.tela_dados_cargas, values=unidade_carga, state="readonly", width=8)
-            self.caixa_selecao_cargas_normal_unica.grid( column=3, row=2, sticky="w", padx=padx, pady=pady)
+            self.botao_radial_cargas_normal_unica = ttk.Radiobutton(self.tela_dados_cargas, variable=self.intvar_cargas_normal, value=2, command=cargas_normal_atualizar)
+            self.botao_radial_cargas_normal_unica.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_normal_unica = ttk.Entry(self.tela_dados_cargas, textvariable=self.doublevar_entrada_cargas_normal_unica, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_normal_unica.grid(column=2, row=2, sticky="w", padx=padx, pady=pady)
+            self.caixa_selecao_cargas_normal_unica = ttk.Combobox(self.tela_dados_cargas, textvariable=self.stringvar_caixa_selecao_cargas_normal_unica, values=unidade_carga, state="readonly", width=8)
+            self.caixa_selecao_cargas_normal_unica.grid(column=3, row=2, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_cargas_normal_unica.current(1)
 
             cargas_normal_atualizar()
 
             # momento x
-            self.texto_titulo_cargas_momento_x = ttk.Label( self.tela_dados_cargas)
-            self.texto_titulo_cargas_momento_x.grid( column=0, row=3, sticky="w", padx=padx, pady=pady)
-            self.entrada_cargas_momento_x = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_cargas_momento_x.grid( column=2, row=3, padx=padx, pady=pady)
-            self.caixa_selecao_cargas_momento_x = ttk.Combobox( self.tela_dados_cargas, values=unidade_momento, state="readonly", width=8)
-            self.caixa_selecao_cargas_momento_x.grid( column=3, row=3, padx=padx, pady=pady)
+            self.texto_titulo_cargas_momento_x = ttk.Label(self.tela_dados_cargas)
+            self.texto_titulo_cargas_momento_x.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_momento_x = ttk.Entry(self.tela_dados_cargas, textvariable=self.doublevar_entrada_cargas_momento_x, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_momento_x.grid(column=2, row=3, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_x = ttk.Combobox(self.tela_dados_cargas, textvariable=self.stringvar_caixa_selecao_cargas_momento_x, values=unidade_momento, state="readonly", width=8)
+            self.caixa_selecao_cargas_momento_x.grid(column=3, row=3, padx=padx, pady=pady)
             self.caixa_selecao_cargas_momento_x.current(2)
 
             # momento y
-            self.texto_titulo_cargas_momento_y = ttk.Label( self.tela_dados_cargas)
-            self.texto_titulo_cargas_momento_y.grid( column=0, row=4, sticky="w", padx=padx, pady=pady)
-            self.entrada_cargas_momento_y = ttk.Entry( self.tela_dados_cargas, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            self.entrada_cargas_momento_y.grid( column=2, row=4, padx=padx, pady=pady)
-            self.caixa_selecao_cargas_momento_y = ttk.Combobox( self.tela_dados_cargas, values=unidade_momento, state="readonly", width=8)
-            self.caixa_selecao_cargas_momento_y.grid( column=3, row=4, padx=padx, pady=pady)
+            self.texto_titulo_cargas_momento_y = ttk.Label(self.tela_dados_cargas)
+            self.texto_titulo_cargas_momento_y.grid(column=0, row=4, sticky="w", padx=padx, pady=pady)
+            self.entrada_cargas_momento_y = ttk.Entry(self.tela_dados_cargas, textvariable=self.doublevar_entrada_cargas_momento_y, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_cargas_momento_y.grid(column=2, row=4, padx=padx, pady=pady)
+            self.caixa_selecao_cargas_momento_y = ttk.Combobox(self.tela_dados_cargas, textvariable=self.stringvar_caixa_selecao_cargas_momento_y, values=unidade_momento, state="readonly", width=8)
+            self.caixa_selecao_cargas_momento_y.grid(column=3, row=4, padx=padx, pady=pady)
             self.caixa_selecao_cargas_momento_y.current(2)
 
 
@@ -334,26 +389,32 @@ class Coleta_de_dados:
             pady = 3
             width = 15
 
+            # variáveis
+            self.stringvar_caixa_selecao_material_concreto = tkinter.StringVar()
+            self.stringvar_caixa_selecao_material_aco = tkinter.StringVar()
+            self.doublevar_entrada_material_solo = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_material_solo = tkinter.StringVar()
+
             # concreto
             self.texto_titulo_material_concreto = ttk.Label(self.tela_dados_material)
             self.texto_titulo_material_concreto.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_material_concreto = ttk.Combobox(self.tela_dados_material, values=resistencia_concreto, state="readonly", width=12)
+            self.caixa_selecao_material_concreto = ttk.Combobox(self.tela_dados_material, textvariable=self.stringvar_caixa_selecao_material_concreto, values=resistencia_concreto, state="readonly", width=12)
             self.caixa_selecao_material_concreto.grid(column=1, row=0, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_material_concreto.current(0)
 
             # AÇO
             self.texto_titulo_material_aco = ttk.Label(self.tela_dados_material)
             self.texto_titulo_material_aco.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_material_aco = ttk.Combobox(self.tela_dados_material, values=resistencia_aco, state="readonly", width=12)
+            self.caixa_selecao_material_aco = ttk.Combobox(self.tela_dados_material, textvariable=self.stringvar_caixa_selecao_material_aco, values=resistencia_aco, state="readonly", width=12)
             self.caixa_selecao_material_aco.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_material_aco.current(0)
 
             # SOLO
             self.texto_titulo_material_solo = ttk.Label(self.tela_dados_material)
             self.texto_titulo_material_solo.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
-            self.entrada_material_solo = ttk.Entry(self.tela_dados_material, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_material_solo = ttk.Entry(self.tela_dados_material, textvariable=self.doublevar_entrada_material_solo, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
             self.entrada_material_solo.grid(column=1, row=2, padx=padx, pady=pady)
-            self.caixa_selecao_material_solo = ttk.Combobox(self.tela_dados_material, values=unidade_tensao, state="readonly", width=8)
+            self.caixa_selecao_material_solo = ttk.Combobox(self.tela_dados_material, textvariable=self.stringvar_caixa_selecao_material_solo, values=unidade_tensao, state="readonly", width=8)
             self.caixa_selecao_material_solo.grid(column=2, row=2, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_material_solo.current(0)
 
@@ -368,21 +429,29 @@ class Coleta_de_dados:
             pady = 3
             width = 15
 
+            # variáveis
+            self.doublevar_entrada_outros_cobrimento = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_outros_cobrimento = tkinter.StringVar()
+            self.doublevar_entrada_outros_colarinho = tkinter.DoubleVar()
+            self.stringvar_caixa_selecao_outros_colarinho = tkinter.StringVar()
+            self.stringvar_caixa_selecao_outros_balanco = tkinter.StringVar()
+            self.doublevar_entrada_outros_balanco_razao = tkinter.DoubleVar(value=1)
+
             # cobrimento
             self.texto_titulo_outros_cobrimento = ttk.Label(self.tela_dados_outros)
             self.texto_titulo_outros_cobrimento.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-            self.entrada_outros_cobrimento = ttk.Entry(self.tela_dados_outros, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_outros_cobrimento = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_entrada_outros_cobrimento, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
             self.entrada_outros_cobrimento.grid(column=1, row=0, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_outros_cobrimento = ttk.Combobox(self.tela_dados_outros, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_cobrimento = ttk.Combobox(self.tela_dados_outros, textvariable=self.stringvar_caixa_selecao_outros_cobrimento, values=unidade_comprimento, state="readonly", width=8)
             self.caixa_selecao_outros_cobrimento.grid(column=2, row=0, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_outros_cobrimento.current(1)
 
             # colarinho
             self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
             self.texto_titulo_outros_colarinho.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-            self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
+            self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_entrada_outros_colarinho, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
             self.entrada_outros_colarinho.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
-            self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros, values=unidade_comprimento, state="readonly", width=8)
+            self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros, textvariable=self.stringvar_caixa_selecao_outros_colarinho, values=unidade_comprimento, state="readonly", width=8)
             self.caixa_selecao_outros_colarinho.grid(column=2, row=1, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_outros_colarinho.current(1)
 
@@ -412,7 +481,7 @@ class Coleta_de_dados:
             self.texto_titulo_outros_balanco = ttk.Label(self.tela_dados_outros)
             self.texto_titulo_outros_balanco.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
             self.lista_outros_balanco = ["0", "1"]
-            self.caixa_selecao_outros_balanco = ttk.Combobox(self.tela_dados_outros, values=self.lista_outros_balanco, state="readonly", width=12)
+            self.caixa_selecao_outros_balanco = ttk.Combobox(self.tela_dados_outros, textvariable=self.stringvar_caixa_selecao_outros_balanco, values=self.lista_outros_balanco, state="readonly", width=12)
             self.caixa_selecao_outros_balanco.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
             self.caixa_selecao_outros_balanco.current(0)
             self.caixa_selecao_outros_balanco.bind("<<ComboboxSelected>>", razaobalanco)
@@ -420,59 +489,51 @@ class Coleta_de_dados:
             # razão do balanço
             self.texto_titulo_outros_balanco_razao = ttk.Label(self.tela_dados_outros)
             self.texto_titulo_outros_balanco_razao.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
-            self.doublevar_outros_balanco_razao = tkinter.DoubleVar(self.tela_dados_outros, value=1)
-            self.entrada_outros_balanco_razao = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_outros_balanco_razao, validate="key", validatecommand=(validarbalanco, "%P"), width=width, state="disabled")
+            self.entrada_outros_balanco_razao = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_entrada_outros_balanco_razao, validate="key", validatecommand=(validarbalanco, "%P"), width=width, state="disabled")
             self.entrada_outros_balanco_razao.grid(column=1, row=3, sticky="w", padx=padx, pady=pady)
 
 
 
-            """
-            self.texto_titulo_outros_cobrimento = ttk.Label(self.tela_dados_outros)
-            self.texto_titulo_outros_cobrimento.grid(column=0, row=0, sticky="w")
-            self.entrada_outros_cobrimento = ttk.Entry(self.tela_dados_outros,  validate="key", validatecommand=(self.numero_para_validar, "%P"), width=11)
-            self.entrada_outros_cobrimento.grid(column=1, row=0, sticky="w")
-            self.caixa_selecao_outros_cobrimento = ttk.Combobox(self.tela_dados_outros,  values=unidade_comprimento, state="readonly", width=8)
-            self.caixa_selecao_outros_cobrimento.grid(column=2, row=0, sticky="w")
-            self.caixa_selecao_outros_cobrimento.current(1)
-            
-            self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
-            self.texto_titulo_outros_colarinho.grid(column=0, row=0, sticky="w")
-            self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros,  validate="key", validatecommand=(self.numero_para_validar, "%P"), width=11)
-            self.entrada_outros_colarinho.grid(column=1, row=0, sticky="w")
-            self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros,  values=unidade_comprimento, state="readonly", width=8)
-            self.caixa_selecao_outros_colarinho.grid(column=2, row=0, sticky="w")
-            self.caixa_selecao_outros_colarinho.current(1)
+    def obter_dados(self):
+        return {
+            "a": self.doublevar_entrada_pilar_x.get(),
+            "a_uni": self.stringvar_caixa_selecao_pilar_x.get(),
+            "b": self.doublevar_entrada_pilar_y.get(),
+            "b_uni": self.stringvar_caixa_selecao_pilar_y.get(),
+            "pilar_bitola": self.doublevar_entrada_pilar_bitola.get(),
+            "pilar_bitola_uni": self.stringvar_caixa_selecao_pilar_bitola.get(),
 
-            def validar_balanco(texto):
-                # Permite apenas números inteiros e decimais
-                if " " in texto:  # Bloqueia espaços
-                    return False
-                if texto == "":  # Permite campo vazio
-                    return True
-                try:
-                    valor = float(texto)  # Testa se pode ser convertido para float
-                    return 1 <= valor <= 3
-                except ValueError:
-                    return False
-            def razaobalanco(_event):
-                selecionado = self.caixa_selecao_outros_balanco.get()
-                if selecionado == self.lista_outros_balanco[1]:
-                    self.entrada_outros_balanco_razao.config(state="normal")
-                else:
-                    self.entrada_outros_balanco_razao.config(state="disabled")
-            validarbalanco = self.root.register(validar_balanco)
+            "opcao_radiobutton": self.intvar_cargas_normal.get(),
+            "N_gk": self.doublevar_entrada_cargas_normal_divididas_per.get(),
+            "N_gk_uni": self.stringvar_caixa_selecao_cargas_normal_divididas_per.get(),
+            "N_qk": self.doublevar_entrada_cargas_normal_divididas_var.get(),
+            "N_qk_uni": self.stringvar_caixa_selecao_cargas_normal_divididas_var.get(),
+            "N_k": self.doublevar_entrada_cargas_normal_unica.get(),
+            "N_k_uni": self.stringvar_caixa_selecao_cargas_normal_unica.get(),
+            "M_a": self.doublevar_entrada_cargas_momento_x.get(),
+            "M_a_uni": self.stringvar_caixa_selecao_cargas_momento_x.get(),
+            "M_b": self.doublevar_entrada_cargas_momento_y.get(),
+            "M_b_uni": self.stringvar_caixa_selecao_cargas_momento_y.get(),
 
-            self.texto_titulo_outros_balanco = ttk.Label(self.tela_dados_outros)
-            self.texto_titulo_outros_balanco.grid(column=0, row=1, sticky="w")
-            self.lista_outros_balanco = ["0", "1"]
-            self.caixa_selecao_outros_balanco = ttk.Combobox(self.tela_dados_outros,  values=self.lista_outros_balanco, state="readonly", width=8)
-            self.caixa_selecao_outros_balanco.grid(column=1, row=1, sticky="w")
-            self.caixa_selecao_outros_balanco.current(0)
-            self.caixa_selecao_outros_balanco.bind("<<ComboboxSelected>>", razaobalanco)
+            "concreto": self.stringvar_caixa_selecao_material_concreto.get(),
+            "aco": self.stringvar_caixa_selecao_material_aco.get(),
+            "R_dsolo": self.doublevar_entrada_material_solo.get(),
+            "R_dsolo_uni": self.stringvar_caixa_selecao_material_solo.get(),
+    
+            "cobrimento": self.doublevar_entrada_outros_cobrimento.get(),
+            "cobrimento_uni": self.stringvar_caixa_selecao_outros_cobrimento.get(),
+            "bf": self.doublevar_entrada_outros_colarinho.get(),
+            "bf_uni": self.stringvar_caixa_selecao_outros_colarinho.get(),
+            "balanco": self.stringvar_caixa_selecao_outros_balanco.get(),
+            "R": self.doublevar_entrada_outros_balanco_razao.get()
+        }
 
-            self.texto_titulo_outros_balanco_razao = ttk.Label(self.tela_dados_outros)
-            self.texto_titulo_outros_balanco_razao.grid(row=2, column=0, sticky="w")
-            self.doublevar_outros_balanco_razao = tkinter.DoubleVar(self.tela_dados_outros, value=1)
-            self.entrada_outros_balanco_razao = ttk.Entry(self.tela_dados_outros, textvariable=self.doublevar_outros_balanco_razao, validate="key", validatecommand=(validarbalanco, "%P"), width=11, state="disabled")
-            self.entrada_outros_balanco_razao.grid(row=2, column=1, sticky="w")"""
+    def carregar_dados(self, dados):
 
+        self.var_largura.set(
+            dados["largura"]
+        )
+
+        self.var_altura.set(
+            dados["altura"]
+        )

@@ -3,7 +3,8 @@ import tkinter, ttkthemes
 from tkinter import ttk
 
 # arquivos do programa
-import Sistema_validacao, Sistema_barra_rolagem
+import Sistema_validacao, Sistema_barra_rolagem, Sistema_menu, Sistema_salvar_carregar
+import Interface_notebook
 
 class Barra_lateral:
     def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
@@ -11,67 +12,69 @@ class Barra_lateral:
         self.tela_lateral = None
         self.tela_lateral_scroll = None
 
-            # widgets geral
+        # widgets geral
         self.quadro_info_gerais = None
         self.texto_titulo_geral_arquivo = None
         self.texto_geral_arquivo = None
         self.separador_geral = None
 
         self.texto_titulo_geral_coeficiente_k_maj = None
-        self.intvar_geral_coeficiente_k_maj = None
         self.entrada_geral_coeficiente_k_maj = None
-
         self.texto_titulo_geral_coeficiente_gama_f = None
-        self.intvar_geral_coeficiente_gama_f = None
         self.entrada_geral_coeficiente_gama_f = None
-
         self.texto_titulo_geral_coeficiente_gama_c = None
-        self.intvar_geral_coeficiente_gama_c = None
         self.entrada_geral_coeficiente_gama_c = None
-
         self.texto_titulo_geral_coeficiente_gama_s = None
-        self.intvar_geral_coeficiente_gama_s = None
         self.entrada_geral_coeficiente_gama_s = None
 
-            # widgets sapatas
+        self.doublevar_geral_coeficiente_k_maj = None
+        self.doublevar_geral_coeficiente_gama_f = None
+        self.doublevar_geral_coeficiente_gama_c = None
+        self.doublevar_geral_coeficiente_gama_s = None
+
+        # widgets sapatas
         self.quadro_info_sapatas = None
         self.lista_quadros_sapata = None
         self.lista_titulos_sapata = None
         self.lista_caixas_sapata = None
         self.lista_variaveis_bitola_sapata = None
 
-            # widgets ações
+        # widgets ações
         self.quadro_acoes = None
         self.botao_aplicar_alteracao = None
 
-            # inicialização
+        # inicialização
         self.root = root
         self.dados = dados
         self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
         self.numero_para_validar = self.root.register(Sistema_validacao.validar_numero)
         self.tradutor = traducao
         self.tradutor.registrar(self.atualizar_texto)
+        self.root.bind("<Control-s>", lambda event: self.salvar_lateral(), add="+")         # envia os dados
+        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")     # salva os dados
         self.barra_lateral()
         self.atualizar_texto()
+
 
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir                       # .configure(text=traduzir("tela_lateral."))
 
-            # widgets geral
+        # widgets geral
         self.quadro_info_gerais.configure(text=traduzir("tela_lateral.info_nomes"))
         self.texto_titulo_geral_arquivo.configure(text=traduzir("tela_lateral.arquivo"))
         self.texto_geral_arquivo.configure(text=self.dados["info_arquivo"]["nome_do_arquivo"])
 
         self.texto_titulo_geral_coeficiente_k_maj.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("tela_lateral.k_maj")}:")
-        self.intvar_geral_coeficiente_k_maj.set(self.dados["info_arquivo"]["coeficientes"]["k_maj"])
         self.texto_titulo_geral_coeficiente_gama_f.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_f:")
-        self.intvar_geral_coeficiente_gama_f.set(self.dados["info_arquivo"]["coeficientes"]["gama_f"])
         self.texto_titulo_geral_coeficiente_gama_c.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_c:")
-        self.intvar_geral_coeficiente_gama_c.set(self.dados["info_arquivo"]["coeficientes"]["gama_c"])
         self.texto_titulo_geral_coeficiente_gama_s.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_s:")
-        self.intvar_geral_coeficiente_gama_s.set(self.dados["info_arquivo"]["coeficientes"]["gama_s"])
 
-            # widgets sapatas
+        self.doublevar_geral_coeficiente_k_maj.set(self.dados["info_arquivo"]["coeficientes"]["k_maj"])
+        self.doublevar_geral_coeficiente_gama_f.set(self.dados["info_arquivo"]["coeficientes"]["gama_f"])
+        self.doublevar_geral_coeficiente_gama_c.set(self.dados["info_arquivo"]["coeficientes"]["gama_c"])
+        self.doublevar_geral_coeficiente_gama_s.set(self.dados["info_arquivo"]["coeficientes"]["gama_s"])
+
+        # widgets sapatas
         self.quadro_info_sapatas.configure(text=traduzir("tela_lateral.info_sapatas"))
         for i in range(len(self.lista_quadros_sapata)):
             self.lista_quadros_sapata[i].configure(text=self.dados[f"sapata_{i + 1}"]["nome_da_sapata"])
@@ -81,6 +84,22 @@ class Barra_lateral:
             self.lista_titulos_sapata[i * 4 + 3].configure(text=traduzir("tela_lateral.lado_2"))
 
         self.botao_aplicar_alteracao.configure(text=traduzir("tela_lateral.alteracao"))
+
+
+    def salvar_lateral(self) -> None:
+        novos_dados: dict = {
+            "k_maj": self.doublevar_geral_coeficiente_k_maj.get(),
+            "gama_f": self.doublevar_geral_coeficiente_gama_f.get(),
+            "gama_c": self.doublevar_geral_coeficiente_gama_c.get(),
+            "gama_s": self.doublevar_geral_coeficiente_gama_s.get()
+        }
+        self.dados["info_arquivo"]["coeficientes"].update(novos_dados)
+
+        Sistema_salvar_carregar.Salvar_informacoes(self.dados)
+        print("Lateral", self.dados)
+        
+        
+
 
     def barra_lateral(self) -> None:
         # define a tela
@@ -102,6 +121,7 @@ class Barra_lateral:
         self.info_geral()
         self.info_sapatas()
 
+
     def info_geral(self) -> None:
         # define os widgets de informações gerais
         self.quadro_info_gerais = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
@@ -114,6 +134,12 @@ class Barra_lateral:
         self.quadro_info_gerais.columnconfigure(3, weight=1)
         padx = 5
         pady = 3
+
+        # variáveis
+        self.doublevar_geral_coeficiente_k_maj = tkinter.DoubleVar()
+        self.doublevar_geral_coeficiente_gama_f = tkinter.DoubleVar()
+        self.doublevar_geral_coeficiente_gama_c = tkinter.DoubleVar()
+        self.doublevar_geral_coeficiente_gama_s = tkinter.DoubleVar()
 
         # arquivo
         self.texto_titulo_geral_arquivo = ttk.Label(self.quadro_info_gerais)
@@ -128,29 +154,25 @@ class Barra_lateral:
         # K_maj
         self.texto_titulo_geral_coeficiente_k_maj = ttk.Label(self.quadro_info_gerais)
         self.texto_titulo_geral_coeficiente_k_maj.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
-        self.intvar_geral_coeficiente_k_maj = tkinter.IntVar()
-        self.entrada_geral_coeficiente_k_maj = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_k_maj, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_k_maj = ttk.Entry(self.quadro_info_gerais, textvariable=self.doublevar_geral_coeficiente_k_maj, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
         self.entrada_geral_coeficiente_k_maj.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
 
         # gama_f
         self.texto_titulo_geral_coeficiente_gama_f = ttk.Label(self.quadro_info_gerais)
         self.texto_titulo_geral_coeficiente_gama_f.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
-        self.intvar_geral_coeficiente_gama_f = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_f = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_f, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_f = ttk.Entry(self.quadro_info_gerais, textvariable=self.doublevar_geral_coeficiente_gama_f, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
         self.entrada_geral_coeficiente_gama_f.grid(column=1, row=3, sticky="w", padx=padx, pady=pady)
 
         # gama_c
         self.texto_titulo_geral_coeficiente_gama_c = ttk.Label(self.quadro_info_gerais)
         self.texto_titulo_geral_coeficiente_gama_c.grid(column=2, row=2, sticky="w", padx=padx, pady=pady)
-        self.intvar_geral_coeficiente_gama_c = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_c = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_c, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_c = ttk.Entry(self.quadro_info_gerais, textvariable=self.doublevar_geral_coeficiente_gama_c, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
         self.entrada_geral_coeficiente_gama_c.grid(column=3, row=2, sticky="w", padx=padx, pady=pady)
 
         # gama_s
         self.texto_titulo_geral_coeficiente_gama_s = ttk.Label(self.quadro_info_gerais)
         self.texto_titulo_geral_coeficiente_gama_s.grid(column=2, row=3, sticky="w", padx=padx, pady=pady)
-        self.intvar_geral_coeficiente_gama_s = tkinter.IntVar()
-        self.entrada_geral_coeficiente_gama_s = ttk.Entry(self.quadro_info_gerais, textvariable=self.intvar_geral_coeficiente_gama_s, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
+        self.entrada_geral_coeficiente_gama_s = ttk.Entry(self.quadro_info_gerais, textvariable=self.doublevar_geral_coeficiente_gama_s, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
         self.entrada_geral_coeficiente_gama_s.grid(column=3, row=3, sticky="w", padx=padx, pady=pady)
 
 
@@ -159,7 +181,7 @@ class Barra_lateral:
         self.quadro_info_sapatas = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
         self.quadro_info_sapatas.pack(expand=True, fill="both", side="top", anchor="n")
 
-        # LISTAS
+        # listas
         self.lista_quadros_sapata: list = []
         self.lista_titulos_sapata: list = []
         self.lista_caixas_sapata: list = []
@@ -168,6 +190,10 @@ class Barra_lateral:
         padx = 5
         pady = 3
         width = 8
+
+        # variáveis
+        self.doublevar_ = tkinter.DoubleVar()
+        self.stringvar_ = tkinter.StringVar()
 
 
         for i in range(1, len(self.dados.keys())):

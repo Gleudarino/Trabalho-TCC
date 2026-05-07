@@ -3,7 +3,7 @@ import tkinter, ttkthemes
 from tkinter import ttk
 
 # arquivos do programa
-import Sistema_validacao
+import Sistema_validacao, Sistema_menu, Sistema_salvar_carregar
 import Interface_barra_lateral, Interface_notebook
 
 
@@ -34,10 +34,13 @@ class Tela_de_inicio:
         self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
         self.tradutor = traducao
         self.tradutor.registrar(self.atualizar_texto)
+
+        self.root.bind("<Control-s>", lambda event: self.salvar_inicio(), add="+")                      # envia os dados
+        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")     # salva os dados
         self.tela_de_inicio()
         self.atualizar_texto()
 
-    def avancar(self) -> None:
+    def salvar_inicio(self) -> None:
         # conteúdo do arquivo
         self.dados: dict = {
             "info_arquivo": {
@@ -58,8 +61,12 @@ class Tela_de_inicio:
             sapatas[i].update({'nome_da_sapata': nome})
             self.dados.update({f'sapata_{i + 1}': sapatas[i]})
 
+        Sistema_salvar_carregar.Salvar_informacoes(self.dados)
+
+    def avancar(self) -> None:
+        self.salvar_inicio()
+
         # avança para coleta de dados
-        # print(self.dados)
         self.tela_inicio.destroy()
         Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, self.dados)
         Interface_notebook.Notebook(self.root, self.tradutor, self.dados)

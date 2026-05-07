@@ -51,6 +51,7 @@ def principal() -> None:
         Sistema_menu.barra_de_menu(root, tradutor, True)
         Sistema_menu.estilos(root, True)
         Sistema_menu.unidades(root, True)
+        root.bind("<Control-s>", lambda event: Sistema_menu.salvar())
 
         Interface_inicial.Tela_de_inicio(root, tradutor)
     inicio()

@@ -3,6 +3,7 @@ from tkinter import *
 from tkinter import ttk
 from typing import Any
 
+import Sistema_salvar_carregar
 
 #Fontes globais
 tradutor: Any
@@ -12,15 +13,28 @@ fonte_titulo_local = Any
 fonte_padrao = Any
 fonte_padrao_negrito = Any
 
+dados_salvar = Any
+sinal_clicou = Any
+
 #Estilos globais
 estilo = Any
 estilo_atual = Any
 estilos_disponiveis = Any
 
 
+class Sinal_salvar:
+    def __init__(self):
+        self.observadores = []
+    def conectar(self, funcao):
+        self.observadores.append(funcao)
+    def emitir(self):
+        for funcao in self.observadores:
+            funcao()
+
+
 # centro de menus
 def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
-    global tradutor
+    global tradutor, dados_salvar, sinal_clicou
     tradutor = traducao
     # definir atalhos e configurações
 
@@ -32,7 +46,7 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
     menu_arquivo = tkinter.Menu(barra_menu, tearoff=0)
     menu_arquivo.add_command(label='Novo')
     menu_arquivo.add_command(label='Abrir')
-    menu_arquivo.add_command(label='Salvar     Ctrl+S')
+    menu_arquivo.add_command(label='Salvar', accelerator="Ctrl+s", command=lambda: salvar())
     menu_arquivo.add_command(label='Salvar como...')
     menu_arquivo.add_separator()
     menu_arquivo.add_command(label='Sair', command=root.quit)
@@ -82,6 +96,11 @@ def icone(janela) -> None:
     janela.iconphoto(True, icon_app)
     """
     janela.iconbitmap("icone.png")
+
+
+# itens do menu arquivo
+def salvar() -> None:
+    print("Menu", Sistema_salvar_carregar.dados_salvos)
 
 
 # itens do menu ajuda
