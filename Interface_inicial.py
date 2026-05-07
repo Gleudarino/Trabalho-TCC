@@ -34,9 +34,10 @@ class Tela_de_inicio:
         self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
         self.tradutor = traducao
         self.tradutor.registrar(self.atualizar_texto)
-
-        self.root.bind("<Control-s>", lambda event: self.salvar_inicio(), add="+")                      # envia os dados
-        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")     # salva os dados
+        self.root.bind("<Control-s>", lambda event: self.salvar_inicio())
+        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")
+        self.root.bind("<Control-S>", lambda event: self.salvar_inicio())
+        self.root.bind("<Control-S>", lambda event: Sistema_menu.salvar(), add="+")
         self.tela_de_inicio()
         self.atualizar_texto()
 
@@ -61,7 +62,9 @@ class Tela_de_inicio:
             sapatas[i].update({'nome_da_sapata': nome})
             self.dados.update({f'sapata_{i + 1}': sapatas[i]})
 
-        Sistema_salvar_carregar.Salvar_informacoes(self.dados)
+        atualizar_infos = Sistema_salvar_carregar
+        atualizar_infos.atualizar_dados(self.dados)
+
 
     def avancar(self) -> None:
         self.salvar_inicio()
@@ -74,15 +77,18 @@ class Tela_de_inicio:
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir
 
-        self.texto_saudacao.configure(text=traduzir("tela_inicio.boas_vindas"))
-        self.texto_saudacao_branco.configure(text=traduzir("tela_inicio.espaco_branco"))
-        self.texto_titulo_arquivo.configure(text=traduzir("tela_inicio.arquivo"))
-        self.texto_formato_arquivo.configure(text=traduzir("tela_inicio.formato"))
-        self.botao_avancar.configure(text=traduzir("tela_inicio.avancar"))
-        self.texto_titulo_quantidade_sapata.configure(text=traduzir("tela_inicio.quantidade"))
+        try:
+            self.texto_saudacao.configure(text=traduzir("tela_inicio.boas_vindas"))
+            self.texto_saudacao_branco.configure(text=traduzir("tela_inicio.espaco_branco"))
+            self.texto_titulo_arquivo.configure(text=traduzir("tela_inicio.arquivo"))
+            self.texto_formato_arquivo.configure(text=traduzir("tela_inicio.formato"))
+            self.botao_avancar.configure(text=traduzir("tela_inicio.avancar"))
+            self.texto_titulo_quantidade_sapata.configure(text=traduzir("tela_inicio.quantidade"))
 
-        for i in range(len(self.entradas_texto)):
-            self.entradas_texto[i].configure(text=f"{traduzir("tela_inicio.sapata")} {str(i + 1)}:")
+            for i in range(len(self.entradas_texto)):
+                self.entradas_texto[i].configure(text=f"{traduzir("tela_inicio.sapata")} {str(i + 1)}:")
+        except:
+            pass
 
     def criar_entries(self, _event) -> None:
         qtd: int = int(self.intvar_quantidade_sapata.get())

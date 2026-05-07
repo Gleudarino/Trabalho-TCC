@@ -3,6 +3,7 @@ from tkinter import *
 from tkinter import ttk
 from typing import Any
 
+import Interface_inicial
 import Sistema_salvar_carregar
 
 #Fontes globais
@@ -44,10 +45,10 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
 
     # criar os menus
     menu_arquivo = tkinter.Menu(barra_menu, tearoff=0)
-    menu_arquivo.add_command(label='Novo')
+    menu_arquivo.add_command(label='Novo', accelerator="Ctrl+N", command=lambda: reiniciar(root))
     menu_arquivo.add_command(label='Abrir')
-    menu_arquivo.add_command(label='Salvar', accelerator="Ctrl+s", command=lambda: salvar())
-    menu_arquivo.add_command(label='Salvar como...')
+    menu_arquivo.add_command(label='Salvar', accelerator="Ctrl+S", command=lambda: salvar())
+    # menu_arquivo.add_command(label='Salvar como...')
     menu_arquivo.add_separator()
     menu_arquivo.add_command(label='Sair', command=root.quit)
     barra_menu.add_cascade(label='Arquivo', menu=menu_arquivo)
@@ -99,8 +100,22 @@ def icone(janela) -> None:
 
 
 # itens do menu arquivo
+def reiniciar(root) -> None:
+    cont = 0
+    for i in root.winfo_children():
+        if cont != 0:
+            i.destroy()
+        cont += 1
+
+    Interface_inicial.Tela_de_inicio(root, tradutor)
+
+
 def salvar() -> None:
-    print("Menu", Sistema_salvar_carregar.dados_salvos)
+    dados_guardados = Sistema_salvar_carregar.dados_salvos
+    print("Menu", dados_guardados)
+
+    salvar_infos = Sistema_salvar_carregar
+    salvar_infos.salvar_arquivo()
 
 
 # itens do menu ajuda

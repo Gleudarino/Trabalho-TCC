@@ -9,7 +9,7 @@ import json
 """
 
 # arquivos do programa
-import Interface_inicial, Sistema_menu, Sistema_validacao, Sistema_traducao
+import Interface_inicial, Sistema_menu, Sistema_traducao
 
 #Variáveis importantes
 """ Listas de unidades
@@ -42,19 +42,15 @@ def principal() -> None:
     root.iconphoto(True, icone)
 
     # definir outros itens
-
+    tradutor = Sistema_traducao.Tradutor("pt")
+    Sistema_menu.barra_de_menu(root, tradutor, True)
+    Sistema_menu.estilos(root, True)
+    Sistema_menu.unidades(root, True)
+    Sistema_menu.reiniciar(root)
+    root.bind("<Control-n>", lambda event: Sistema_menu.reiniciar(root))
+    root.bind("<Control-N>", lambda event: Sistema_menu.reiniciar(root))
 
     # rodar continuamente o programa
-    def inicio() -> None:
-        tradutor = Sistema_traducao.Tradutor("pt")
-
-        Sistema_menu.barra_de_menu(root, tradutor, True)
-        Sistema_menu.estilos(root, True)
-        Sistema_menu.unidades(root, True)
-        root.bind("<Control-s>", lambda event: Sistema_menu.salvar())
-
-        Interface_inicial.Tela_de_inicio(root, tradutor)
-    inicio()
     root.mainloop()
 
 if __name__ == '__main__':

@@ -4,7 +4,6 @@ from tkinter import ttk
 
 # arquivos do programa
 import Sistema_validacao, Sistema_barra_rolagem, Sistema_menu, Sistema_salvar_carregar
-import Interface_notebook
 
 class Barra_lateral:
     def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
@@ -50,8 +49,8 @@ class Barra_lateral:
         self.numero_para_validar = self.root.register(Sistema_validacao.validar_numero)
         self.tradutor = traducao
         self.tradutor.registrar(self.atualizar_texto)
-        self.root.bind("<Control-s>", lambda event: self.salvar_lateral(), add="+")         # envia os dados
-        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")     # salva os dados
+        self.root.bind("<Control-s>", lambda event: self.salvar_lateral())
+        self.root.bind("<Control-S>", lambda event: self.salvar_lateral())
         self.barra_lateral()
         self.atualizar_texto()
 
@@ -59,46 +58,34 @@ class Barra_lateral:
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir                       # .configure(text=traduzir("tela_lateral."))
 
-        # widgets geral
-        self.quadro_info_gerais.configure(text=traduzir("tela_lateral.info_nomes"))
-        self.texto_titulo_geral_arquivo.configure(text=traduzir("tela_lateral.arquivo"))
-        self.texto_geral_arquivo.configure(text=self.dados["info_arquivo"]["nome_do_arquivo"])
+        try:
+            # widgets geral
+            self.quadro_info_gerais.configure(text=traduzir("tela_lateral.info_nomes"))
+            self.texto_titulo_geral_arquivo.configure(text=traduzir("tela_lateral.arquivo"))
+            self.texto_geral_arquivo.configure(text=self.dados["info_arquivo"]["nome_do_arquivo"])
 
-        self.texto_titulo_geral_coeficiente_k_maj.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("tela_lateral.k_maj")}:")
-        self.texto_titulo_geral_coeficiente_gama_f.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_f:")
-        self.texto_titulo_geral_coeficiente_gama_c.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_c:")
-        self.texto_titulo_geral_coeficiente_gama_s.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_s:")
+            self.texto_titulo_geral_coeficiente_k_maj.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("tela_lateral.k_maj")}:")
+            self.texto_titulo_geral_coeficiente_gama_f.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_f:")
+            self.texto_titulo_geral_coeficiente_gama_c.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_c:")
+            self.texto_titulo_geral_coeficiente_gama_s.configure(text=f"{traduzir("tela_lateral.coeficiente")} {traduzir("grego.gamma")}_s:")
 
-        self.doublevar_geral_coeficiente_k_maj.set(self.dados["info_arquivo"]["coeficientes"]["k_maj"])
-        self.doublevar_geral_coeficiente_gama_f.set(self.dados["info_arquivo"]["coeficientes"]["gama_f"])
-        self.doublevar_geral_coeficiente_gama_c.set(self.dados["info_arquivo"]["coeficientes"]["gama_c"])
-        self.doublevar_geral_coeficiente_gama_s.set(self.dados["info_arquivo"]["coeficientes"]["gama_s"])
+            self.doublevar_geral_coeficiente_k_maj.set(self.dados["info_arquivo"]["coeficientes"]["k_maj"])
+            self.doublevar_geral_coeficiente_gama_f.set(self.dados["info_arquivo"]["coeficientes"]["gama_f"])
+            self.doublevar_geral_coeficiente_gama_c.set(self.dados["info_arquivo"]["coeficientes"]["gama_c"])
+            self.doublevar_geral_coeficiente_gama_s.set(self.dados["info_arquivo"]["coeficientes"]["gama_s"])
 
-        # widgets sapatas
-        self.quadro_info_sapatas.configure(text=traduzir("tela_lateral.info_sapatas"))
-        for i in range(len(self.lista_quadros_sapata)):
-            self.lista_quadros_sapata[i].configure(text=self.dados[f"sapata_{i + 1}"]["nome_da_sapata"])
-            self.lista_titulos_sapata[i * 4].configure(text=traduzir("tela_lateral.bitola"))
-            self.lista_titulos_sapata[i * 4 + 1].configure(text=traduzir("tela_lateral.altura"))
-            self.lista_titulos_sapata[i * 4 + 2].configure(text=traduzir("tela_lateral.lado_1"))
-            self.lista_titulos_sapata[i * 4 + 3].configure(text=traduzir("tela_lateral.lado_2"))
+            # widgets sapatas
+            self.quadro_info_sapatas.configure(text=traduzir("tela_lateral.info_sapatas"))
+            for i in range(len(self.lista_quadros_sapata)):
+                self.lista_quadros_sapata[i].configure(text=self.dados[f"sapata_{i + 1}"]["nome_da_sapata"])
+                self.lista_titulos_sapata[i * 4].configure(text=traduzir("tela_lateral.bitola"))
+                self.lista_titulos_sapata[i * 4 + 1].configure(text=traduzir("tela_lateral.altura"))
+                self.lista_titulos_sapata[i * 4 + 2].configure(text=traduzir("tela_lateral.lado_1"))
+                self.lista_titulos_sapata[i * 4 + 3].configure(text=traduzir("tela_lateral.lado_2"))
 
-        self.botao_aplicar_alteracao.configure(text=traduzir("tela_lateral.alteracao"))
-
-
-    def salvar_lateral(self) -> None:
-        novos_dados: dict = {
-            "k_maj": self.doublevar_geral_coeficiente_k_maj.get(),
-            "gama_f": self.doublevar_geral_coeficiente_gama_f.get(),
-            "gama_c": self.doublevar_geral_coeficiente_gama_c.get(),
-            "gama_s": self.doublevar_geral_coeficiente_gama_s.get()
-        }
-        self.dados["info_arquivo"]["coeficientes"].update(novos_dados)
-
-        Sistema_salvar_carregar.Salvar_informacoes(self.dados)
-        print("Lateral", self.dados)
-        
-        
+            self.botao_aplicar_alteracao.configure(text=traduzir("tela_lateral.alteracao"))
+        except:
+            pass
 
 
     def barra_lateral(self) -> None:
@@ -191,11 +178,6 @@ class Barra_lateral:
         pady = 3
         width = 8
 
-        # variáveis
-        self.doublevar_ = tkinter.DoubleVar()
-        self.stringvar_ = tkinter.StringVar()
-
-
         for i in range(1, len(self.dados.keys())):
             labelframe = ttk.Labelframe(self.quadro_info_sapatas, padding=5)
             labelframe.pack(expand=True, fill="x", side="top", anchor="n")
@@ -206,12 +188,12 @@ class Barra_lateral:
             self.lista_quadros_sapata.append(labelframe)
 
             # bitola
-            floatvar_bitola = tkinter.DoubleVar()
-            self.lista_variaveis_bitola_sapata.append(floatvar_bitola)
+            doublevar_bitola = tkinter.DoubleVar()
+            self.lista_variaveis_bitola_sapata.append(doublevar_bitola)
             titulo_bitola = ttk.Label(labelframe)
             titulo_bitola.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_bitola)
-            caixa_selecao_bitola = ttk.Combobox(labelframe, textvariable=floatvar_bitola, values=lista_tamanhos_bitola, state="readonly", width=width)
+            caixa_selecao_bitola = ttk.Combobox(labelframe, textvariable=doublevar_bitola, values=lista_tamanhos_bitola, state="readonly", width=width)
             caixa_selecao_bitola.grid(column=1, row=0, sticky="ew", padx=padx, pady=pady)
             caixa_selecao_bitola.current(2)
             self.lista_caixas_sapata.append(caixa_selecao_bitola)
@@ -248,3 +230,28 @@ class Barra_lateral:
             caixa_girar_lado_2.grid(column=1, row=3, sticky="ew", padx=padx, pady=pady)
             caixa_girar_lado_2.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_2)
+
+
+    def salvar_lateral(self) -> None:
+        novos_dados: dict = {
+            "k_maj": self.doublevar_geral_coeficiente_k_maj.get(),
+            "gama_f": self.doublevar_geral_coeficiente_gama_f.get(),
+            "gama_c": self.doublevar_geral_coeficiente_gama_c.get(),
+            "gama_s": self.doublevar_geral_coeficiente_gama_s.get()
+        }
+        self.dados["info_arquivo"]["coeficientes"].update(novos_dados)
+
+        contador = 0
+        for i in range(1, len(self.dados.keys())):
+            novos_dados_sapata = {
+                "bitola_sapata": self.lista_variaveis_bitola_sapata[0 + contador].get(),
+                "aumentar_altura": self.lista_variaveis_bitola_sapata[1 + contador].get(),
+                "aumentar_lado_1": self.lista_variaveis_bitola_sapata[2 + contador].get(),
+                "aumentar_lado_2": self.lista_variaveis_bitola_sapata[3 + contador].get(),
+            }
+            self.dados[f"sapata_{i}"].update(novos_dados_sapata)
+            contador += 4
+
+        atualizar_infos = Sistema_salvar_carregar
+        atualizar_infos.atualizar_dados(self.dados)
+

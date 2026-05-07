@@ -124,39 +124,43 @@ class Coleta_de_dados:
 
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir                       # .configure(text=traduzir("tela_dados."))
-        self.tela_dados.configure(text=traduzir("tela_dados.titulo_tela_dados"))
-        self.botao_calcular.configure(text=traduzir("tela_dados.calcular"))
 
-        # widgets do pilar
-        self.tela_dados_pilar.configure(text=traduzir("tela_dados.pilar"))
-        self.texto_titulo_pilar_x.configure(text=traduzir("tela_dados.pilar_x"))
-        self.texto_titulo_pilar_y.configure(text=traduzir("tela_dados.pilar_y"))
-        self.texto_titulo_pilar_bitola.configure(text=traduzir("tela_dados.pilar_bitola"))
+        try:
+            self.tela_dados.configure(text=traduzir("tela_dados.titulo_tela_dados"))
+            self.botao_calcular.configure(text=traduzir("tela_dados.calcular"))
 
-        # widgets das cargas
-        self.tela_dados_cargas.configure(text=traduzir("tela_dados.cargas"))
-        self.texto_titulo_cargas_normal.configure(text=traduzir("tela_dados.carga_normal"))
-        self.botao_radial_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_per"))
-        self.texto_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_var"))
-        self.botao_radial_cargas_normal_unica.configure(text=traduzir("tela_dados.carga_normal_total"))
-        self.texto_titulo_cargas_momento_x.configure(text=traduzir("tela_dados.carga_momento_x"))
-        self.texto_titulo_cargas_momento_y.configure(text=traduzir("tela_dados.carga_momento_y"))
+            # widgets do pilar
+            self.tela_dados_pilar.configure(text=traduzir("tela_dados.pilar"))
+            self.texto_titulo_pilar_x.configure(text=traduzir("tela_dados.pilar_x"))
+            self.texto_titulo_pilar_y.configure(text=traduzir("tela_dados.pilar_y"))
+            self.texto_titulo_pilar_bitola.configure(text=traduzir("tela_dados.pilar_bitola"))
 
-        # widgets dos materiais
-        self.tela_dados_material.configure(text=traduzir("tela_dados.material"))
-        self.texto_titulo_material_concreto.configure(text=traduzir("tela_dados.material_concreto"))
-        self.texto_titulo_material_aco.configure(text=traduzir("tela_dados.material_aco"))
-        self.texto_titulo_material_solo.configure(text=traduzir("tela_dados.material_solo"))
+            # widgets das cargas
+            self.tela_dados_cargas.configure(text=traduzir("tela_dados.cargas"))
+            self.texto_titulo_cargas_normal.configure(text=traduzir("tela_dados.carga_normal"))
+            self.botao_radial_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_per"))
+            self.texto_cargas_normal_divididas.configure(text=traduzir("tela_dados.carga_normal_dividida_var"))
+            self.botao_radial_cargas_normal_unica.configure(text=traduzir("tela_dados.carga_normal_total"))
+            self.texto_titulo_cargas_momento_x.configure(text=traduzir("tela_dados.carga_momento_x"))
+            self.texto_titulo_cargas_momento_y.configure(text=traduzir("tela_dados.carga_momento_y"))
 
-        # widgets dos outros
-        self.tela_dados_outros.configure(text=traduzir("tela_dados.outros"))
-        self.texto_titulo_outros_cobrimento.configure(text=traduzir("tela_dados.outros_cobrimento"))
-        self.texto_titulo_outros_colarinho.configure(text=traduzir("tela_dados.outros_colarinho"))
-        self.texto_titulo_outros_balanco.configure(text=traduzir("tela_dados.outros_balanco"))
-        self.lista_outros_balanco = [traduzir("tela_dados.outros_lista_balanco_igual"), traduzir("tela_dados.outros_lista_balanco_diferente")]
-        self.caixa_selecao_outros_balanco["values"] = self.lista_outros_balanco
-        self.caixa_selecao_outros_balanco.current(0)
-        self.texto_titulo_outros_balanco_razao.configure(text=traduzir("tela_dados.outros_balanco_razao"))
+            # widgets dos materiais
+            self.tela_dados_material.configure(text=traduzir("tela_dados.material"))
+            self.texto_titulo_material_concreto.configure(text=traduzir("tela_dados.material_concreto"))
+            self.texto_titulo_material_aco.configure(text=traduzir("tela_dados.material_aco"))
+            self.texto_titulo_material_solo.configure(text=traduzir("tela_dados.material_solo"))
+
+            # widgets dos outros
+            self.tela_dados_outros.configure(text=traduzir("tela_dados.outros"))
+            self.texto_titulo_outros_cobrimento.configure(text=traduzir("tela_dados.outros_cobrimento"))
+            self.texto_titulo_outros_colarinho.configure(text=traduzir("tela_dados.outros_colarinho"))
+            self.texto_titulo_outros_balanco.configure(text=traduzir("tela_dados.outros_balanco"))
+            self.lista_outros_balanco = [traduzir("tela_dados.outros_lista_balanco_igual"), traduzir("tela_dados.outros_lista_balanco_diferente")]
+            self.caixa_selecao_outros_balanco["values"] = self.lista_outros_balanco
+            self.caixa_selecao_outros_balanco.current(0)
+            self.texto_titulo_outros_balanco_razao.configure(text=traduzir("tela_dados.outros_balanco_razao"))
+        except:
+            pass
 
 
     def tela_de_dados(self) -> None:
@@ -537,3 +541,4 @@ class Coleta_de_dados:
         self.var_altura.set(
             dados["altura"]
         )
+        pass

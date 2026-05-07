@@ -3,7 +3,7 @@ import tkinter, ttkthemes
 from tkinter import ttk
 
 # arquivos do programa
-import Sistema_validacao, Sistema_barra_rolagem, Sistema_menu, Sistema_salvar_carregar
+import Sistema_menu, Sistema_salvar_carregar
 import Interface_dados
 
 
@@ -18,8 +18,10 @@ class Notebook:
         self.root = root
         self.dados = dados
         self.tradutor = traducao
-        self.root.bind("<Control-s>", lambda event: self.salvar_notebook(), add="+")                      # envia os dados
-        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")     # salva os dados
+        self.root.bind("<Control-s>", lambda event: self.salvar_notebook(), add="+")
+        self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")
+        self.root.bind("<Control-S>", lambda event: self.salvar_notebook(), add="+")
+        self.root.bind("<Control-S>", lambda event: Sistema_menu.salvar(), add="+")
         self.criar_notebook()
         self.criar_dados()
 
@@ -46,7 +48,7 @@ class Notebook:
     def salvar_notebook(self) -> None:
         contador = 1
         for aba_notebook in self.lista_interfaces_dados:
-            print("notebook")
             self.dados[f"sapata_{contador}"].update(aba_notebook.obter_dados())
             contador += 1
-        Sistema_salvar_carregar.Salvar_informacoes(self.dados)
+        atualizar_infos = Sistema_salvar_carregar
+        atualizar_infos.atualizar_dados(self.dados)
