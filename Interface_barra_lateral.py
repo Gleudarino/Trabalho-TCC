@@ -33,6 +33,7 @@ class Barra_lateral:
 
         # widgets sapatas
         self.quadro_info_sapatas = None
+        self.lista_rigidez = None
         self.lista_quadros_sapata = None
         self.lista_titulos_sapata = None
         self.lista_caixas_sapata = None
@@ -53,6 +54,7 @@ class Barra_lateral:
         self.root.bind("<Control-S>", lambda event: self.salvar_lateral())
         self.barra_lateral()
         self.atualizar_texto()
+        self.salvar_lateral()
 
 
     def atualizar_texto(self) -> None:
@@ -78,10 +80,16 @@ class Barra_lateral:
             self.quadro_info_sapatas.configure(text=traduzir("tela_lateral.info_sapatas"))
             for i in range(len(self.lista_quadros_sapata)):
                 self.lista_quadros_sapata[i].configure(text=self.dados[f"sapata_{i + 1}"]["nome_da_sapata"])
-                self.lista_titulos_sapata[i * 4].configure(text=traduzir("tela_lateral.bitola"))
-                self.lista_titulos_sapata[i * 4 + 1].configure(text=traduzir("tela_lateral.altura"))
-                self.lista_titulos_sapata[i * 4 + 2].configure(text=traduzir("tela_lateral.lado_1"))
-                self.lista_titulos_sapata[i * 4 + 3].configure(text=traduzir("tela_lateral.lado_2"))
+
+                self.lista_rigidez = [traduzir("tela_lateral.rigido"), traduzir("tela_lateral.flexivel")]
+                self.lista_caixas_sapata[i * 5]["values"] = self.lista_rigidez
+                self.lista_caixas_sapata[i * 5].current(0)
+
+                self.lista_titulos_sapata[i * 5].configure(text=traduzir("tela_lateral.rigidez"))
+                self.lista_titulos_sapata[i * 5 + 1].configure(text=traduzir("tela_lateral.bitola"))
+                self.lista_titulos_sapata[i * 5 + 2].configure(text=traduzir("tela_lateral.altura"))
+                self.lista_titulos_sapata[i * 5 + 3].configure(text=traduzir("tela_lateral.lado_1"))
+                self.lista_titulos_sapata[i * 5 + 4].configure(text=traduzir("tela_lateral.lado_2"))
 
             self.botao_aplicar_alteracao.configure(text=traduzir("tela_lateral.alteracao"))
         except:
@@ -101,7 +109,7 @@ class Barra_lateral:
         self.quadro_acoes = tkinter.ttk.Frame(self.tela_lateral, relief="groove", borderwidth=1, padding=5)
         self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40, pady=8)
 
-        self.botao_aplicar_alteracao = tkinter.ttk.Button(self.quadro_acoes)
+        self.botao_aplicar_alteracao = tkinter.ttk.Button(self.quadro_acoes, command=lambda: self.salvar_lateral())
         self.botao_aplicar_alteracao.place(anchor="center", relx=.5, rely=.5, relwidth=0.75)
 
         # define os widgets de informações
@@ -173,6 +181,7 @@ class Barra_lateral:
         self.lista_titulos_sapata: list = []
         self.lista_caixas_sapata: list = []
         self.lista_variaveis_bitola_sapata: list = []
+        self.lista_rigidez: list = [0, 1]
         lista_tamanhos_bitola: list = [6.3, 8.0, 10.0, 12.5, 16.0, 20.0, 25.0, 32.0, 40.0]
         padx = 5
         pady = 3
@@ -187,14 +196,25 @@ class Barra_lateral:
             labelframe.columnconfigure(1, weight=0)
             self.lista_quadros_sapata.append(labelframe)
 
+            # rigidez
+            stringvar_rigidez = tkinter.StringVar()
+            self.lista_variaveis_bitola_sapata.append(stringvar_rigidez)
+            titulo_rigidez = ttk.Label(labelframe)
+            titulo_rigidez.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            self.lista_titulos_sapata.append(titulo_rigidez)
+            caixa_selecao_rigidez = ttk.Combobox(labelframe, textvariable=stringvar_rigidez, values=self.lista_rigidez, state="readonly", width=width)
+            caixa_selecao_rigidez.grid(column=1, row=0, sticky="ew", padx=padx, pady=pady)
+            caixa_selecao_rigidez.current(0)
+            self.lista_caixas_sapata.append(caixa_selecao_rigidez)
+
             # bitola
             doublevar_bitola = tkinter.DoubleVar()
             self.lista_variaveis_bitola_sapata.append(doublevar_bitola)
             titulo_bitola = ttk.Label(labelframe)
-            titulo_bitola.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            titulo_bitola.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_bitola)
             caixa_selecao_bitola = ttk.Combobox(labelframe, textvariable=doublevar_bitola, values=lista_tamanhos_bitola, state="readonly", width=width)
-            caixa_selecao_bitola.grid(column=1, row=0, sticky="ew", padx=padx, pady=pady)
+            caixa_selecao_bitola.grid(column=1, row=1, sticky="ew", padx=padx, pady=pady)
             caixa_selecao_bitola.current(2)
             self.lista_caixas_sapata.append(caixa_selecao_bitola)
 
@@ -202,10 +222,10 @@ class Barra_lateral:
             intvar_altura = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_altura)
             titulo_altura = ttk.Label(labelframe)
-            titulo_altura.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+            titulo_altura.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_altura)
             caixa_girar_altura = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_altura, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            caixa_girar_altura.grid(column=1, row=1, sticky="ew", padx=padx, pady=pady)
+            caixa_girar_altura.grid(column=1, row=2, sticky="ew", padx=padx, pady=pady)
             caixa_girar_altura.set(0)
             self.lista_caixas_sapata.append(caixa_girar_altura)
 
@@ -213,10 +233,10 @@ class Barra_lateral:
             intvar_lado_1 = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_lado_1)
             titulo_lado_1 = ttk.Label(labelframe)
-            titulo_lado_1.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+            titulo_lado_1.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_lado_1)
             caixa_girar_lado_1 = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_1, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            caixa_girar_lado_1.grid(column=1, row=2, sticky="ew", padx=padx, pady=pady)
+            caixa_girar_lado_1.grid(column=1, row=3, sticky="ew", padx=padx, pady=pady)
             caixa_girar_lado_1.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_1)
 
@@ -224,10 +244,10 @@ class Barra_lateral:
             intvar_lado_2 = tkinter.IntVar()
             self.lista_variaveis_bitola_sapata.append(intvar_lado_2)
             titulo_lado_2 = ttk.Label(labelframe)
-            titulo_lado_2.grid(column=0, row=3, sticky="w", padx=padx, pady=pady)
+            titulo_lado_2.grid(column=0, row=4, sticky="w", padx=padx, pady=pady)
             self.lista_titulos_sapata.append(titulo_lado_2)
             caixa_girar_lado_2 = ttk.Spinbox(labelframe, from_=0, to=200, increment=5, textvariable=intvar_lado_2, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=width)
-            caixa_girar_lado_2.grid(column=1, row=3, sticky="ew", padx=padx, pady=pady)
+            caixa_girar_lado_2.grid(column=1, row=4, sticky="ew", padx=padx, pady=pady)
             caixa_girar_lado_2.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_2)
 
@@ -242,12 +262,19 @@ class Barra_lateral:
         self.dados["info_arquivo"]["coeficientes"].update(novos_dados)
 
         contador = 0
+        traduzir = self.tradutor.traduzir
         for i in range(1, len(self.dados.keys())):
+            if self.lista_variaveis_bitola_sapata[0 + contador].get() == traduzir("tela_lateral.rigido"):
+                var_rigidez = True
+            else:
+                var_rigidez = False
+
             novos_dados_sapata = {
-                "bitola_sapata": self.lista_variaveis_bitola_sapata[0 + contador].get(),
-                "aumentar_altura": self.lista_variaveis_bitola_sapata[1 + contador].get(),
-                "aumentar_lado_1": self.lista_variaveis_bitola_sapata[2 + contador].get(),
-                "aumentar_lado_2": self.lista_variaveis_bitola_sapata[3 + contador].get(),
+                "rigidez": var_rigidez,
+                "bitola_sapata": self.lista_variaveis_bitola_sapata[1 + contador].get(),
+                "aumentar_altura": self.lista_variaveis_bitola_sapata[2 + contador].get(),
+                "aumentar_lado_1": self.lista_variaveis_bitola_sapata[3 + contador].get(),
+                "aumentar_lado_2": self.lista_variaveis_bitola_sapata[4 + contador].get(),
             }
             self.dados[f"sapata_{i}"].update(novos_dados_sapata)
             contador += 4
