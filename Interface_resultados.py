@@ -137,7 +137,7 @@ class Mostrar_resultados:
         # endregion
 
         #altura
-        self.tela_altura = None
+        self.tela_resultados_altura = None
         self.H = None
         self.H1 = None
         self.H2 = None
@@ -415,10 +415,9 @@ class Mostrar_resultados:
         # widgets gerais
         self.tela_resultados.configure(text=traduzir("tela_resultados.titulo_tela_resultados"))
         self.botao_voltar.configure(text=traduzir("tela_resultados.botao_voltar"))
-        return
+
         # region widgets da base da sapata
         self.tela_resultados_base.configure(text=traduzir("tela_resultados.base_sapata"))
-
         self.texto_titulo_base_carga_vertical.configure(text=traduzir("tela_resultados.carga_vertical"))
         self.texto_titulo_base_estimativa_area.configure(text=traduzir("tela_resultados.estimativa_area"))
         self.texto_titulo_base_lado_2_sapata.configure(text=traduzir("tela_resultados.lado_2_sapata"))
@@ -428,7 +427,21 @@ class Mostrar_resultados:
         # endregion
 
         # region widgets da altura da sapata
-
+        self.tela_resultados_altura.configure(text=traduzir("tela_resultados.altura_sapata"))
+        self.texto_titulo_altura_limite_rigidez.configure(text=traduzir("tela_resultados.limite_rigidez"))
+        self.texto_titulo_altura_tipo_sapata.configure(text=traduzir("tela_resultados.tipo_sapata"))
+        self.texto_titulo_altura_altura.configure(text=traduzir("tela_resultados.altura_sapata"))
+        self.texto_titulo_altura_altura_util.configure(text=traduzir("tela_resultados.altura_util_sapata"))
+        self.texto_titulo_altura_face_vert.configure(text=traduzir("tela_resultados.altura_face_vertical"))
+        self.texto_titulo_altura_angulo_alfa.configure(text=traduzir("tela_resultados.altura_angulo_sup_incl"))
+        if self.alfa_inca > 30:
+            self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_nec')} A")
+        else:
+            self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} A")
+        if self.alfa_incb > 30:
+            self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_nec')} B")
+        else:
+            self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} B")
         # endregion
 
     def tela_de_resultados(self) -> None:
@@ -450,27 +463,27 @@ class Mostrar_resultados:
 
 
     def base(self):
-        #tela da base
         # define a tela de resultados - Base
-        if self.tela_base:
-            self.tela_base.destroy()
-        self.tela_base = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Base da sapata", padding=5)
-        self.tela_base.pack(expand=True, fill="both")
+        self.tela_resultados_base = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_resultados_base.pack(expand=True, fill="both", anchor="n")
+        # configurações
+        padx, pady = 5, 3
 
         # Base - carga solicitante de cálculo
         self.quadro_base_carga_vertical = ttk.Frame(self.tela_resultados_base, padding=5)
         self.quadro_base_carga_vertical.pack(expand=True, fill="both", anchor="n")
-        padx = 5
-        pady = 3
         self.texto_titulo_base_carga_vertical = ttk.Label(self.quadro_base_carga_vertical)
         self.texto_titulo_base_carga_vertical.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        
         if self.opcao_carga_normal == 2:
+            self.N_sk = aprox_valor(self.k_maj * self.N_k)
             latex_base_carga_vertical: list = [
                 r"N_{sk} = k_{maj} \cdot N_k",
                 rf"N_{{sk}} = {self.k_maj} \cdot {self.N_k}",
                 rf"N_{{sk}} = {self.N_sk} \ \mathrm{{{self.unidades["carga"]}}}"
             ]
         else:
+            self.N_sk = aprox_valor(self.k_maj * self.N_gk + self.N_qk)
             latex_base_carga_vertical: list = [
                 r"N_{sk} = k_{maj} \cdot N_{gk} + N_{qk}",
                 rf"N_{{sk}} = {self.k_maj} \cdot {self.N_gk} + {self.N_qk}",
@@ -484,213 +497,264 @@ class Mostrar_resultados:
         self.separador_base_1 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
         self.separador_base_1.pack(fill="x")
 
-        #estimativa da área
-        self.S_est = aprox_valor(self.k_maj * self.N_k / self.P_adm)
+        # Base - estimativa da área
+        self.quadro_base_estimativa_area = ttk.Frame(self.tela_resultados_base, padding=5)
+        self.quadro_base_estimativa_area.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_base_estimativa_area = ttk.Label(self.quadro_base_estimativa_area)
+        self.texto_titulo_base_estimativa_area.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        
+        self.S_est = aprox_valor(self.gama_f * self.N_sk / self.R_dsolo)
+        latex_base_estimativa_area: list = [
+            r"S_{est} = \gamma_{f} \cdot \dfrac{N_{sk}}{R_{d,solo}}",
+            rf"S_{{est}} = {self.gama_f} \cdot \dfrac{{{self.N_sk}}}{{{self.R_dsolo}}}",
+            rf"S_{{est}} = {self.S_est} \ \mathrm{{{self.unidades["área"]}}}"
+        ]
+        imagem_base_estimativa_area = Imagem_Latex.criar_imagem(latex_base_estimativa_area)
+        self.texto_base_estimativa_area_equacao = ttk.Label(self.quadro_base_estimativa_area, image=imagem_base_estimativa_area)
+        self.texto_base_estimativa_area_equacao.image = imagem_base_estimativa_area
+        self.texto_base_estimativa_area_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        tela_area_est = ttk.Frame(self.tela_base)
-        tela_area_est.pack(expand=True, fill="both")
-        texto_area_est_1 = ttk.Label(tela_area_est, text="Estimativa da área da sapata:")
-        texto_area_est_1.grid(column=0, row=0, sticky="w")
-        texto_area_est_2 = ttk.Label(tela_area_est, text="S_est = k_maj * N_k / P_adm")
-        texto_area_est_2.grid(column=0, row=1, sticky="w")
-        texto_area_est_3 = ttk.Label(tela_area_est, text=f"S_est = {self.k_maj} * {self.N_k} / {self.P_adm}")
-        texto_area_est_3.grid(column=0, row=2, sticky="w")
-        texto_area_est_4 = ttk.Label(tela_area_est, text=f"S_est = {self.S_est} {self.unidades["área"]}")
-        texto_area_est_4.grid(column=0, row=3, sticky="w")
-
-        separador_1 = ttk.Separator(self.tela_base, orient="horizontal")
-        separador_1.pack(fill="x")
+        self.separador_base_2 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
+        self.separador_base_2.pack(fill="x")
 
         while True:
-            #lado menor
             if self.balanco_igual:
+                # lado 2
                 self.B = aprox_valor(0.5 * (self.b_p - self.a_p) + (0.25 * (self.b_p - self.a_p) ** 2 + self.S_est) ** 0.5)
                 self.B = (self.B // 5 + self.tentativa_area) * 5
                 if self.B < 60:
                     self.B = 60
+                # lado 1
                 self.A = self.B - self.b_p + self.a_p
             else:
+                # lado 2
                 self.B = aprox_valor((self.S_est / self.R) ** 0.5)
                 self.B = (self.B // 5 + self.tentativa_area) * 5
                 if self.B < 60:
                     self.B = 60
+                # lado 1
                 self.A = self.B * self.R
-
-            #área
+            # área
             self.S_sap = self.A * self.B
 
+            # verificação
             if self.S_sap >= self.S_est:
+                # lado 1
+                self.A += self.aumentar_lado_1
+                if self.A % 5 != 0:
+                    self.A = (self.A // 5 + 1) * 5
+                # lado 2
                 self.B += self.aumentar_lado_2
                 if self.B % 5 != 0:
                     self.B = (self.B // 5 + 1) * 5
-                # lado maior
-                if self.balanco_igual:
-                    self.A = self.B - self.b_p + self.a_p
-                else:
-                    self.A = self.B * self.R
-                if self.A % 5 > 0:
-                    self.A = aprox_valor((self.A // 5) * 5 + 5)
                 # área
                 self.S_sap = aprox_valor(self.A * self.B)
                 break
             else:
                 self.tentativa_area += 1
 
-
-
-        tela_lado_menor = ttk.Frame(self.tela_base)
-        tela_lado_menor.pack(expand=True, fill="both")
-        texto_B_1 = ttk.Label(tela_lado_menor, text="Menor lado da sapata:")
-        texto_B_1.grid(column=0, row=0, sticky="w")
+        # Base - lado 2
+        self.quadro_base_lado_2_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
+        self.quadro_base_lado_2_sapata.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_base_lado_2_sapata = ttk.Label(self.quadro_base_lado_2_sapata)
+        self.texto_titulo_base_lado_2_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
         if self.balanco_igual:
-            texto_B_2 = ttk.Label(tela_lado_menor, text="B = (b_p - a_p) / 2 + (0.25 * (b_p - a_p)^ 2 + S_est)^ (1 / 2)")
-            texto_B_2.grid(column=0, row=1, sticky="w")
-            texto_B_3 = ttk.Label(tela_lado_menor, text=f"B = ({self.b_p} - {self.a_p}) / 2 + (0.25 * ({self.b_p} - {self.a_p})^ 2 + {self.S_est})^ (1 / 2)")
-            texto_B_3.grid(column=0, row=2, sticky="w")
-            texto_B_4 = ttk.Label(tela_lado_menor, text=f"B = {self.B} {self.unidades["comprimento"]}")
-            texto_B_4.grid(column=0, row=3, sticky="w")
+            latex_base_lado_2: list = [
+                r"B = \dfrac{(b - a)}{2} + \sqrt{\dfrac{(b - a)^2}{4} + S_{est}}",
+                rf"B = \dfrac{{({self.b_p} - {self.a_p})}}{{2}} + \sqrt{{\dfrac{{({self.b_p} - {self.a_p})^2}}{{4}}  + {self.S_est}}}",
+                rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
         else:
-            texto_B_2 = ttk.Label(tela_lado_menor, text="B = (S_est / R)^ (1 / 2)")
-            texto_B_2.grid(column=0, row=1, sticky="w")
-            texto_B_3 = ttk.Label(tela_lado_menor, text=f"B = ({self.S_est} / {self.R})^ (1 / 2)")
-            texto_B_3.grid(column=0, row=2, sticky="w")
-            texto_B_4 = ttk.Label(tela_lado_menor, text=f"B = {self.B} {self.unidades["comprimento"]}")
-            texto_B_4.grid(column=0, row=3, sticky="w")
-        #texto_B_4 = ttk.Label(tela_lado_menor, text=f"B = {self.B} {self.unidades["comprimento"]}")
-        #texto_B_4.grid(column=0, row=4, sticky="w")
+            latex_base_lado_2: list = [
+                r"B = \sqrt{\dfrac{S_{est}}{R}}",
+                rf"B = \sqrt{{\dfrac{{{self.S_est}}}{{{self.R}}}}}",
+                rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+        imagem_base_lado_2 = Imagem_Latex.criar_imagem(latex_base_lado_2)
+        self.texto_base_lado_2_sapata_equacao = ttk.Label(self.quadro_base_lado_2_sapata, image=imagem_base_lado_2)
+        self.texto_base_lado_2_sapata_equacao.image = imagem_base_lado_2
+        self.texto_base_lado_2_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        separador_2 = ttk.Separator(self.tela_base, orient="horizontal")
-        separador_2.pack(fill="x")
+        self.separador_base_2 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
+        self.separador_base_2.pack(fill="x")
 
-        tela_lado_maior = ttk.Frame(self.tela_base)
-        tela_lado_maior.pack(expand=True, fill="both")
-        texto_A_1 = ttk.Label(tela_lado_maior, text="Maior lado da sapata:")
-        texto_A_1.grid(column=0, row=0, sticky="w")
+        # Base - lado 1
+        self.quadro_base_lado_1_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
+        self.quadro_base_lado_1_sapata.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_base_lado_1_sapata = ttk.Label(self.quadro_base_lado_1_sapata)
+        self.texto_titulo_base_lado_1_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
         if self.balanco_igual:
-            texto_A_2 = ttk.Label(tela_lado_maior, text="A = B - b_p + a_p")
-            texto_A_2.grid(column=0, row=1, sticky="w")
-            texto_A_3 = ttk.Label(tela_lado_maior, text=f"A = {self.B} - {self.b_p} + {self.a_p}")
-            texto_A_3.grid(column=0, row=2, sticky="w")
-            texto_A_4 = ttk.Label(tela_lado_maior, text=f"A = {self.A} {self.unidades["comprimento"]}")
-            texto_A_4.grid(column=0, row=3, sticky="w")
+            latex_base_lado_1: list = [
+                r"A = B - b + a",
+                rf"A = {self.B} - {self.b_p} + {self.a_p}",
+                rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
         else:
-            texto_A_2 = ttk.Label(tela_lado_maior, text="A = B * R")
-            texto_A_2.grid(column=0, row=1, sticky="w")
-            texto_A_3 = ttk.Label(tela_lado_maior, text=f"A = {self.B} * {self.R}")
-            texto_A_3.grid(column=0, row=2, sticky="w")
-            texto_A_4 = ttk.Label(tela_lado_maior, text=f"A = {self.A} {self.unidades["comprimento"]}")
-            texto_A_4.grid(column=0, row=3, sticky="w")
+            latex_base_lado_1: list = [
+                r"A = B \cdot R",
+                rf"A = {self.B} \cdot {self.R}",
+                rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+        imagem_base_lado_1 = Imagem_Latex.criar_imagem(latex_base_lado_1)
+        self.texto_base_lado_1_sapata_equacao = ttk.Label(self.quadro_base_lado_1_sapata, image=imagem_base_lado_1)
+        self.texto_base_lado_1_sapata_equacao.image = imagem_base_lado_1
+        self.texto_base_lado_1_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        separador_3 = ttk.Separator(self.tela_base, orient="horizontal")
-        separador_3.pack(fill="x")
+        self.separador_base_3 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
+        self.separador_base_3.pack(fill="x")
 
-        tela_area = ttk.Frame(self.tela_base)
-        tela_area.pack(expand=True, fill="both")
-        texto_area_1 = ttk.Label(tela_area, text="Área da sapata:")
-        texto_area_1.grid(column=0, row=0, sticky="w")
-        texto_area_2 = ttk.Label(tela_area, text="S_sap = A * B > S_est")
-        texto_area_2.grid(column=0, row=1, sticky="w")
-        texto_area_3 = ttk.Label(tela_area, text=f"S_sap = {self.A} * {self.B} > {self.S_est}")
-        texto_area_3.grid(column=0, row=2, sticky="w")
-        texto_area_4 = ttk.Label(tela_area,text=f"S_sap = {self.S_sap} {self.unidades["área"]} > {self.S_est} {self.unidades["área"]}")
-        texto_area_4.grid(column=0, row=3, sticky="w")
+        # Base - área
+        self.quadro_base_area_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
+        self.quadro_base_area_sapata.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_base_area_sapata = ttk.Label(self.quadro_base_area_sapata)
+        self.texto_titulo_base_area_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        latex_base_area: list = [
+            r"S_{sap} = A \cdot B",
+            rf"S_{{sap}} = {self.A} \cdot {self.B}",
+            rf"S_{{sap}} = {self.S_sap} \ \mathrm{{{self.unidades["área"]}}} ≥ S_{{est}} = {self.S_est}"
+        ]
+        imagem_base_area = Imagem_Latex.criar_imagem(latex_base_area)
+        self.texto_base_area_sapata_equacao = ttk.Label(self.quadro_base_area_sapata, image=imagem_base_area)
+        self.texto_base_area_sapata_equacao.image = imagem_base_area
+        self.texto_base_area_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        separador_4 = ttk.Separator(self.tela_base, orient="horizontal")
-        separador_4.pack(fill="x")
+        self.separador_base_4 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
+        self.separador_base_4.pack(fill="x")
 
-        #balanços
+        # Base - abas
+        self.quadro_base_abas_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
+        self.quadro_base_abas_sapata.pack(expand=True, fill="both", anchor="n")
+        self.quadro_base_abas_sapata.columnconfigure(0, weight=1)
+        self.quadro_base_abas_sapata.columnconfigure(1, weight=1)
+        self.texto_titulo_base_abas_sapata = ttk.Label(self.quadro_base_abas_sapata)
+        self.texto_titulo_base_abas_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        
         self.c_a = (self.A - self.a_p) / 2
         self.c_b = (self.B - self.b_p) / 2
+        latex_base_abas: list = [
+            r"c_a = \dfrac{(A - a)}{2}",
+            rf"c_a = \dfrac{{({self.A} - {self.a_p})}}{{2}}",
+            rf"c_a = {self.c_a} \ \mathrm{{{self.unidades["comprimento"]}}}",
+        ]
+        latex_base_abas_2: list = [
+            r"c_b = \dfrac{(B - b)}{2}",
+            rf"c_b = \dfrac{{({self.B} - {self.b_p})}}{{2}}",
+            rf"c_b = {self.c_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_base_abas = Imagem_Latex.criar_imagem(latex_base_abas)
+        self.texto_base_abas_sapata_equacao = ttk.Label(self.quadro_base_abas_sapata, image=imagem_base_abas)
+        self.texto_base_abas_sapata_equacao.image = imagem_base_abas
+        self.texto_base_abas_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        tela_balanco = ttk.Frame(self.tela_base)
-        tela_balanco.pack(expand=True, fill="both")
-        texto_balanco_1 = ttk.Label(tela_balanco, text="Balanços da sapata:")
-        texto_balanco_1.grid(column=0, row=0, sticky="w")
-        if self.balanco_igual:
-            texto_balanco_2 = ttk.Label(tela_balanco, text="c_a = c_b = (A - a_p) / 2")
-            texto_balanco_2.grid(column=0, row=1, sticky="w")
-            texto_balanco_3 = ttk.Label(tela_balanco, text=f"c_a = c_b = ({self.A} - {self.a_p}) / 2")
-            texto_balanco_3.grid(column=0, row=2, sticky="w")
-            texto_balanco_4 = ttk.Label(tela_balanco, text=f"c_a = c_b = {self.c_a} {self.unidades["comprimento"]}")
-            texto_balanco_4.grid(column=0, row=3, sticky="w")
+        imagem_base_abas_2 = Imagem_Latex.criar_imagem(latex_base_abas_2)
+        self.texto_base_abas_sapata_equacao_2 = ttk.Label(self.quadro_base_abas_sapata, image=imagem_base_abas_2)
+        self.texto_base_abas_sapata_equacao_2.image = imagem_base_abas_2
+        self.texto_base_abas_sapata_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
-        if not self.balanco_igual:
-            texto_balanco_2 = ttk.Label(tela_balanco, text="c_a = (A - a_p) / 2")
-            texto_balanco_2.grid(column=0, row=1, sticky="w")
-            texto_balanco_3 = ttk.Label(tela_balanco, text=f"c_a = ({self.A} - {self.a_p}) / 2")
-            texto_balanco_3.grid(column=0, row=2, sticky="w")
-            texto_balanco_4 = ttk.Label(tela_balanco, text=f"c_a = {self.c_a} {self.unidades["comprimento"]}")
-            texto_balanco_4.grid(column=0, row=3, sticky="w")
-
-            texto_balanco_5 = ttk.Label(tela_balanco, text="c_b = (B - b_p) / 2")
-            texto_balanco_5.grid(column=1, row=1, sticky="w")
-            texto_balanco_6 = ttk.Label(tela_balanco, text=f"c_b = ({self.B} - {self.b_p}) / 2")
-            texto_balanco_6.grid(column=1, row=2, sticky="w")
-            texto_balanco_7 = ttk.Label(tela_balanco, text=f"c_b = {self.c_b} {self.unidades["comprimento"]}")
-            texto_balanco_7.grid(column=1, row=3, sticky="w")
+        self.separador_base_5 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
+        self.separador_base_5.pack(fill="x")
 
     def altura(self):
-        # tela altura
-        if self.tela_altura:
-            self.tela_altura.destroy()
-        self.tela_altura = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Altura da sapata", padding=5)
-        self.tela_altura.pack(expand=True, fill="both")
+        traduzir = self.tradutor.traduzir                           # .configure(text=traduzir("tela_resultados."))
+        # define a tela de resultados - Altura
+        if self.tela_resultados_altura:
+            self.tela_resultados_altura.destroy()
+        self.tela_resultados_altura = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_resultados_altura.pack(expand=True, fill="both", anchor="n")
 
-        #limite de rigidez
-        H1 = aprox_valor((self.A - self.a_p) / 3)
-        H2 = aprox_valor((self.B - self.b_p) / 3)
-        self.H = max(H1, H2)
+        # configurações
+        padx, pady = 5, 3
+        
+        # region limite de rigidez
+        self.H1 = aprox_valor((self.A - self.a_p) / 3)
+        self.H2 = aprox_valor((self.B - self.b_p) / 3)
+        self.H = max(self.H1, self.H2)
 
-        tela_limite_rigidez = ttk.Frame(self.tela_altura)
-        tela_limite_rigidez.pack(expand=True, fill="both")
-        texto_limite_rigidez_1 = ttk.Label(tela_limite_rigidez, text="Limite de rigidez")
-        texto_limite_rigidez_1.grid(column=0, row=0, sticky="w")
-        texto_limite_rigidez_2 = ttk.Label(tela_limite_rigidez, text="H_1 = (A - a_p) / 3")
-        texto_limite_rigidez_2.grid(column=0, row=1, sticky="w")
-        texto_limite_rigidez_3 = ttk.Label(tela_limite_rigidez, text=f"H_1 = ({self.A} - {self.a_p}) / 3")
-        texto_limite_rigidez_3.grid(column=0, row=2, sticky="w")
-        texto_limite_rigidez_4 = ttk.Label(tela_limite_rigidez, text=f"H_1 = {H1} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_4.grid(column=0, row=3, sticky="w")
+        self.quadro_altura_limite_rigidez = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_limite_rigidez.pack(expand=True, fill="both", anchor="n")
+        self.quadro_altura_limite_rigidez.columnconfigure(0, weight=1)
+        self.quadro_altura_limite_rigidez.columnconfigure(1, weight=1)
 
-        texto_limite_rigidez_5 = ttk.Label(tela_limite_rigidez, text="H_2 = (B - b_p) / 3")
-        texto_limite_rigidez_5.grid(column=1, row=1, sticky="w")
-        texto_limite_rigidez_6 = ttk.Label(tela_limite_rigidez, text=f"H_2 = ({self.B} - {self.b_p}) / 3")
-        texto_limite_rigidez_6.grid(column=1, row=2, sticky="w")
-        texto_limite_rigidez_7 = ttk.Label(tela_limite_rigidez, text=f"H_2 = {H2} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_7.grid(column=1, row=3, sticky="w")
-        texto_limite_rigidez_8 = ttk.Label(tela_limite_rigidez, text=f"H = {self.H} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_8.grid(column=0, row=4, sticky="w")
+        self.texto_titulo_altura_limite_rigidez = ttk.Label(self.quadro_altura_limite_rigidez)
+        self.texto_titulo_altura_limite_rigidez.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        latex_altura_limite_rigidez_1: list = [
+            r"H_1 = \dfrac{A - a_p}{3}",
+            rf"H_1 = \dfrac{{{self.A} - {self.a_p}}}{{3}}",
+            rf"H_1 = {self.H1} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        latex_altura_limite_rigidez_2: list = [
+            r"H_2 = \dfrac{B - b_p}{3}",
+            rf"H_2 = \dfrac{{{self.B} - {self.b_p}}}{{3}}",
+            rf"H_2 = {self.H2} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        latex_altura_limite_rigidez: list = [
+            rf"H = {self.H} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
 
-        separador_1 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_1.pack(fill="x")
+        imagem_altura_limite_rigidez_1 = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez_1)
+        self.texto_altura_limite_rigidez_1 = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez_1)
+        self.texto_altura_limite_rigidez_1.image = imagem_altura_limite_rigidez_1
+        self.texto_altura_limite_rigidez_1.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        #ancoragem
+        imagem_altura_limite_rigidez_2 = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez_2)
+        self.texto_altura_limite_rigidez_2 = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez_2)
+        self.texto_altura_limite_rigidez_2.image = imagem_altura_limite_rigidez_2
+        self.texto_altura_limite_rigidez_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+
+        imagem_altura_limite_rigidez = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez)
+        self.texto_altura_limite_rigidez = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez)
+        self.texto_altura_limite_rigidez.image = imagem_altura_limite_rigidez
+        self.texto_altura_limite_rigidez.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+        # endregion
+
+        self.separador_altura_1 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_1.pack(fill="x")
+
+        # region tipo de sapata e ancoragem
         self.l_b =aprox_valor(0.7 * self.ancoragem(self.pilar_bitola)/10)
 
-        tela_tipo_sapata = ttk.Frame(self.tela_altura)
-        tela_tipo_sapata.pack(expand=True, fill="both")
+        self.quadro_altura_tipo_sapata = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_tipo_sapata.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_altura_tipo_sapata = ttk.Label(self.quadro_altura_limite_rigidez)
+        self.texto_titulo_altura_tipo_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        self.texto_altura_tipo_sapata = ttk.Label(self.quadro_altura_limite_rigidez)
+        self.texto_altura_tipo_sapata.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-        separador_2 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_2.pack(fill="x")
+        self.separador_altura_2 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_2.pack(fill="x")
 
-        tela_ancoragem = ttk.Frame(self.tela_altura)
-        tela_ancoragem.pack(expand=True, fill="both")
-        texto_comprimento_ancoragem_1 = ttk.Label(tela_ancoragem, text="Comprimento de ancoragem")
-        texto_comprimento_ancoragem_1.grid(column=0, row=0, sticky="w")
-        texto_comprimento_ancoragem_2 = ttk.Label(tela_ancoragem, text=f"l_b,nec = {self.l_b} {self.unidades["comprimento"]}")
-        texto_comprimento_ancoragem_2.grid(column=0, row=1, sticky="w")
+        self.quadro_altura_ancoragem = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_ancoragem.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_altura_ancoragem = ttk.Label(self.quadro_altura_ancoragem)
+        self.texto_titulo_altura_ancoragem.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        latex_altura_ancoragem: list = [
+            r"l_{b,nec} = 0.7 \cdot l_b",
+            rf"l_{{b,nec}} = 0.7 \cdot {self.ancoragem(self.pilar_bitola)/10}",
+            rf"l_{{b,nec}} = {self.l_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_altura_ancoragem = Imagem_Latex.criar_imagem(latex_altura_ancoragem)
+        self.texto_altura_ancoragem_equacao = ttk.Label(self.quadro_altura_ancoragem, image=imagem_altura_ancoragem)
+        self.texto_altura_ancoragem_equacao.image = imagem_altura_ancoragem
+        self.texto_altura_ancoragem_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+        # endregion
 
-        separador_3 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_3.pack(fill="x")
+        self.separador_altura_3 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_3.pack(fill="x")
 
-        tela_altura_def = ttk.Frame(self.tela_altura)
-        tela_altura_def.pack(expand=True, fill="both")
+        # region altura e altura útil
+        self.quadro_altura_altura = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_altura.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_altura_altura = ttk.Label(self.quadro_altura_altura)
+        self.texto_titulo_altura_altura.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
 
-        separador_4 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_4.pack(fill="x")
+        self.separador_altura_4 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_4.pack(fill="x")
 
-        tela_altura_util = ttk.Frame(self.tela_altura)
-        tela_altura_util.pack(expand=True, fill="both")
+        self.quadro_altura_altura_util = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_altura_util.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_altura_altura_util = ttk.Label(self.quadro_altura_altura_util)
+        self.texto_titulo_altura_altura_util.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+
 
         #altura e altura útil
         mudanca_tipo = 0
@@ -707,10 +771,7 @@ class Mostrar_resultados:
                     self.rigidez = True
                     mudanca_tipo = 1
                     self.tentativa_altura = 0
-                    texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-                    texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-                    texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata, text="Não é possível ser flexível. Seguintes cálculos adotam a sapata como Rígida.")
-                    texto_para_tipo_sapata_2.grid(column=0, row=1, columnspan=2, sticky="w")
+                    self.texto_altura_tipo_sapata.configure(text=traduzir("tela_resultados.tipo_sapata_nao_pode_flexivel"))
                     sair_break = True
                 else:
                     self.tentativa_altura += 1
@@ -718,29 +779,26 @@ class Mostrar_resultados:
                     break
 
         if not self.rigidez:
-            texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-            texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-            texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata, text="Flexível")
-            texto_para_tipo_sapata_2.grid(column=0, row=1, sticky="w")
+            self.texto_altura_tipo_sapata.configure(text=traduzir("tela_resultados.tipo_sapata_flexivel"))
 
-            texto_altura_1 = ttk.Label(tela_altura_def, text="Altura da sapata")
-            texto_altura_1.grid(column=0, row=0, sticky="w")
-            texto_altura_2 = ttk.Label(tela_altura_def, text=f"h < H")
-            texto_altura_2.grid(column=0, row=1, sticky="w")
-            texto_altura_3 = ttk.Label(tela_altura_def, text=f"h = {self.h} {self.unidades["comprimento"]} < H = {self.H} {self.unidades["comprimento"]}")
-            texto_altura_3.grid(column=0, row=2, sticky="w")
+            latex_altura_altura: list = [
+                r"h < H",
+                rf"h = {self.h} \ \mathrm{{{self.unidades["comprimento"]}}} < H = {self.H} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            imagem_altura_altura = Imagem_Latex.criar_imagem(latex_altura_altura)
+            self.texto_altura_altura_equacao = ttk.Label(self.quadro_altura_altura, image=imagem_altura_altura)
+            self.texto_altura_altura_equacao.image = imagem_altura_altura
+            self.texto_altura_altura_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-            texto_altura_util_1 = ttk.Label(tela_altura_util, text="Altura útil da sapata")
-            texto_altura_util_1.grid(column=0, row=0, sticky="w")
-            texto_altura_util_2 = ttk.Label(tela_altura_util, text="d = h - (c + ⌀_pil / 2) ≥ l_b")
-            texto_altura_util_2.grid(column=0, row=1, sticky="w")
-            texto_altura_util_3 = ttk.Label(tela_altura_util, text=f"d = {self.h} - ({self.cobrimento} + {self.pilar_bitola/ 10} / 2) ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_3.grid(column=0, row=2, sticky="w")
-            texto_altura_util_4 = ttk.Label(tela_altura_util, text=f"d = {self.h - (self.cobrimento + self.pilar_bitola/ 10 / 2)} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_4.grid(column=0, row=3, sticky="w")
-            if self.aumentar_altura != 0 and self.aumentar_altura is not None:
-                texto_altura_util_5 = ttk.Label(tela_altura_util, text=f"d = {self.d} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-                texto_altura_util_5.grid(column=0, row=4, sticky="w")
+            latex_altura_altura_util: list = [
+                r"d = h - \left ( c + \dfrac{\phi_{pil}}{2} \right ) ≥ l_b",
+                rf"d = {self.h} - \left ( {self.cobrimento} + \dfrac{{{self.pilar_bitola / 10}}}{{2}} \right ) ≥ {self.l_b} \ \mathrm{{{self.unidades["comprimento"]}}}",
+                rf"d = {self.d} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ {self.l_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            imagem_altura_altura_util = Imagem_Latex.criar_imagem(latex_altura_altura_util)
+            self.texto_altura_altura_util_equacao = ttk.Label(self.quadro_altura_altura_util, image=imagem_altura_altura_util)
+            self.texto_altura_altura_util_equacao.image = imagem_altura_altura_util
+            self.texto_altura_altura_util_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
         if self.rigidez:
             while True:
@@ -754,117 +812,110 @@ class Mostrar_resultados:
                     self.tentativa_altura += 1
             try:
                 if mudanca_tipo == 0:
-                    texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-                    texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-                    texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata, text="Rígida")
-                    texto_para_tipo_sapata_2.grid(column=0, row=1, sticky="w")
+                    self.texto_altura_tipo_sapata.configure(text=traduzir("tela_resultados.tipo_sapata_rigida"))
             except:
                 pass
 
-            texto_altura_1 = ttk.Label(tela_altura_def, text="Altura da sapata")
-            texto_altura_1.grid(column=0, row=0, sticky="w")
-            texto_altura_2 = ttk.Label(tela_altura_def, text=f"h ≥ H")
-            texto_altura_2.grid(column=0, row=1, sticky="w")
-            texto_altura_3 = ttk.Label(tela_altura_def, text=f"h = {self.h} {self.unidades["comprimento"]} ≥ H = {self.H} {self.unidades["comprimento"]}")
-            texto_altura_3.grid(column=0, row=2, sticky="w")
+            latex_altura_altura: list = [
+                r"h ≥ H",
+                rf"h = {self.h} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ H = {self.H} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            imagem_altura_altura = Imagem_Latex.criar_imagem(latex_altura_altura)
+            self.texto_altura_altura_equacao = ttk.Label(self.quadro_altura_altura, image=imagem_altura_altura)
+            self.texto_altura_altura_equacao.image = imagem_altura_altura
+            self.texto_altura_altura_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-            texto_altura_util_1 = ttk.Label(tela_altura_util, text="Altura útil da sapata")
-            texto_altura_util_1.grid(column=0, row=0, sticky="w")
-            texto_altura_util_2 = ttk.Label(tela_altura_util, text="d = h - (cobrimento + ⌀_pil / 2) ≥ l_b")
-            texto_altura_util_2.grid(column=0, row=1, sticky="w")
-            texto_altura_util_3 = ttk.Label(tela_altura_util, text=f"d = {self.h} - ({self.cobrimento} + {self.pilar_bitola/10} / 2) ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_3.grid(column=0, row=2, sticky="w")
-            texto_altura_util_4 = ttk.Label(tela_altura_util, text=f"d = {self.h - (self.cobrimento + self.pilar_bitola/10 / 2)} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_4.grid(column=0, row=3, sticky="w")
-            if self.aumentar_altura != 0 and self.aumentar_altura is not None:
-                texto_altura_util_5 = ttk.Label(tela_altura_util, text=f"d = {self.d} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-                texto_altura_util_5.grid(column=0, row=4, sticky="w")
+            latex_altura_altura_util: list = [
+                r"d = h - \left ( c + \dfrac{\phi_{pil}}{2} \right ) ≥ l_b",
+                rf"d = {self.h} - \left ( {self.cobrimento} + \dfrac{{{self.pilar_bitola / 10}}}{{2}} \right ) ≥ {self.l_b} \ \mathrm{{{self.unidades["comprimento"]}}}",
+                rf"d = {self.d} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ {self.l_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            imagem_altura_altura_util = Imagem_Latex.criar_imagem(latex_altura_altura_util)
+            self.texto_altura_altura_util_equacao = ttk.Label(self.quadro_altura_altura_util, image=imagem_altura_altura_util)
+            self.texto_altura_altura_util_equacao.image = imagem_altura_altura_util
+            self.texto_altura_altura_util_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+        # endregion
 
+        self.separador_altura_5 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_5.pack(fill="x")
 
-        # altura da face vertical
+        # region altura da face vertical
+        self.quadro_altura_face_vert = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_face_vert.pack(expand=True, fill="both", anchor="n")
+        self.texto_titulo_altura_face_vert = ttk.Label(self.quadro_altura_face_vert)
+        self.texto_titulo_altura_face_vert.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+
         self.h_0 = aprox_valor(max(self.h / 3, 15))
-
-        separador_5 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_5.pack(fill="x")
-
-        tela_face_vertical = ttk.Frame(self.tela_altura)
-        tela_face_vertical.pack(expand=True, fill="both")
-
-        texto_altura_face_1 = ttk.Label(tela_face_vertical, text="Altura das faces verticais nas extremidades da sapata")
-        texto_altura_face_1.grid(column=0, row=0, sticky="w")
-        if self.unidades["comprimento"] == "m":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 0.15 m")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 0.15 m")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} m ≥ 0.15 m")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-        elif self.unidades["comprimento"] == "cm":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 15 cm")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 15 cm")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} cm ≥ 15 cm")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-        elif self.unidades["comprimento"] == "mm":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 150 mm")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 150 mm")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} mm ≥ 150 mm")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-
         if self.h_0 % 5 > 0:
             self.h_0 = (self.h_0 // 5) * 5 + 5
 
         if self.unidades["comprimento"] == "m":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} m")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
-        if self.unidades["comprimento"] == "cm":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} cm")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
-        if self.unidades["comprimento"] == "mm":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} mm")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
+            latex_altura_face_vert: list = [
+                r"h_0 = \dfrac{h}{3} ≥ 0.15 m",
+                rf"h_0 = \dfrac{{{self.h}}}{{3}} ≥ 0.15 m",
+                rf"h_0 = {aprox_valor(max(self.h_0 / 3, 0.15))} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ 0.15 m",
+                rf"h_0 = {self.h_0} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+        elif self.unidades["comprimento"] == "cm":
+            latex_altura_face_vert: list = [
+                r"h_0 = \dfrac{h}{3} ≥ 15 cm",
+                rf"h_0 = \dfrac{{{self.h}}}{{3}} ≥ 15 cm",
+                rf"h_0 = {aprox_valor(max(self.h_0 / 3, 15))} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ 15 cm",
+                rf"h_0 = {self.h_0} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+        elif self.unidades["comprimento"] == "mm":
+            latex_altura_face_vert: list = [
+                r"h_0 = \dfrac{h}{3} ≥ 150 mm",
+                rf"h_0 = \dfrac{{{self.h}}}{{3}} ≥ 150 mm",
+                rf"h_0 = {aprox_valor(max(self.h_0 / 3, 150))} \ \mathrm{{{self.unidades["comprimento"]}}} ≥ 150 mm",
+                rf"h_0 = {self.h_0} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+        imagem_altura_face_vert = Imagem_Latex.criar_imagem(latex_altura_face_vert)
+        self.texto_altura_face_vert_equacao = ttk.Label(self.quadro_altura_face_vert, image=imagem_altura_face_vert)
+        self.texto_altura_face_vert_equacao.image = imagem_altura_face_vert
+        self.texto_altura_face_vert_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+        # endregion
 
-        # ângulo da superfície inclinada
+        self.separador_altura_6 = ttk.Separator(self.tela_resultados_altura, orient="horizontal")
+        self.separador_altura_6.pack(fill="x")
+
+        # region ângulo da superfície inclinada
         tg_alfa_a = (self.h - self.h_0) / self.c_a
         tg_alfa_b = (self.h - self.h_0) / self.c_b
         self.alfa_inca = aprox_valor(degrees(atan(tg_alfa_a)))  # maior que 30 tem que botar forma
         self.alfa_incb = aprox_valor(degrees(atan(tg_alfa_b)))  # maior que 30 tem que botar forma
 
-        separador_6 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_6.pack(fill="x")
 
-        tela_angulo_alfa = ttk.Frame(self.tela_altura)
-        tela_angulo_alfa.pack(expand=True, fill="both")
+        self.quadro_altura_angulo_alfa = ttk.Frame(self.tela_resultados_altura, padding=5)
+        self.quadro_altura_angulo_alfa.pack(expand=True, fill="both", anchor="n")
+        self.quadro_altura_angulo_alfa.columnconfigure(0, weight=1)
+        self.quadro_altura_angulo_alfa.columnconfigure(1, weight=1)
 
-        texto_angulo_alfa_1 = ttk.Label(tela_angulo_alfa, text="Ângulo da superfície inclinada da sapata")
-        texto_angulo_alfa_1.grid(column=0, row=0, columnspan=2, sticky="w")
-        texto_angulo_alfa_2 = ttk.Label(tela_angulo_alfa, text="tan(α_a) = (h - h_0) / c_a")
-        texto_angulo_alfa_2.grid(column=0, row=1, sticky="w")
-        texto_angulo_alfa_3 = ttk.Label(tela_angulo_alfa, text=f"tan(α_a) = ({self.h} - {self.h_0}) / {self.c_a}")
-        texto_angulo_alfa_3.grid(column=0, row=2, sticky="w")
-        texto_angulo_alfa_4 = ttk.Label(tela_angulo_alfa, text=f"α_a = {self.alfa_inca}°")
-        texto_angulo_alfa_4.grid(column=0, row=3, sticky="w")
-        texto_angulo_alfa_5 = ttk.Label(tela_angulo_alfa, text="tan(α_b) = (h - h_0) / c_b")
-        texto_angulo_alfa_5.grid(column=1, row=1, sticky="w")
-        texto_angulo_alfa_6 = ttk.Label(tela_angulo_alfa, text=f"tan(α_b) = ({self.h} - {self.h_0}) / {self.c_b}")
-        texto_angulo_alfa_6.grid(column=1, row=2, sticky="w")
-        texto_angulo_alfa_7 = ttk.Label(tela_angulo_alfa, text=f"α_b = {self.alfa_incb}°")
-        texto_angulo_alfa_7.grid(column=1, row=3, sticky="w")
-        if self.alfa_inca > 30:
-            texto_angulo_alfa_8 = ttk.Label(tela_angulo_alfa, text=f"Necessário colocar forma na direção A")
-            texto_angulo_alfa_8.grid(row=4, column=0, sticky="w")
-        else:
-            texto_angulo_alfa_8 = ttk.Label(tela_angulo_alfa, text=f"Desnecessário colocar forma na direção A")
-            texto_angulo_alfa_8.grid(row=4, column=0, sticky="w")
-        if self.alfa_incb > 30:
-            texto_angulo_alfa_9 = ttk.Label(tela_angulo_alfa, text=f"Necessário colocar forma na direção B")
-            texto_angulo_alfa_9.grid(row=4, column=1, sticky="w")
-        else:
-            texto_angulo_alfa_9 = ttk.Label(tela_angulo_alfa, text=f"Desnecessário colocar forma na direção B")
-            texto_angulo_alfa_9.grid(row=4, column=1, sticky="w")
+        self.texto_titulo_altura_angulo_alfa = ttk.Label(self.quadro_altura_angulo_alfa)
+        self.texto_titulo_altura_angulo_alfa.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+        latex_altura_angulo_alfa_1: list = [
+            r"tan(α_a) = \dfrac{h - h_0}{c_a}",
+            rf"tan(α_a) = \dfrac{{{self.h} - {self.h_0}}}{{{self.c_a}}}",
+            rf"α_a = {self.alfa_inca}°"
+        ]
+        latex_altura_angulo_alfa_2: list = [
+            r"tan(α_b) = \dfrac{h - h_0}{c_b}",
+            rf"tan(α_b) = \dfrac{{{self.h} - {self.h_0}}}{{{self.c_b}}}",
+            rf"α_b = {self.alfa_incb}°"
+        ]
+        imagem_altura_angulo_alfa_1 = Imagem_Latex.criar_imagem(latex_altura_angulo_alfa_1)
+        self.texto_altura_angulo_alfa_equacao_1 = ttk.Label(self.quadro_altura_angulo_alfa, image=imagem_altura_angulo_alfa_1)
+        self.texto_altura_angulo_alfa_equacao_1.image = imagem_altura_angulo_alfa_1
+        self.texto_altura_angulo_alfa_equacao_1.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+
+        imagem_altura_angulo_alfa_2 = Imagem_Latex.criar_imagem(latex_altura_angulo_alfa_2)
+        self.texto_altura_angulo_alfa_equacao_2 = ttk.Label(self.quadro_altura_angulo_alfa, image=imagem_altura_angulo_alfa_2)
+        self.texto_altura_angulo_alfa_equacao_2.image = imagem_altura_angulo_alfa_2
+        self.texto_altura_angulo_alfa_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+
+        self.texto_altura_angulo_alfa = ttk.Label(self.quadro_altura_angulo_alfa)
+        self.texto_altura_angulo_alfa.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+        # endregion
 
     def momentos_internos(self):
         # tela momentos internos
@@ -3291,512 +3342,8 @@ class Mostrar_resultados:
         texto_normal_1.grid(row=0, column=0, sticky="w")
 
 
-"""
-    def tela_base(self) -> None:
-        # define a tela de resultados - Base
-        self.tela_resultados_base = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
-        self.tela_resultados_base.pack(expand=True, fill="both", anchor="n")
-        # configurações
-        padx, pady = 5, 3
 
 
-        # Base - carga solicitante de cálculo
-        self.quadro_base_carga_vertical = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_carga_vertical.pack(expand=True, fill="both", anchor="n")
-        self.texto_titulo_base_carga_vertical = ttk.Label(self.quadro_base_carga_vertical)
-        self.texto_titulo_base_carga_vertical.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        if self.opcao_carga_normal == 2:
-            latex_base_carga_vertical: list = [
-                r"N_{sk} = k_{maj} \cdot N_k",
-                rf"N_{{sk}} = {self.k_maj} \cdot {self.N_k}",
-                rf"N_{{sk}} = {self.N_sk} \ \mathrm{{{self.unidades["carga"]}}}"
-            ]
-        else:
-            latex_base_carga_vertical: list = [
-                r"N_{sk} = k_{maj} \cdot N_{gk} + N_{qk}",
-                rf"N_{{sk}} = {self.k_maj} \cdot {self.N_gk} + {self.N_qk}",
-                rf"N_{{sk}} = {self.N_sk} \ \mathrm{{{self.unidades["carga"]}}}"
-            ]
-        imagem_base_carga_vertical = Imagem_Latex.criar_imagem(latex_base_carga_vertical)
-        self.texto_base_carga_vertical_equacao = ttk.Label(self.quadro_base_carga_vertical, image=imagem_base_carga_vertical)
-        self.texto_base_carga_vertical_equacao.image = imagem_base_carga_vertical
-        self.texto_base_carga_vertical_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_1 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_1.pack(fill="x")
-
-        # Base - estimativa da área
-        self.quadro_base_estimativa_area = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_estimativa_area.pack(expand=True, fill="both", anchor="n")
-        self.texto_titulo_base_estimativa_area = ttk.Label(self.quadro_base_estimativa_area)
-        self.texto_titulo_base_estimativa_area.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        latex_base_estimativa_area: list = [
-            r"S_{est} = \gamma_{f} \cdot \dfrac{N_{sk}}{R_{d,solo}}",
-            rf"S_{{est}} = {self.gama_f} \cdot \dfrac{{{self.N_sk}}}{{{self.R_dsolo}}}",
-            rf"S_{{est}} = {self.S_est} \ \mathrm{{{self.unidades["área"]}}}"
-        ]
-        imagem_base_estimativa_area = Imagem_Latex.criar_imagem(latex_base_estimativa_area)
-        self.texto_base_estimativa_area_equacao = ttk.Label(self.quadro_base_estimativa_area, image=imagem_base_estimativa_area)
-        self.texto_base_estimativa_area_equacao.image = imagem_base_estimativa_area
-        self.texto_base_estimativa_area_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_2 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_2.pack(fill="x")
-
-        # Base - lado 2
-        self.quadro_base_lado_2_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_lado_2_sapata.pack(expand=True, fill="both", anchor="n")
-        self.texto_titulo_base_lado_2_sapata = ttk.Label(self.quadro_base_lado_2_sapata)
-        self.texto_titulo_base_lado_2_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        if self.balanco_igual:
-            latex_base_lado_2: list = [
-                r"B = \dfrac{(b - a)}{2} + \sqrt{\dfrac{(b - a)^2}{4} + S_{est}}",
-                rf"B = \dfrac{{({self.b} - {self.a})}}{{2}} + \sqrt{{\dfrac{{({self.b} - {self.a})^2}}{{4}}  + {self.S_est}}}",
-                rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
-            ]
-        else:
-            latex_base_lado_2: list = [
-                r"B = \sqrt{\dfrac{S_{est}}{R}}",
-                rf"B = \sqrt{{\dfrac{{{self.S_est}}}{{{self.R}}}}}",
-                rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
-            ]
-        imagem_base_lado_2 = Imagem_Latex.criar_imagem(latex_base_lado_2)
-        self.texto_base_lado_2_sapata_equacao = ttk.Label(self.quadro_base_lado_2_sapata, image=imagem_base_lado_2)
-        self.texto_base_lado_2_sapata_equacao.image = imagem_base_lado_2
-        self.texto_base_lado_2_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_2 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_2.pack(fill="x")
-
-        # Base - lado 1
-        self.quadro_base_lado_1_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_lado_1_sapata.pack(expand=True, fill="both", anchor="n")
-        self.texto_titulo_base_lado_1_sapata = ttk.Label(self.quadro_base_lado_1_sapata)
-        self.texto_titulo_base_lado_1_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        if self.balanco_igual:
-            latex_base_lado_1: list = [
-                r"A = B - b + a",
-                rf"A = {self.B} - {self.b} + {self.a}",
-                rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
-            ]
-        else:
-            latex_base_lado_1: list = [
-                r"A = B \cdot R",
-                rf"A = {self.B} \cdot {self.R}",
-                rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
-            ]
-        imagem_base_lado_1 = Imagem_Latex.criar_imagem(latex_base_lado_1)
-        self.texto_base_lado_1_sapata_equacao = ttk.Label(self.quadro_base_lado_1_sapata, image=imagem_base_lado_1)
-        self.texto_base_lado_1_sapata_equacao.image = imagem_base_lado_1
-        self.texto_base_lado_1_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_3 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_3.pack(fill="x")
-
-        # Base - área
-        self.quadro_base_area_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_area_sapata.pack(expand=True, fill="both", anchor="n")
-        self.texto_titulo_base_area_sapata = ttk.Label(self.quadro_base_area_sapata)
-        self.texto_titulo_base_area_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        latex_base_area: list = [
-            r"S_{sap} = A \cdot B",
-            rf"S_{{sap}} = {self.A} \cdot {self.B}",
-            rf"S_{{sap}} = {self.S_sap} \ \mathrm{{{self.unidades["área"]}}} ≥ S_{{est}} = {self.S_est}"
-        ]
-        imagem_base_area = Imagem_Latex.criar_imagem(latex_base_area)
-        self.texto_base_area_sapata_equacao = ttk.Label(self.quadro_base_area_sapata, image=imagem_base_area)
-        self.texto_base_area_sapata_equacao.image = imagem_base_area
-        self.texto_base_area_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_4 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_4.pack(fill="x")
-
-        # Base - abas
-        self.quadro_base_abas_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
-        self.quadro_base_abas_sapata.pack(expand=True, fill="both", anchor="n")
-        self.quadro_base_abas_sapata.columnconfigure(0, weight=1)
-        self.quadro_base_abas_sapata.columnconfigure(1, weight=1)
-        self.texto_titulo_base_abas_sapata = ttk.Label(self.quadro_base_abas_sapata)
-        self.texto_titulo_base_abas_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-        latex_base_abas: list = [
-            r"c_a = \dfrac{(A - a)}{2}",
-            rf"c_a = \dfrac{{({self.A} - {self.a})}}{{2}}",
-            rf"c_a = {self.c_a} \ \mathrm{{{self.unidades["comprimento"]}}}",
-        ]
-        latex_base_abas_2: list = [
-            r"c_b = \dfrac{(B - b)}{2}",
-            rf"c_b = \dfrac{{({self.B} - {self.b})}}{{2}}",
-            rf"c_b = {self.c_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
-        ]
-        imagem_base_abas = Imagem_Latex.criar_imagem(latex_base_abas)
-        self.texto_base_abas_sapata_equacao = ttk.Label(self.quadro_base_abas_sapata, image=imagem_base_abas)
-        self.texto_base_abas_sapata_equacao.image = imagem_base_abas
-        self.texto_base_abas_sapata_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-
-        imagem_base_abas_2 = Imagem_Latex.criar_imagem(latex_base_abas_2)
-        self.texto_base_abas_sapata_equacao_2 = ttk.Label(self.quadro_base_abas_sapata, image=imagem_base_abas_2)
-        self.texto_base_abas_sapata_equacao_2.image = imagem_base_abas_2
-        self.texto_base_abas_sapata_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
-
-        self.separador_base_5 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_5.pack(fill="x")
-
-    def equacao_base(self) -> None:
-        # carga solicitante característica
-        if self.opcao_carga_normal == 2:
-            self.N_sk = aprox_valor(self.k_maj * self.N_k)
-        else:
-            self.N_sk = aprox_valor(self.k_maj * self.N_gk + self.N_qk)
-
-        # estimativa da área
-        self.S_est = aprox_valor(self.gama_f * self.N_sk / self.R_dsolo)
-
-        while True:
-            if self.balanco_igual:
-                # lado 2
-                self.B = aprox_valor(0.5 * (self.b - self.a) + (0.25 * (self.b - self.a) ** 2 + self.S_est) ** 0.5)
-                self.B = (self.B // 5 + self.tentativa_area) * 5
-                if self.B < 60:
-                    self.B = 60
-                # lado 1
-                self.A = self.B - self.b + self.a
-            else:
-                # lado 2
-                self.B = aprox_valor((self.S_est / self.R) ** 0.5)
-                self.B = (self.B // 5 + self.tentativa_area) * 5
-                if self.B < 60:
-                    self.B = 60
-                # lado 1
-                self.A = self.B * self.R
-            # área
-            self.S_sap = self.A * self.B
-
-            # verificação
-            if self.S_sap >= self.S_est:
-                # lado 1
-                self.A += self.aumentar_lado_1
-                if self.A % 5 != 0:
-                    self.A = (self.A // 5 + 1) * 5
-                # lado 2
-                self.B += self.aumentar_lado_2
-                if self.B % 5 != 0:
-                    self.B = (self.B // 5 + 1) * 5
-                # área
-                self.S_sap = aprox_valor(self.A * self.B)
-                break
-            else:
-                self.tentativa_area += 1
-
-        # abas
-        self.c_a = (self.A - self.a) / 2
-        self.c_b = (self.B - self.b) / 2
-
-    #
-    # def tela_altura(self) -> None:
-    #     # define a tela de resultados - Altura
-    #     self.tela_resultados_altura = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
-    #     self.tela_resultados_altura.pack(expand=True, fill="both", anchor="n")
-    #     # configurações
-    #     padx, pady = 5, 3
-    #
-    #     # Altura - limite de rigidez
-    #     self.quadro_altura_limite_rigidez = ttk.Frame(self.tela_resultados_base, padding=5)
-    #     self.quadro_altura_limite_rigidez.pack(expand=True, fill="both", anchor="n")
-    #     self.quadro_altura_limite_rigidez.columnconfigure(0, weight=1)
-    #     self.quadro_altura_limite_rigidez.columnconfigure(1, weight=1)
-    #     self.texto_titulo_altura_limite_rigidez = ttk.Label(self.quadro_altura_limite_rigidez)
-    #     self.texto_titulo_altura_limite_rigidez.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-    #     latex_altura_limite_rigidez_1: list = [
-    #             r"H_1 = \dfrac{A - a}{3}",
-    #             rf"H_1 = \dfrac{{{self.A} - {self.a}}}{{3}}",
-    #             rf"H_1 = {self.H1} \ \mathrm{{{self.unidades["comprimento"]}}}"
-    #     ]
-    #     latex_altura_limite_rigidez_2: list = [
-    #             r"H_2 = \dfrac{B - b}{3}",
-    #             rf"H_2 = \dfrac{{{self.B} - {self.b}}}{{3}}",
-    #             rf"H_2 = {self.H2} \ \mathrm{{{self.unidades["comprimento"]}}}"
-    #     ]
-    #     latex_altura_limite_rigidez: list = [
-    #             rf"H_1 = {self.H1} \ \mathrm{{{self.unidades["comprimento"]}}}"
-    #     ]
-    #     imagem_altura_limite_rigidez_1 = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez_1)
-    #     self.texto_altura_limite_rigidez_equacao_1 = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez_1)
-    #     self.texto_altura_limite_rigidez_equacao_1.image = imagem_altura_limite_rigidez_1
-    #     self.texto_altura_limite_rigidez_equacao_1.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-    #
-    #     imagem_altura_limite_rigidez_2 = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez_2)
-    #     self.texto_altura_limite_rigidez_equacao_2 = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez_2)
-    #     self.texto_altura_limite_rigidez_equacao_2.image = imagem_altura_limite_rigidez_2
-    #     self.texto_altura_limite_rigidez_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
-    #
-    #     imagem_altura_limite_rigidez = Imagem_Latex.criar_imagem(latex_altura_limite_rigidez)
-    #     self.texto_altura_limite_rigidez_equacao = ttk.Label(self.quadro_altura_limite_rigidez, image=imagem_altura_limite_rigidez)
-    #     self.texto_altura_limite_rigidez_equacao.image = imagem_altura_limite_rigidez
-    #     self.texto_altura_limite_rigidez_equacao.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
-    #
-    #     self.separador_altura_1 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-    #     self.separador_altura_1.pack(fill="x")
-
-
-    def ancoragem(self, bitola):
-        return 50
-
-
-    def altura(self):
-        # tela altura
-        if self.tela_altura:
-            self.tela_altura.destroy()
-        self.tela_altura = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Altura da sapata", padding=5)
-        self.tela_altura.pack(expand=True, fill="both")
-
-        # limite de rigidez
-        H1 = aprox_valor((self.A - self.a) / 3)
-        H2 = aprox_valor((self.B - self.b) / 3)
-        self.H = max(H1, H2)
-
-        tela_limite_rigidez = ttk.Frame(self.tela_altura)
-        tela_limite_rigidez.pack(expand=True, fill="both")
-        texto_limite_rigidez_1 = ttk.Label(tela_limite_rigidez, text="Limite de rigidez")
-        texto_limite_rigidez_1.grid(column=0, row=0, sticky="w")
-        texto_limite_rigidez_2 = ttk.Label(tela_limite_rigidez, text="H_1 = (A - a_p) / 3")
-        texto_limite_rigidez_2.grid(column=0, row=1, sticky="w")
-        texto_limite_rigidez_3 = ttk.Label(tela_limite_rigidez, text=f"H_1 = ({self.A} - {self.a}) / 3")
-        texto_limite_rigidez_3.grid(column=0, row=2, sticky="w")
-        texto_limite_rigidez_4 = ttk.Label(tela_limite_rigidez, text=f"H_1 = {H1} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_4.grid(column=0, row=3, sticky="w")
-
-        texto_limite_rigidez_5 = ttk.Label(tela_limite_rigidez, text="H_2 = (B - b_p) / 3")
-        texto_limite_rigidez_5.grid(column=1, row=1, sticky="w")
-        texto_limite_rigidez_6 = ttk.Label(tela_limite_rigidez, text=f"H_2 = ({self.B} - {self.b}) / 3")
-        texto_limite_rigidez_6.grid(column=1, row=2, sticky="w")
-        texto_limite_rigidez_7 = ttk.Label(tela_limite_rigidez, text=f"H_2 = {H2} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_7.grid(column=1, row=3, sticky="w")
-        texto_limite_rigidez_8 = ttk.Label(tela_limite_rigidez, text=f"H = {self.H} {self.unidades["comprimento"]}")
-        texto_limite_rigidez_8.grid(column=0, row=4, sticky="w")
-
-        separador_1 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_1.pack(fill="x")
-
-        # ancoragem
-        self.l_b = aprox_valor(0.7 * self.ancoragem(self.pilar_bitola) / 10)
-
-        tela_tipo_sapata = ttk.Frame(self.tela_altura)
-        tela_tipo_sapata.pack(expand=True, fill="both")
-
-        separador_2 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_2.pack(fill="x")
-
-        tela_ancoragem = ttk.Frame(self.tela_altura)
-        tela_ancoragem.pack(expand=True, fill="both")
-        texto_comprimento_ancoragem_1 = ttk.Label(tela_ancoragem, text="Comprimento de ancoragem")
-        texto_comprimento_ancoragem_1.grid(column=0, row=0, sticky="w")
-        texto_comprimento_ancoragem_2 = ttk.Label(tela_ancoragem,
-                                                  text=f"l_b,nec = {self.l_b} {self.unidades["comprimento"]}")
-        texto_comprimento_ancoragem_2.grid(column=0, row=1, sticky="w")
-
-        separador_3 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_3.pack(fill="x")
-
-        tela_altura_def = ttk.Frame(self.tela_altura)
-        tela_altura_def.pack(expand=True, fill="both")
-
-        separador_4 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_4.pack(fill="x")
-
-        tela_altura_util = ttk.Frame(self.tela_altura)
-        tela_altura_util.pack(expand=True, fill="both")
-
-        # altura e altura útil
-        mudanca_tipo = 0
-        if not self.rigidez:
-            while True:
-                sair_break = False
-                self.h = aprox_valor((self.l_b // 5 + self.tentativa_altura) * 5)
-                self.d = aprox_valor(self.h - (self.cobrimento + self.pilar_bitola / 2 / 10))
-                if self.d >= self.l_b and self.h < self.H:
-                    self.h += self.aumentar_altura
-                    self.d += self.aumentar_altura
-                    sair_break = True
-                if self.h > self.H:
-                    self.rigidez = True
-                    mudanca_tipo = 1
-                    self.tentativa_altura = 0
-                    texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-                    texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-                    texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata,
-                                                         text="Não é possível ser flexível. Seguintes cálculos adotam a sapata como Rígida.")
-                    texto_para_tipo_sapata_2.grid(column=0, row=1, columnspan=2, sticky="w")
-                    sair_break = True
-                else:
-                    self.tentativa_altura += 1
-                if sair_break:
-                    break
-
-        if not self.rigidez:
-            texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-            texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-            texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata, text="Flexível")
-            texto_para_tipo_sapata_2.grid(column=0, row=1, sticky="w")
-
-            texto_altura_1 = ttk.Label(tela_altura_def, text="Altura da sapata")
-            texto_altura_1.grid(column=0, row=0, sticky="w")
-            texto_altura_2 = ttk.Label(tela_altura_def, text=f"h < H")
-            texto_altura_2.grid(column=0, row=1, sticky="w")
-            texto_altura_3 = ttk.Label(tela_altura_def,
-                                       text=f"h = {self.h} {self.unidades["comprimento"]} < H = {self.H} {self.unidades["comprimento"]}")
-            texto_altura_3.grid(column=0, row=2, sticky="w")
-
-            texto_altura_util_1 = ttk.Label(tela_altura_util, text="Altura útil da sapata")
-            texto_altura_util_1.grid(column=0, row=0, sticky="w")
-            texto_altura_util_2 = ttk.Label(tela_altura_util, text="d = h - (c + ⌀_pil / 2) ≥ l_b")
-            texto_altura_util_2.grid(column=0, row=1, sticky="w")
-            texto_altura_util_3 = ttk.Label(tela_altura_util,
-                                            text=f"d = {self.h} - ({self.cobrimento} + {self.pilar_bitola / 10} / 2) ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_3.grid(column=0, row=2, sticky="w")
-            texto_altura_util_4 = ttk.Label(tela_altura_util,
-                                            text=f"d = {self.h - (self.cobrimento + self.pilar_bitola / 10 / 2)} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_4.grid(column=0, row=3, sticky="w")
-            if self.aumentar_altura != 0 and self.aumentar_altura is not None:
-                texto_altura_util_5 = ttk.Label(tela_altura_util,
-                                                text=f"d = {self.d} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-                texto_altura_util_5.grid(column=0, row=4, sticky="w")
-
-        if self.rigidez:
-            while True:
-                self.h = aprox_valor((self.H // 5 + self.tentativa_altura) * 5)
-                self.d = aprox_valor(self.h - (self.cobrimento + self.pilar_bitola / 2 / 10))
-                if self.d >= self.l_b and self.h >= self.H:
-                    self.h += self.aumentar_altura
-                    self.d += self.aumentar_altura
-                    break
-                else:
-                    self.tentativa_altura += 1
-            try:
-                if mudanca_tipo == 0:
-                    texto_para_tipo_sapata_1 = ttk.Label(tela_tipo_sapata, text="Tipo de sapata")
-                    texto_para_tipo_sapata_1.grid(column=0, row=0, sticky="w")
-                    texto_para_tipo_sapata_2 = ttk.Label(tela_tipo_sapata, text="Rígida")
-                    texto_para_tipo_sapata_2.grid(column=0, row=1, sticky="w")
-            except:
-                pass
-
-            texto_altura_1 = ttk.Label(tela_altura_def, text="Altura da sapata")
-            texto_altura_1.grid(column=0, row=0, sticky="w")
-            texto_altura_2 = ttk.Label(tela_altura_def, text=f"h ≥ H")
-            texto_altura_2.grid(column=0, row=1, sticky="w")
-            texto_altura_3 = ttk.Label(tela_altura_def,
-                                       text=f"h = {self.h} {self.unidades["comprimento"]} ≥ H = {self.H} {self.unidades["comprimento"]}")
-            texto_altura_3.grid(column=0, row=2, sticky="w")
-
-            texto_altura_util_1 = ttk.Label(tela_altura_util, text="Altura útil da sapata")
-            texto_altura_util_1.grid(column=0, row=0, sticky="w")
-            texto_altura_util_2 = ttk.Label(tela_altura_util, text="d = h - (cobrimento + ⌀_pil / 2) ≥ l_b")
-            texto_altura_util_2.grid(column=0, row=1, sticky="w")
-            texto_altura_util_3 = ttk.Label(tela_altura_util,
-                                            text=f"d = {self.h} - ({self.cobrimento} + {self.pilar_bitola / 10} / 2) ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_3.grid(column=0, row=2, sticky="w")
-            texto_altura_util_4 = ttk.Label(tela_altura_util,
-                                            text=f"d = {self.h - (self.cobrimento + self.pilar_bitola / 10 / 2)} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-            texto_altura_util_4.grid(column=0, row=3, sticky="w")
-            if self.aumentar_altura != 0 and self.aumentar_altura is not None:
-                texto_altura_util_5 = ttk.Label(tela_altura_util,
-                                                text=f"d = {self.d} {self.unidades["comprimento"]} ≥ {self.l_b} {self.unidades["bitola"]}")
-                texto_altura_util_5.grid(column=0, row=4, sticky="w")
-
-        # altura da face vertical
-        self.h_0 = aprox_valor(max(self.h / 3, 15))
-
-        separador_5 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_5.pack(fill="x")
-
-        tela_face_vertical = ttk.Frame(self.tela_altura)
-        tela_face_vertical.pack(expand=True, fill="both")
-
-        texto_altura_face_1 = ttk.Label(tela_face_vertical,
-                                        text="Altura das faces verticais nas extremidades da sapata")
-        texto_altura_face_1.grid(column=0, row=0, sticky="w")
-        if self.unidades["comprimento"] == "m":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 0.15 m")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 0.15 m")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} m ≥ 0.15 m")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-        elif self.unidades["comprimento"] == "cm":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 15 cm")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 15 cm")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} cm ≥ 15 cm")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-        elif self.unidades["comprimento"] == "mm":
-            texto_altura_face_2 = ttk.Label(tela_face_vertical, text="h_0 = h / 3 ≥ 150 mm")
-            texto_altura_face_2.grid(column=0, row=1, sticky="w")
-            texto_altura_face_3 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h} / 3 ≥ 150 mm")
-            texto_altura_face_3.grid(column=0, row=2, sticky="w")
-            texto_altura_face_4 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} mm ≥ 150 mm")
-            texto_altura_face_4.grid(column=0, row=3, sticky="w")
-
-        if self.h_0 % 5 > 0:
-            self.h_0 = (self.h_0 // 5) * 5 + 5
-
-        if self.unidades["comprimento"] == "m":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} m")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
-        if self.unidades["comprimento"] == "cm":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} cm")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
-        if self.unidades["comprimento"] == "mm":
-            texto_altura_face_5 = ttk.Label(tela_face_vertical, text=f"h_0 = {self.h_0} mm")
-            texto_altura_face_5.grid(column=0, row=4, sticky="w")
-
-        # ângulo da superfície inclinada
-        tg_alfa_a = (self.h - self.h_0) / self.c_a
-        tg_alfa_b = (self.h - self.h_0) / self.c_b
-        self.alfa_inca = aprox_valor(degrees(atan(tg_alfa_a)))  # maior que 30 tem que botar forma
-        self.alfa_incb = aprox_valor(degrees(atan(tg_alfa_b)))  # maior que 30 tem que botar forma
-
-        separador_6 = ttk.Separator(self.tela_altura, orient="horizontal")
-        separador_6.pack(fill="x")
-
-        tela_angulo_alfa = ttk.Frame(self.tela_altura)
-        tela_angulo_alfa.pack(expand=True, fill="both")
-
-        texto_angulo_alfa_1 = ttk.Label(tela_angulo_alfa, text="Ângulo da superfície inclinada da sapata")
-        texto_angulo_alfa_1.grid(column=0, row=0, columnspan=2, sticky="w")
-        texto_angulo_alfa_2 = ttk.Label(tela_angulo_alfa, text="tan(α_a) = (h - h_0) / c_a")
-        texto_angulo_alfa_2.grid(column=0, row=1, sticky="w")
-        texto_angulo_alfa_3 = ttk.Label(tela_angulo_alfa, text=f"tan(α_a) = ({self.h} - {self.h_0}) / {self.c_a}")
-        texto_angulo_alfa_3.grid(column=0, row=2, sticky="w")
-        texto_angulo_alfa_4 = ttk.Label(tela_angulo_alfa, text=f"α_a = {self.alfa_inca}°")
-        texto_angulo_alfa_4.grid(column=0, row=3, sticky="w")
-        texto_angulo_alfa_5 = ttk.Label(tela_angulo_alfa, text="tan(α_b) = (h - h_0) / c_b")
-        texto_angulo_alfa_5.grid(column=1, row=1, sticky="w")
-        texto_angulo_alfa_6 = ttk.Label(tela_angulo_alfa, text=f"tan(α_b) = ({self.h} - {self.h_0}) / {self.c_b}")
-        texto_angulo_alfa_6.grid(column=1, row=2, sticky="w")
-        texto_angulo_alfa_7 = ttk.Label(tela_angulo_alfa, text=f"α_b = {self.alfa_incb}°")
-        texto_angulo_alfa_7.grid(column=1, row=3, sticky="w")
-        if self.alfa_inca > 30:
-            texto_angulo_alfa_8 = ttk.Label(tela_angulo_alfa, text=f"Necessário colocar forma na direção A")
-            texto_angulo_alfa_8.grid(row=4, column=0, sticky="w")
-        else:
-            texto_angulo_alfa_8 = ttk.Label(tela_angulo_alfa, text=f"Desnecessário colocar forma na direção A")
-            texto_angulo_alfa_8.grid(row=4, column=0, sticky="w")
-        if self.alfa_incb > 30:
-            texto_angulo_alfa_9 = ttk.Label(tela_angulo_alfa, text=f"Necessário colocar forma na direção B")
-            texto_angulo_alfa_9.grid(row=4, column=1, sticky="w")
-        else:
-            texto_angulo_alfa_9 = ttk.Label(tela_angulo_alfa, text=f"Desnecessário colocar forma na direção B")
-            texto_angulo_alfa_9.grid(row=4, column=1, sticky="w")
-
-
-    def equacao_altura(self) -> None:
-
-        # limite de rigidez
-        self.H1 = aprox_valor((self.A - self.a) / 3)
-        self.H2 = aprox_valor((self.B - self.b) / 3)
-        self.H = max(self.H1, self.H2)
-"""
 
 # classe que cria imagens de equações
 class Imagem_Latex:

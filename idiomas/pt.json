@@ -61,9 +61,17 @@
 		"area_sapata": "Área da sapata",
 		"balanco_sapata": "Balanços (abas) da sapata",
 		"altura_sapata": "Altura da sapata",
+		"altura_util_sapata": "Altura útil da sapata",
 		"limite_rigidez": "Limite de rigidez",
 		"tipo_sapata": "Tipo de sapata",
-		"comprimento_ancoragem": "Comprimento de ancoragem"
+		"tipo_sapata_nao_pode_flexivel": "Não é possível ser flexível. Seguintes cálculos adotam a sapata como Rígida.",
+		"tipo_sapata_flexivel": "Flexível",
+		"tipo_sapata_rigida": "Rígida",
+		"comprimento_ancoragem": "Comprimento de ancoragem",
+		"altura_face_vertical": "Altura das faces verticais nas extremidades da sapata",
+		"altura_angulo_sup_incl": "Ângulo da superfície inclinada da sapata",
+		"altura_angulo_sup_incl_nec": "Necessário colocar forma na direção A",
+		"altura_angulo_sup_incl_desnec": "Desnecessário colocar forma na direção A",
 	},
 	"grego": {
 		"alpha": "α",
