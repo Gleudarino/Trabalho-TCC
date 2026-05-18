@@ -7,6 +7,9 @@ import Interface_resultados
 import Sistema_menu, Sistema_salvar_carregar
 import Interface_dados
 
+dados_para_salvar = None
+lista_interfaces_dados_salvar = None
+
 
 class Notebook:
     def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
@@ -41,6 +44,7 @@ class Notebook:
 
 
     def criar_dados(self, indice: int|None = None) -> None:
+        global dados_para_salvar, lista_interfaces_dados_salvar
         if indice is None:
             contador_aba = 0
             for aba in self.lista_abas_notebook:
@@ -66,7 +70,8 @@ class Notebook:
                     self.lista_frame_dados[indice].pack(expand=True, fill="both", side="top", anchor="n")
                 contador_aba += 1
 
-
+        dados_para_salvar = self.dados
+        lista_interfaces_dados_salvar = self.lista_interfaces_dados
 
 
     def criar_resultados(self, indice):
@@ -86,12 +91,28 @@ class Notebook:
 
 
     def salvar_notebook(self) -> None:
+        global dados_para_salvar, lista_interfaces_dados_salvar
         contador = 1
         for aba_notebook in self.lista_interfaces_dados:
+            print("DADOS_SAPATA_NOTEBOOK", aba_notebook.obter_dados())
             self.dados[f"sapata_{contador}"].update(aba_notebook.obter_dados())
             contador += 1
+
+        dados_para_salvar = self.dados
+        lista_interfaces_dados_salvar = self.lista_interfaces_dados
+
         atualizar_infos = Sistema_salvar_carregar
-        atualizar_infos.atualizar_dados(self.dados)
+        atualizar_infos.atualizar_dados(dados_para_salvar)
+        salvar_dados_notebook()
 
+def salvar_dados_notebook():
+    global dados_para_salvar, lista_interfaces_dados_salvar
 
+    contador = 1
+    for aba_notebook in lista_interfaces_dados_salvar:
+        print("DADOS_SAPATA_NOTEBOOK", aba_notebook.obter_dados())
+        dados_para_salvar[f"sapata_{contador}"].update(aba_notebook.obter_dados())
+        contador += 1
+    atualizar_infos = Sistema_salvar_carregar
+    atualizar_infos.atualizar_dados(dados_para_salvar)
 #

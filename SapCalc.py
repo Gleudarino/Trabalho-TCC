@@ -49,6 +49,8 @@ def principal() -> None:
     Sistema_menu.reiniciar(root)
     root.bind("<Control-n>", lambda event: Sistema_menu.reiniciar(root))
     root.bind("<Control-N>", lambda event: Sistema_menu.reiniciar(root))
+    root.bind("<Control-a>", lambda event: Sistema_menu.carregar(root))
+    root.bind("<Control-A>", lambda event: Sistema_menu.carregar(root))
 
     # rodar continuamente o programa
     root.mainloop()

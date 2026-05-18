@@ -28,8 +28,8 @@
 		"titulo_tela_dados": "Dados da Sapata Isolada",
 		"calcular": "Avançar para \"Dimensionamento da Sapata Isolada\"",
 		"pilar": "Pilar",
-		"pilar_x": "Dimensão do lado 1 (a):",
-		"pilar_y": "Dimensão do lado 2 (b):",
+		"pilar_x": "Dimensão do lado maior (a):",
+		"pilar_y": "Dimensão do lado menor (b):",
 		"pilar_bitola": "Diâmetro das barras do pilar [mm]:",
 		"cargas": "Cargas",
 		"carga_normal": "Carga vertical característica (N):",
@@ -59,7 +59,11 @@
 		"lado_1_sapata": "Lado 1 da sapata",
 		"lado_2_sapata": "Lado 2 da sapata",
 		"area_sapata": "Área da sapata",
-		"balanco_sapata": "Balanços da sapata"
+		"balanco_sapata": "Balanços (abas) da sapata",
+		"altura_sapata": "Altura da sapata",
+		"limite_rigidez": "Limite de rigidez",
+		"tipo_sapata": "Tipo de sapata",
+		"comprimento_ancoragem": "Comprimento de ancoragem"
 	},
 	"grego": {
 		"alpha": "α",

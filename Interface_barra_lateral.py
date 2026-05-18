@@ -5,8 +5,18 @@ from tkinter import ttk
 # arquivos do programa
 import Sistema_validacao, Sistema_barra_rolagem, Sistema_menu, Sistema_salvar_carregar
 
+dados = None
+trad = None
+doublevar_geral_coeficiente_k_maj = None
+doublevar_geral_coeficiente_gama_f = None
+doublevar_geral_coeficiente_gama_c = None
+doublevar_geral_coeficiente_gama_s = None
+lista_variaveis_bitola_sapata = None
+
+
 class Barra_lateral:
     def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
+        global trad
 
         self.tela_lateral = None
         self.tela_lateral_scroll = None
@@ -49,11 +59,13 @@ class Barra_lateral:
         self.texto_para_validar = self.root.register(Sistema_validacao.validar_texto)
         self.numero_para_validar = self.root.register(Sistema_validacao.validar_numero)
         self.tradutor = traducao
+        trad = self.tradutor
         self.tradutor.registrar(self.atualizar_texto)
         self.root.bind("<Control-s>", lambda event: self.salvar_lateral())
         self.root.bind("<Control-S>", lambda event: self.salvar_lateral())
         self.barra_lateral()
         self.atualizar_texto()
+        self.carregar_lateral()
         self.salvar_lateral()
 
 
@@ -92,7 +104,8 @@ class Barra_lateral:
                 self.lista_titulos_sapata[i * 5 + 4].configure(text=traduzir("tela_lateral.lado_2"))
 
             self.botao_aplicar_alteracao.configure(text=traduzir("tela_lateral.alteracao"))
-        except:
+
+        except KeyError as erro:
             pass
 
 
@@ -251,8 +264,43 @@ class Barra_lateral:
             caixa_girar_lado_2.set(0)
             self.lista_caixas_sapata.append(caixa_girar_lado_2)
 
+    def carregar_lateral(self):
+        try:
+            self.doublevar_geral_coeficiente_k_maj.set(self.dados["info_arquivo"]["coeficientes"]['k_maj'])
+            self.doublevar_geral_coeficiente_gama_f.set(self.dados["info_arquivo"]["coeficientes"]['gama_f'])
+            self.doublevar_geral_coeficiente_gama_c.set(self.dados["info_arquivo"]["coeficientes"]['gama_c'])
+            self.doublevar_geral_coeficiente_gama_s.set(self.dados["info_arquivo"]["coeficientes"]['gama_s'])
+
+            contador = 0
+            traduzir = self.tradutor.traduzir
+            for i in range(1, len(self.dados.keys())):
+                if self.dados[f"sapata_{i}"]["rigidez"] == True:
+                    self.lista_variaveis_bitola_sapata[0 + contador].set(traduzir("tela_lateral.rigido"))
+                else:
+                    self.lista_variaveis_bitola_sapata[0 + contador].set(traduzir("tela_lateral.flexivel"))
+
+                self.lista_variaveis_bitola_sapata[1 + contador].set(self.dados[f"sapata_{i}"]["bitola_sapata"])
+                self.lista_variaveis_bitola_sapata[2 + contador].set(self.dados[f"sapata_{i}"]["aumentar_altura"])
+                self.lista_variaveis_bitola_sapata[3 + contador].set(self.dados[f"sapata_{i}"]["aumentar_lado_1"])
+                self.lista_variaveis_bitola_sapata[4 + contador].set(self.dados[f"sapata_{i}"]["aumentar_lado_2"])
+
+                contador += 5
+
+        except KeyError as erro:
+            pass
+
 
     def salvar_lateral(self) -> None:
+        global dados, doublevar_geral_coeficiente_k_maj, doublevar_geral_coeficiente_gama_f, \
+            doublevar_geral_coeficiente_gama_c, doublevar_geral_coeficiente_gama_s, lista_variaveis_bitola_sapata
+
+        dados = self.dados
+        doublevar_geral_coeficiente_k_maj = self.doublevar_geral_coeficiente_k_maj
+        doublevar_geral_coeficiente_gama_f = self.doublevar_geral_coeficiente_gama_f
+        doublevar_geral_coeficiente_gama_c = self.doublevar_geral_coeficiente_gama_c
+        doublevar_geral_coeficiente_gama_s = self.doublevar_geral_coeficiente_gama_s
+        lista_variaveis_bitola_sapata = self.lista_variaveis_bitola_sapata
+        
         novos_dados: dict = {
             "k_maj": self.doublevar_geral_coeficiente_k_maj.get(),
             "gama_f": self.doublevar_geral_coeficiente_gama_f.get(),
@@ -264,6 +312,7 @@ class Barra_lateral:
         contador = 0
         traduzir = self.tradutor.traduzir
         for i in range(1, len(self.dados.keys())):
+            # print(i)
             if self.lista_variaveis_bitola_sapata[0 + contador].get() == traduzir("tela_lateral.rigido"):
                 var_rigidez = True
             else:
@@ -277,8 +326,44 @@ class Barra_lateral:
                 "aumentar_lado_2": self.lista_variaveis_bitola_sapata[4 + contador].get(),
             }
             self.dados[f"sapata_{i}"].update(novos_dados_sapata)
-            contador += 4
+            contador += 5
 
         atualizar_infos = Sistema_salvar_carregar
         atualizar_infos.atualizar_dados(self.dados)
+        salvar_dados_lateral()
 
+
+
+def salvar_dados_lateral():
+        global dados, trad, doublevar_geral_coeficiente_k_maj, doublevar_geral_coeficiente_gama_f, \
+            doublevar_geral_coeficiente_gama_c, doublevar_geral_coeficiente_gama_s, lista_variaveis_bitola_sapata
+
+        novos_dados: dict = {
+            "k_maj": doublevar_geral_coeficiente_k_maj.get(),
+            "gama_f": doublevar_geral_coeficiente_gama_f.get(),
+            "gama_c": doublevar_geral_coeficiente_gama_c.get(),
+            "gama_s": doublevar_geral_coeficiente_gama_s.get()
+        }
+        dados["info_arquivo"]["coeficientes"].update(novos_dados)
+
+        contador = 0
+        traduzir = trad.traduzir
+        for i in range(1, len(dados.keys())):
+            # print(i)
+            if lista_variaveis_bitola_sapata[0 + contador].get() == traduzir("tela_lateral.rigido"):
+                var_rigidez = True
+            else:
+                var_rigidez = False
+
+            novos_dados_sapata = {
+                "rigidez": var_rigidez,
+                "bitola_sapata": lista_variaveis_bitola_sapata[1 + contador].get(),
+                "aumentar_altura": lista_variaveis_bitola_sapata[2 + contador].get(),
+                "aumentar_lado_1": lista_variaveis_bitola_sapata[3 + contador].get(),
+                "aumentar_lado_2": lista_variaveis_bitola_sapata[4 + contador].get(),
+            }
+            dados[f"sapata_{i}"].update(novos_dados_sapata)
+            contador += 5
+
+        atualizar_infos = Sistema_salvar_carregar
+        atualizar_infos.atualizar_dados(dados)

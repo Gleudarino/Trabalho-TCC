@@ -6,6 +6,18 @@ from tkinter import ttk
 import Sistema_validacao, Sistema_menu, Sistema_salvar_carregar
 import Interface_barra_lateral, Interface_notebook
 
+tela_inicial_carregada = None
+tela_inicial_root = None
+tela_inicial_tradutor = None
+carregar_dados = None
+
+
+def avancar_carregado(dados):
+    # avança para coleta de dados
+    carregar_dados = dados
+    tela_inicial_carregada.destroy()
+    Interface_barra_lateral.Barra_lateral(tela_inicial_root, tela_inicial_tradutor, dados)
+    Interface_notebook.Notebook(tela_inicial_root, tela_inicial_tradutor, dados)
 
 class Tela_de_inicio:
     def __init__(self, root: ttkthemes.ThemedTk, traducao):
@@ -38,6 +50,10 @@ class Tela_de_inicio:
         self.root.bind("<Control-s>", lambda event: Sistema_menu.salvar(), add="+")
         self.root.bind("<Control-S>", lambda event: self.salvar_inicio())
         self.root.bind("<Control-S>", lambda event: Sistema_menu.salvar(), add="+")
+        self.root.bind("<Control-a>", lambda event: Sistema_menu.carregar(self.root))
+        # self.root.bind("<Control-a>", lambda event: self.carregar(), add="+")
+        self.root.bind("<Control-A>", lambda event: Sistema_menu.carregar(self.root))
+        # self.root.bind("<Control-A>", lambda event: self.carregar(), add="+")
         self.tela_de_inicio()
         self.atualizar_texto()
 
@@ -47,7 +63,7 @@ class Tela_de_inicio:
             "info_arquivo": {
                 "nome_do_arquivo": self.stringvar_nome_arquivo.get() + ".json" if self.stringvar_nome_arquivo.get() != "" else "Sem título.json",
                 "coeficientes": {
-                    "k_maj": 1.05, "gama_f": 1.4, "gama_c": 1.4, "gama_s": 1.15
+                    "k_maj": 1.1, "gama_f": 1.4, "gama_c": 1.4, "gama_s": 1.15
                 }
             }
         }
@@ -69,10 +85,21 @@ class Tela_de_inicio:
     def avancar(self) -> None:
         self.salvar_inicio()
 
-        # avança para coleta de dados
-        self.tela_inicio.destroy()
-        Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, self.dados)
-        Interface_notebook.Notebook(self.root, self.tradutor, self.dados)
+        # # avança para coleta de dados
+        avancar_carregado(self.dados)
+        # self.tela_inicio.destroy()
+        # Interface_barra_lateral.Barra_lateral(self.root, self.tradutor, self.dados)
+        # Interface_notebook.Notebook(self.root, self.tradutor, self.dados)
+
+    def carregar(self) -> None:
+        self.dados = Sistema_salvar_carregar.dados_salvos
+
+        self.stringvar_nome_arquivo.set(self.dados['info_arquivo']['nome_do_arquivo'])
+        for i in range(1, len(self.dados) + 1):
+
+            self.entradas_vars[i - 1].set(self.dados[f'sapata_{i}']['nome_da_sapata'])
+            self.intvar_quantidade_sapata.set(f'{i}')
+            self.combobox_quantidade_sapata.current(i - 1)
 
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir
@@ -119,9 +146,14 @@ class Tela_de_inicio:
         self.botao_avancar.grid(row=qtd+1, column=0, columnspan=5, sticky='s', padx=0, pady=6)
 
     def tela_de_inicio(self) -> None:
+        global tela_inicial_carregada, tela_inicial_root, tela_inicial_tradutor
         # definir a tela
         self.tela_inicio = tkinter.ttk.Frame(self.root)
         self.tela_inicio.pack(expand=True, fill='both')
+        tela_inicial_carregada = self.tela_inicio
+        tela_inicial_root = self.root
+        tela_inicial_tradutor = self.tradutor
+
 
         # definir o texto de entrada
         self.tela_saudacao = tkinter.ttk.Frame(self.tela_inicio)

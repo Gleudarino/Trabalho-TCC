@@ -3,7 +3,9 @@ from tkinter import *
 from tkinter import ttk
 from typing import Any
 
+import Interface_barra_lateral
 import Interface_inicial
+import Interface_notebook
 import Sistema_salvar_carregar
 
 #Fontes globais
@@ -46,7 +48,7 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
     # criar os menus
     menu_arquivo = tkinter.Menu(barra_menu, tearoff=0)
     menu_arquivo.add_command(label='Novo', accelerator="Ctrl+N", command=lambda: reiniciar(root))
-    menu_arquivo.add_command(label='Abrir')
+    menu_arquivo.add_command(label='Abrir', accelerator="Ctrl+A", command=lambda: carregar(root))
     menu_arquivo.add_command(label='Salvar', accelerator="Ctrl+S", command=lambda: salvar())
     # menu_arquivo.add_command(label='Salvar como...')
     menu_arquivo.add_separator()
@@ -111,11 +113,24 @@ def reiniciar(root) -> None:
 
 
 def salvar() -> None:
+    Interface_notebook.salvar_dados_notebook()
+    Interface_barra_lateral.salvar_dados_lateral()
     dados_guardados = Sistema_salvar_carregar.dados_salvos
-    print("Menu", dados_guardados)
 
     salvar_infos = Sistema_salvar_carregar
     salvar_infos.salvar_arquivo()
+
+
+def carregar(root) -> None:
+    # abrir notebook, gerar widgets e passar dados
+    reiniciar(root)
+    carregar_infos = Sistema_salvar_carregar
+    funcionou = carregar_infos.abrir_arquivo()
+
+    if funcionou != None:
+        print("CARREGAR: ", carregar_infos.dados_salvos)
+        Interface_inicial.avancar_carregado(carregar_infos.dados_salvos)
+    pass
 
 
 # itens do menu ajuda

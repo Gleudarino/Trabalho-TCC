@@ -120,6 +120,7 @@ class Coleta_de_dados:
         self.tradutor.registrar(self.atualizar_texto)
         self.tela_de_dados()
         self.atualizar_texto()
+        self.carregar_dados()
 
 
     def atualizar_texto(self) -> None:
@@ -604,13 +605,56 @@ class Coleta_de_dados:
         }
 
 
-    def carregar_dados(self, dados):
+    def carregar_dados(self):
+        try:
+            traduzir = self.tradutor.traduzir
+            if self.stringvar_caixa_selecao_outros_balanco.get() == traduzir("tela_dados.outros_lista_balanco_igual"):
+                var_balanco = True
+            else:
+                var_balanco = False
 
-        self.var_largura.set(
-            dados["largura"]
-        )
+            traduzir = self.tradutor.traduzir
+            for i in range(1, len(self.dados.keys())):
+                if (self.indice_aba + 1) == i:
+                    if self.dados[f"sapata_{i}"]["balanco"] == True:
+                        self.stringvar_caixa_selecao_outros_balanco.set(traduzir("tela_dados.outros_lista_balanco_igual"))
+                        self.caixa_selecao_outros_balanco.current(0)
+                    else:
+                        self.stringvar_caixa_selecao_outros_balanco.set(traduzir("tela_dados.outros_lista_balanco_diferente"))
+                        self.caixa_selecao_outros_balanco.current(1)
 
-        self.var_altura.set(
-            dados["altura"]
-        )
-        pass
+                    self.doublevar_entrada_pilar_x.set(self.dados[f"sapata_{i}"]["a"])
+                    self.stringvar_caixa_selecao_pilar_x.set(self.dados[f"sapata_{i}"]["a_uni"])
+                    self.doublevar_entrada_pilar_y.set(self.dados[f"sapata_{i}"]["b"])
+                    self.stringvar_caixa_selecao_pilar_y.set(self.dados[f"sapata_{i}"]["b_uni"])
+                    self.stringvar_caixa_selecao_pilar_bitola.set(self.dados[f"sapata_{i}"]["pilar_bitola"])
+
+                    self.intvar_cargas_normal.set(self.dados[f"sapata_{i}"]["opcao_radiobutton"])
+                    self.doublevar_entrada_cargas_normal_divididas_per.set(self.dados[f"sapata_{i}"]["N_gk"])
+                    self.stringvar_caixa_selecao_cargas_normal_divididas_per.set(self.dados[f"sapata_{i}"]["N_gk_uni"])
+                    self.doublevar_entrada_cargas_normal_divididas_var.set(self.dados[f"sapata_{i}"]["N_qk"])
+                    self.stringvar_caixa_selecao_cargas_normal_divididas_var.set(self.dados[f"sapata_{i}"]["N_qk_uni"])
+                    self.doublevar_entrada_cargas_normal_unica.set(self.dados[f"sapata_{i}"]["N_k"])
+                    self.stringvar_caixa_selecao_cargas_normal_unica.set(self.dados[f"sapata_{i}"]["N_k_uni"])
+                    self.doublevar_entrada_cargas_momento_x.set(self.dados[f"sapata_{i}"]["M_a"])
+                    self.stringvar_caixa_selecao_cargas_momento_x.set(self.dados[f"sapata_{i}"]["M_a_uni"])
+                    self.doublevar_entrada_cargas_momento_y.set(self.dados[f"sapata_{i}"]["M_b"])
+                    self.stringvar_caixa_selecao_cargas_momento_y.set(self.dados[f"sapata_{i}"]["M_b_uni"])
+
+                    self.stringvar_caixa_selecao_material_concreto.set(self.dados[f"sapata_{i}"]["concreto"])
+                    self.stringvar_caixa_selecao_material_aco.set(self.dados[f"sapata_{i}"]["aco"])
+                    self.doublevar_entrada_material_solo.set(self.dados[f"sapata_{i}"]["R_dsolo"])
+                    self.stringvar_caixa_selecao_material_solo.set(self.dados[f"sapata_{i}"]["R_dsolo_uni"])
+
+                    self.doublevar_entrada_outros_cobrimento.set(self.dados[f"sapata_{i}"]["cobrimento"])
+                    self.stringvar_caixa_selecao_outros_cobrimento.set(self.dados[f"sapata_{i}"]["cobrimento_uni"])
+                    self.doublevar_entrada_outros_colarinho.set(self.dados[f"sapata_{i}"]["bf"])
+                    self.stringvar_caixa_selecao_outros_colarinho.set(self.dados[f"sapata_{i}"]["bf_uni"])
+                    self.doublevar_entrada_outros_balanco_razao.set(self.dados[f"sapata_{i}"]["R"])
+
+        except:
+            pass
+                
+
+
+
