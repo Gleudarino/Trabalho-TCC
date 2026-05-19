@@ -464,6 +464,10 @@ class Mostrar_resultados:
         self.texto_titulo_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
         if 0.5 <= self.c_a / self.h <= 2:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
+            self.texto_titulo_momentos_uma_excentricidade_limite_exc.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_limite_exc"))
+            self.texto_titulo_momentos_uma_excentricidade_excentricidade.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_excentricidade"))
+            self.texto_titulo_momentos_uma_excentricidade_verificacao.configure(text=traduzir("tela_resultados.verificacao"))
+            self.texto_titulo_momentos_uma_excentricidade_tensoes.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_tensao"))
         elif 0.5 > self.c_a / self.h:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
         elif self.c_a / self.h > 2:
@@ -1173,8 +1177,11 @@ class Mostrar_resultados:
             self.separador_momentos_uma_excentricidade_1.pack(fill="x")
 
             #tensões (valores de cálculo) máxima e mínima aplicadas no solo
-            tela_lim_exc = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-            tela_lim_exc.pack(expand=True, fill="both")
+            self.quadro_momentos_uma_excentricidade_limite_exc = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+            self.quadro_momentos_uma_excentricidade_limite_exc.pack(expand=True, fill="both", anchor="n")
+            self.texto_titulo_momentos_uma_excentricidade_limite_exc = ttk.Label(self.quadro_momentos_uma_excentricidade_limite_exc)
+            self.texto_titulo_momentos_uma_excentricidade_limite_exc.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            
             if self.M_a != 0:
                 self.M_d = self.M_a
                 lim_nucleo_inercia = aprox_valor(self.A / 6)
@@ -1184,14 +1191,10 @@ class Mostrar_resultados:
                 outro_lado_balanco = self.c_b
                 lado_pilar = self.a_p
                 outro_pilar = self.b_p
-
-                texto_lim_exc_1 = ttk.Label(tela_lim_exc, text="Limite para núcleo de inércia")
-                texto_lim_exc_1.grid(row=0, column=0, sticky="w")
-                texto_lim_exc_2 = ttk.Label(tela_lim_exc, text=f"A / 6 = {self.A} / 6")
-                texto_lim_exc_2.grid(row=1, column=0, sticky="w")
-                texto_lim_exc_3 = ttk.Label(tela_lim_exc, text=f"{lim_nucleo_inercia} {self.unidades["comprimento"]}")
-                texto_lim_exc_3.grid(row=2, column=0, sticky="w")
-
+                latex_momentos_uma_excentricidade_limite_exc: list = [
+                    rf"\dfrac{{A}}{{6}} = \dfrac{{{self.A}}}{{6}}",
+                    rf"{lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                ]
             elif self.M_b != 0:
                 self.M_d = self.M_b
                 lim_nucleo_inercia = self.B / 6
@@ -1201,128 +1204,161 @@ class Mostrar_resultados:
                 outro_lado_balanco = self.c_a
                 lado_pilar = self.b_p
                 outro_pilar = self.a_p
+                latex_momentos_uma_excentricidade_limite_exc: list = [
+                    rf"\dfrac{{B}}{{6}} = \dfrac{{{self.B}}}{{6}}",
+                    rf"{lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                ]
+            imagem_momentos_uma_excentricidade_limite_exc = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_limite_exc)
+            self.texto_momentos_uma_excentricidade_limite_exc_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_limite_exc, image=imagem_momentos_uma_excentricidade_limite_exc)
+            self.texto_momentos_uma_excentricidade_limite_exc_equacao.image = imagem_momentos_uma_excentricidade_limite_exc
+            self.texto_momentos_uma_excentricidade_limite_exc_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-                texto_lim_exc_1 = ttk.Label(tela_lim_exc, text="Limite para núcleo de inércia")
-                texto_lim_exc_1.grid(row=0, column=0, rowspan=2, sticky="w")
-                texto_lim_exc_2 = ttk.Label(tela_lim_exc, text=f"B / 6 = {self.B} / 6")
-                texto_lim_exc_2.grid(row=1, column=0, sticky="w")
-                texto_lim_exc_4 = ttk.Label(tela_lim_exc, text=f"{lim_nucleo_inercia} {self.unidades["comprimento"]}")
-                texto_lim_exc_4.grid(row=2, column=0, sticky="w")
+            self.separador_momentos_uma_excentricidade_2 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+            self.separador_momentos_uma_excentricidade_2.pack(fill="x")
 
-            separador_2 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-            separador_2.pack(expand=True, fill="x")
 
             self.e_d = aprox_valor(self.gama_f * self.M_d / (self.gama_f * self.N_k))
+            self.quadro_momentos_uma_excentricidade_excentricidade = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+            self.quadro_momentos_uma_excentricidade_excentricidade.pack(expand=True, fill="both", anchor="n")
+            self.texto_titulo_momentos_uma_excentricidade_excentricidade = ttk.Label(self.quadro_momentos_uma_excentricidade_excentricidade)
+            self.texto_titulo_momentos_uma_excentricidade_excentricidade.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+            latex_momentos_uma_excentricidade_excentricidade: list = [
+                r"e_d = \dfrac{\gamma_f \cdot M_d}{\gamma_f \cdot N_k}",
+                rf"e_d = \dfrac{{{self.gama_f} \cdot {self.M_d}}}{{{self.gama_f} \cdot {self.N_k}}}",
+                rf"e_d = {self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            imagem_momentos_uma_excentricidade_excentricidade = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_excentricidade)
+            self.texto_momentos_uma_excentricidade_excentricidade_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_excentricidade, image=imagem_momentos_uma_excentricidade_excentricidade)
+            self.texto_momentos_uma_excentricidade_excentricidade_equacao.image = imagem_momentos_uma_excentricidade_excentricidade
+            self.texto_momentos_uma_excentricidade_excentricidade_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+            self.texto_momentos_uma_excentricidade_excentricidade = ttk.Label(self.quadro_momentos_uma_excentricidade_excentricidade)
+            self.texto_momentos_uma_excentricidade_excentricidade.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
 
-            tela_excentricidade = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-            tela_excentricidade.pack(expand=True, fill="both")
-            texto_excentricidade_1 = ttk.Label(tela_excentricidade, text="Excentricidade")
-            texto_excentricidade_1.grid(row=0, column=0, sticky="w")
-            texto_excentricidade_2 = ttk.Label(tela_excentricidade, text="e_d = γf * M_d / (γf * N_k)")
-            texto_excentricidade_2.grid(row=1, column=0, sticky="w")
-            texto_excentricidade_3 = ttk.Label(tela_excentricidade, text=f"e_d = {self.gama_f} * {self.M_d} / ({self.gama_f} * {self.N_k})")
-            texto_excentricidade_3.grid(row=2, column=0, sticky="w")
-            texto_excentricidade_4 = ttk.Label(tela_excentricidade, text=f"e_d = {self.e_d} {self.unidades["comprimento"]}")
-            texto_excentricidade_4.grid(row=3, column=0, sticky="w")
 
-            separador_3 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-            separador_3.pack(expand=True, fill="x")
+            self.separador_momentos_uma_excentricidade_3 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+            self.separador_momentos_uma_excentricidade_3.pack(fill="x")
 
-            tela_ver_exc = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-            tela_ver_exc.pack(expand=True, fill="both")
+            self.quadro_momentos_uma_excentricidade_verificacao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+            self.quadro_momentos_uma_excentricidade_verificacao.pack(expand=True, fill="both", anchor="n")
+            self.texto_titulo_momentos_uma_excentricidade_verificacao = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao)
+            self.texto_titulo_momentos_uma_excentricidade_verificacao.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
 
-            separador_4 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-            separador_4.pack(expand=True, fill="x")
+            self.separador_momentos_uma_excentricidade_4 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+            self.separador_momentos_uma_excentricidade_4.pack(fill="x")
 
-            tela_tensoes = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-            tela_tensoes.pack(expand=True, fill="both")
+            self.quadro_momentos_uma_excentricidade_tensoes = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+            self.quadro_momentos_uma_excentricidade_tensoes.pack(expand=True, fill="both", anchor="n")
+            self.quadro_momentos_uma_excentricidade_tensoes.columnconfigure(0, weight=1)
+            self.quadro_momentos_uma_excentricidade_tensoes.columnconfigure(1, weight=1)
+            self.texto_titulo_momentos_uma_excentricidade_tensoes = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes)
+            self.texto_titulo_momentos_uma_excentricidade_tensoes.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
 
-            texto_ver_exc_1 = ttk.Label(tela_ver_exc, text=f"Verificação")
-            texto_ver_exc_1.grid(row=0, column=0, sticky="w")
 
             if self.e_d < lim_nucleo_inercia:
                 if self.M_a != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d < A / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d \ < \ \dfrac{A}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} \ < \ {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
                 elif self.M_b != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d < B / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
-                texto_ver_exc_3 = ttk.Label(tela_ver_exc, text=f"{self.e_d} {self.unidades["comprimento"]} < {lim_nucleo_inercia} {self.unidades["comprimento"]}")
-                texto_ver_exc_3.grid(row=2, column=0, sticky="w")
-
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d \ < \ \dfrac{B}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} \ < \ {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                imagem_momentos_uma_excentricidade_verificacao = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, image=imagem_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.image = imagem_momentos_uma_excentricidade_verificacao
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
                 sigma_max = aprox_valor(self.gama_f * self.N_k / self.S_sap * (1 + 6 * self.e_d / lado))
                 sigma_min = aprox_valor(self.gama_f * self.N_k / self.S_sap * (1 - 6 * self.e_d / lado))
 
-                texto_tensoes_1 = ttk.Label(tela_tensoes, text="Tensões aplicadas no solo")
-                texto_tensoes_1.grid(row=0, column=0, sticky="w")
                 if self.M_a != 0:
-                    texto_tensoes_2 = ttk.Label(tela_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / A)")
+                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / A)")
                     texto_tensoes_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_tensoes: list = [
+                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{A} \right )"
+                    ]
                 elif self.M_b != 0:
-                    texto_tensoes_2 = ttk.Label(tela_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / B)")
+                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / B)")
                     texto_tensoes_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_tensoes: list = [
+                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{B} \right )"
+                    ]
+                imagem_momentos_uma_excentricidade_tensoes = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.image = imagem_momentos_uma_excentricidade_tensoes
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-                texto_tensoes_3 = ttk.Label(tela_tensoes,text=f"σ_max = {self.gama_f} * {self.N_k} / {self.S_sap} * (1 + 6 * {self.e_d} / {lado})")
-                texto_tensoes_3.grid(row=2, column=0, sticky="w")
-                texto_tensoes_4 = ttk.Label(tela_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
-                texto_tensoes_4.grid(row=3, column=0, sticky="w")
-                texto_tensoes_5 = ttk.Label(tela_tensoes,text=f"σ_min = {self.gama_f} * {self.N_k} / {self.S_sap} * (1 - 6 * {self.e_d} / {lado})")
-                texto_tensoes_5.grid(row=2, column=1, sticky="w")
-                texto_tensoes_6 = ttk.Label(tela_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
-                texto_tensoes_6.grid(row=3, column=1, sticky="w")
+                latex_momentos_uma_excentricidade_tensoes_max: list = [
+                    rf"\sigma_{{max}} = \dfrac{{{self.gama_f} \cdot {self.N_k}}}{{{self.S_sap}}} \cdot \left ( 1 + \dfrac{{6 \cdot {self.e_d}}}{{{lado}}} \right )",
+                    rf"\sigma_{{max}} = {sigma_max} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                latex_momentos_uma_excentricidade_tensoes_min: list = [
+                    rf"\sigma_{{min}} = \dfrac{{{self.gama_f} \cdot {self.N_k}}}{{{self.S_sap}}} \cdot \left ( 1 - \dfrac{{6 \cdot {self.e_d}}}{{{lado}}} \right )",
+                    rf"\sigma_{{min}} = {sigma_min} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_momentos_uma_excentricidade_tensoes_1 = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_max)
+                self.texto_momentos_uma_excentricidade_tensoes_1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_1)
+                self.texto_momentos_uma_excentricidade_tensoes_1_equacao.image = imagem_momentos_uma_excentricidade_tensoes_1
+                self.texto_momentos_uma_excentricidade_tensoes_1_equacao.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+
+                imagem_momentos_uma_excentricidade_tensoes_2 = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_min)
+                self.texto_momentos_uma_excentricidade_tensoes_2_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_2)
+                self.texto_momentos_uma_excentricidade_tensoes_2_equacao.image = imagem_momentos_uma_excentricidade_tensoes_2
+                self.texto_momentos_uma_excentricidade_tensoes_2_equacao.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
 
             elif self.e_d == lim_nucleo_inercia:
                 if self.M_a != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d = A / 6")
+                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d = A / 6")
                     texto_ver_exc_2.grid(row=1, column=0, sticky="w")
                 elif self.M_b != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d = B / 6")
+                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d = B / 6")
                     texto_ver_exc_2.grid(row=1, column=0, sticky="w")
-                texto_ver_exc_3 = ttk.Label(tela_ver_exc, text=f"{self.e_d} {self.unidades["comprimento"]} = {lim_nucleo_inercia} {self.unidades["comprimento"]}")
+                texto_ver_exc_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text=f"{self.e_d} {self.unidades["comprimento"]} = {lim_nucleo_inercia} {self.unidades["comprimento"]}")
                 texto_ver_exc_3.grid(row=2, column=0, sticky="w")
 
                 sigma_max = aprox_valor(2 * self.gama_f * self.N_k / self.S_sap)
                 sigma_min = 0
 
-                texto_tensoes_1 = ttk.Label(tela_tensoes, text="Tensões aplicadas no solo")
+                texto_tensoes_1 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="Tensões aplicadas no solo")
                 texto_tensoes_1.grid(row=0, column=0, sticky="w")
-                texto_tensoes_2 = ttk.Label(tela_tensoes, text="σ_max = 2 * γf * N_k / S_sap")
+                texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / S_sap")
                 texto_tensoes_2.grid(row=1, column=0, sticky="w")
-                texto_tensoes_3 = ttk.Label(tela_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / {self.S_sap}")
+                texto_tensoes_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / {self.S_sap}")
                 texto_tensoes_3.grid(row=2, column=0, sticky="w")
-                texto_tensoes_4 = ttk.Label(tela_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
+                texto_tensoes_4 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
                 texto_tensoes_4.grid(row=3, column=0, sticky="w")
-                texto_tensoes_6 = ttk.Label(tela_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
+                texto_tensoes_6 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
                 texto_tensoes_6.grid(row=3, column=1, sticky="w")
 
             elif self.e_d > lim_nucleo_inercia:
                 if self.M_a != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d > A / 6")
+                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d > A / 6")
                     texto_ver_exc_2.grid(row=1, column=0, sticky="w")
                 elif self.M_b != 0:
-                    texto_ver_exc_2 = ttk.Label(tela_ver_exc, text="e_d > B / 6")
+                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d > B / 6")
                     texto_ver_exc_2.grid(row=1, column=0, sticky="w")
-                texto_ver_exc_3 = ttk.Label(tela_ver_exc, text=f"{self.e_d} {self.unidades["comprimento"]} > {lim_nucleo_inercia} {self.unidades["comprimento"]}")
+                texto_ver_exc_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text=f"{self.e_d} {self.unidades["comprimento"]} > {lim_nucleo_inercia} {self.unidades["comprimento"]}")
                 texto_ver_exc_3.grid(row=2, column=0, sticky="w")
 
                 sigma_max = aprox_valor(2 * self.gama_f * self.N_k / (3 * outro_lado * (lado / 2 - self.e_d)))
                 sigma_min = 0
 
-                texto_tensoes_1 = ttk.Label(tela_tensoes, text="Tensões aplicadas no solo")
+                texto_tensoes_1 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="Tensões aplicadas no solo")
                 texto_tensoes_1.grid(row=0, column=0, sticky="w")
                 if self.M_a != 0:
-                    texto_tensoes_2 = ttk.Label(tela_tensoes, text="σ_max = 2 * γf * N_k / (3 * B * (A / 2 - e_d))")
+                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / (3 * B * (A / 2 - e_d))")
                     texto_tensoes_2.grid(row=1, column=0, sticky="w")
                 elif self.M_b != 0:
-                    texto_tensoes_2 = ttk.Label(tela_tensoes, text="σ_max = 2 * γf * N_k / (3 * A * (B / 2 - e_d))")
+                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / (3 * A * (B / 2 - e_d))")
                     texto_tensoes_2.grid(row=1, column=0, sticky="w")
 
-                texto_tensoes_3 = ttk.Label(tela_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / (3 * {outro_lado} * ({lado} / 2 - {self.e_d})")
+                texto_tensoes_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / (3 * {outro_lado} * ({lado} / 2 - {self.e_d})")
                 texto_tensoes_3.grid(row=2, column=0, sticky="w")
-                texto_tensoes_4 = ttk.Label(tela_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
+                texto_tensoes_4 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
                 texto_tensoes_4.grid(row=3, column=0, sticky="w")
-                texto_tensoes_6 = ttk.Label(tela_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
+                texto_tensoes_6 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
                 texto_tensoes_6.grid(row=3, column=1, sticky="w")
 
 
@@ -3225,7 +3261,7 @@ class Mostrar_resultados:
             n_1 = 1
         elif self.aco == 60:
             n_1 = 1.4
-        elif self.aco == 50:
+        else:                   # self.aco == 50
             n_1 = 2.25
         # boa aderência
         n_2 = 1

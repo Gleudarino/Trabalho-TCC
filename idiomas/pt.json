@@ -79,7 +79,10 @@
 		"momentos_internos_pressao_solo": "Pressão no solo",
 		"momentos_internos_distancia_referencia": "Distâncias das seções de referência S1 às extremidades da sapata",
 		"momentos_internos_momentos_referencia": "Cálculo dos momentos fletores nas seções de referência S1A e S1B",
-		"momentos_uma_excentricidade": ""
+		"momentos_uma_excentricidade_limite_exc": "Limite para núcleo de inércia",
+		"momentos_uma_excentricidade_excentricidade": "Excentricidade",
+		"verificacao": "Verificação",
+		"momentos_uma_excentricidade_tensao": "Tensões aplicadas no solo"
 	},
 	"grego": {
 		"alpha": "α",
