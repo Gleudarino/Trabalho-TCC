@@ -72,6 +72,14 @@
 		"altura_angulo_sup_incl": "Ângulo da superfície inclinada da sapata",
 		"altura_angulo_sup_incl_nec": "Necessário colocar forma na direção A",
 		"altura_angulo_sup_incl_desnec": "Desnecessário colocar forma na direção A",
+		"momentos_internos": "Momentos fletores internos solicitantes",
+		"momentos_internos_limites": "Limites para aplicação do processo CEB-70",
+		"momentos_internos_limites_nao_ok": "Não OK!",
+		"momentos_internos_limites_ok": "OK!",
+		"momentos_internos_pressao_solo": "Pressão no solo",
+		"momentos_internos_distancia_referencia": "Distâncias das seções de referência S1 às extremidades da sapata",
+		"momentos_internos_momentos_referencia": "Cálculo dos momentos fletores nas seções de referência S1A e S1B",
+		"momentos_uma_excentricidade": ""
 	},
 	"grego": {
 		"alpha": "α",
