@@ -82,7 +82,10 @@
 		"momentos_uma_excentricidade_limite_exc": "Limite para núcleo de inércia",
 		"momentos_uma_excentricidade_excentricidade": "Excentricidade",
 		"verificacao": "Verificação",
-		"momentos_uma_excentricidade_tensao": "Tensões aplicadas no solo"
+		"momentos_uma_excentricidade_tensao": "Tensões aplicadas no solo",
+		"momentos_uma_excentricidade_forca_normal": "Força normal de cálculo",
+		"momentos_uma_excentricidade_momentos_max": "Cálculo dos momentos fletores máximos",
+		"momentos_uma_excentricidade_cortante": "Cálculo da força cortante"
 	},
 	"grego": {
 		"alpha": "α",

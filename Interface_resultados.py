@@ -459,15 +459,25 @@ class Mostrar_resultados:
             self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
         # endregion
 
-        # region widgets dos momentos internos
+        # region widgets dos momentos internos com uma excentricidade
         self.tela_resultados_momentos_uma_excentricidade.configure(text=traduzir("tela_resultados.momentos_internos"))
         self.texto_titulo_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
         if 0.5 <= self.c_a / self.h <= 2:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
+
             self.texto_titulo_momentos_uma_excentricidade_limite_exc.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_limite_exc"))
             self.texto_titulo_momentos_uma_excentricidade_excentricidade.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_excentricidade"))
             self.texto_titulo_momentos_uma_excentricidade_verificacao.configure(text=traduzir("tela_resultados.verificacao"))
             self.texto_titulo_momentos_uma_excentricidade_tensoes.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_tensao"))
+            if self.rigidez:
+                self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
+                self.texto_titulo_momentos_uma_excentricidade_distancia.configure(text=traduzir("tela_resultados.momentos_internos_distancia_referencia"))
+                self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_internos_momentos_referencia"))
+            elif not self.rigidez:
+                self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
+                self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_momentos_max"))
+                self.texto_titulo_momentos_uma_excentricidade_forca.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_forca_normal"))
+                self.texto_titulo_momentos_uma_excentricidade_cortante.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_cortante"))
         elif 0.5 > self.c_a / self.h:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
         elif self.c_a / self.h > 2:
@@ -1171,12 +1181,11 @@ class Mostrar_resultados:
         self.texto_momentos_uma_excentricidade_limites = ttk.Label(self.quadro_momentos_uma_excentricidade_limites)
         self.texto_momentos_uma_excentricidade_limites.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
 
-
         if 0.5 <= self.c_a / self.h <= 2:
             self.separador_momentos_uma_excentricidade_1 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
             self.separador_momentos_uma_excentricidade_1.pack(fill="x")
 
-            #tensões (valores de cálculo) máxima e mínima aplicadas no solo
+            # region excentricidade para tensões (valores de cálculo) máxima e mínima aplicadas no solo
             self.quadro_momentos_uma_excentricidade_limite_exc = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
             self.quadro_momentos_uma_excentricidade_limite_exc.pack(expand=True, fill="both", anchor="n")
             self.texto_titulo_momentos_uma_excentricidade_limite_exc = ttk.Label(self.quadro_momentos_uma_excentricidade_limite_exc)
@@ -1233,11 +1242,12 @@ class Mostrar_resultados:
             self.texto_momentos_uma_excentricidade_excentricidade_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
             self.texto_momentos_uma_excentricidade_excentricidade = ttk.Label(self.quadro_momentos_uma_excentricidade_excentricidade)
             self.texto_momentos_uma_excentricidade_excentricidade.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
-
+            # endregion
 
             self.separador_momentos_uma_excentricidade_3 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
             self.separador_momentos_uma_excentricidade_3.pack(fill="x")
 
+            # region verificação e tensões
             self.quadro_momentos_uma_excentricidade_verificacao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
             self.quadro_momentos_uma_excentricidade_verificacao.pack(expand=True, fill="both", anchor="n")
             self.texto_titulo_momentos_uma_excentricidade_verificacao = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao)
@@ -1252,7 +1262,6 @@ class Mostrar_resultados:
             self.quadro_momentos_uma_excentricidade_tensoes.columnconfigure(1, weight=1)
             self.texto_titulo_momentos_uma_excentricidade_tensoes = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes)
             self.texto_titulo_momentos_uma_excentricidade_tensoes.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
-
 
             if self.e_d < lim_nucleo_inercia:
                 if self.M_a != 0:
@@ -1274,14 +1283,10 @@ class Mostrar_resultados:
                 sigma_min = aprox_valor(self.gama_f * self.N_k / self.S_sap * (1 - 6 * self.e_d / lado))
 
                 if self.M_a != 0:
-                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / A)")
-                    texto_tensoes_2.grid(row=1, column=0, sticky="w")
                     latex_momentos_uma_excentricidade_tensoes: list = [
                         r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{A} \right )"
                     ]
                 elif self.M_b != 0:
-                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ = γf * N_k / S_sap * (1 ± 6 * e_d / B)")
-                    texto_tensoes_2.grid(row=1, column=0, sticky="w")
                     latex_momentos_uma_excentricidade_tensoes: list = [
                         r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{B} \right )"
                     ]
@@ -1302,7 +1307,6 @@ class Mostrar_resultados:
                 self.texto_momentos_uma_excentricidade_tensoes_1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_1)
                 self.texto_momentos_uma_excentricidade_tensoes_1_equacao.image = imagem_momentos_uma_excentricidade_tensoes_1
                 self.texto_momentos_uma_excentricidade_tensoes_1_equacao.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
-
                 imagem_momentos_uma_excentricidade_tensoes_2 = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_min)
                 self.texto_momentos_uma_excentricidade_tensoes_2_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_2)
                 self.texto_momentos_uma_excentricidade_tensoes_2_equacao.image = imagem_momentos_uma_excentricidade_tensoes_2
@@ -1310,77 +1314,122 @@ class Mostrar_resultados:
 
             elif self.e_d == lim_nucleo_inercia:
                 if self.M_a != 0:
-                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d = A / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d = \dfrac{A}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} = {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
                 elif self.M_b != 0:
-                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d = B / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
-                texto_ver_exc_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text=f"{self.e_d} {self.unidades["comprimento"]} = {lim_nucleo_inercia} {self.unidades["comprimento"]}")
-                texto_ver_exc_3.grid(row=2, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d = \dfrac{B}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} = {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                imagem_momentos_uma_excentricidade_verificacao = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao,image=imagem_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.image = imagem_momentos_uma_excentricidade_verificacao
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
                 sigma_max = aprox_valor(2 * self.gama_f * self.N_k / self.S_sap)
                 sigma_min = 0
 
-                texto_tensoes_1 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="Tensões aplicadas no solo")
-                texto_tensoes_1.grid(row=0, column=0, sticky="w")
-                texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / S_sap")
-                texto_tensoes_2.grid(row=1, column=0, sticky="w")
-                texto_tensoes_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / {self.S_sap}")
-                texto_tensoes_3.grid(row=2, column=0, sticky="w")
-                texto_tensoes_4 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
-                texto_tensoes_4.grid(row=3, column=0, sticky="w")
-                texto_tensoes_6 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
-                texto_tensoes_6.grid(row=3, column=1, sticky="w")
+                latex_momentos_uma_excentricidade_tensoes: list = [
+                    r"\sigma_{max} = \dfrac{2 \cdot \gamma_f \cdot N_k}{S_{sap}}",
+                    rf"\sigma_{{max}} = \dfrac{{2 \cdot {self.gama_f} \cdot {self.N_k}}}{{{self.S_sap}}}",
+                    rf"\sigma_{{max}} = {sigma_max} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_momentos_uma_excentricidade_tensoes = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.image = imagem_momentos_uma_excentricidade_tensoes
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+
+                latex_momentos_uma_excentricidade_tensoes_min: list = [
+                    rf"\sigma_{{min}} = {sigma_min} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_momentos_uma_excentricidade_tensoes_min = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_min)
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_min)
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao.image = imagem_momentos_uma_excentricidade_tensoes_min
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
             elif self.e_d > lim_nucleo_inercia:
                 if self.M_a != 0:
-                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d > A / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d \ > \ \dfrac{A}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} \ > \ {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
                 elif self.M_b != 0:
-                    texto_ver_exc_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text="e_d > B / 6")
-                    texto_ver_exc_2.grid(row=1, column=0, sticky="w")
-                texto_ver_exc_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, text=f"{self.e_d} {self.unidades["comprimento"]} > {lim_nucleo_inercia} {self.unidades["comprimento"]}")
-                texto_ver_exc_3.grid(row=2, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_verificacao: list = [
+                        r"e_d \ > \ \dfrac{B}{6}",
+                        rf"{self.e_d} \ \mathrm{{{self.unidades["comprimento"]}}} \ > \ {lim_nucleo_inercia} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                imagem_momentos_uma_excentricidade_verificacao = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_verificacao, image=imagem_momentos_uma_excentricidade_verificacao)
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.image = imagem_momentos_uma_excentricidade_verificacao
+                self.texto_momentos_uma_excentricidade_verificacao_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
                 sigma_max = aprox_valor(2 * self.gama_f * self.N_k / (3 * outro_lado * (lado / 2 - self.e_d)))
                 sigma_min = 0
 
-                texto_tensoes_1 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="Tensões aplicadas no solo")
-                texto_tensoes_1.grid(row=0, column=0, sticky="w")
                 if self.M_a != 0:
-                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / (3 * B * (A / 2 - e_d))")
-                    texto_tensoes_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_tensoes: list = [
+                        r"\sigma_{max} = \dfrac{2 \cdot \gamma_f \cdot N_k}{3 \cdot B \cdot \left ( \dfrac{A}{2} - e_d \right )}"
+                    ]
                 elif self.M_b != 0:
-                    texto_tensoes_2 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, text="σ_max = 2 * γf * N_k / (3 * A * (B / 2 - e_d))")
-                    texto_tensoes_2.grid(row=1, column=0, sticky="w")
+                    latex_momentos_uma_excentricidade_tensoes: list = [
+                        r"\sigma_{max} = \dfrac{2 \cdot \gamma_f \cdot N_k}{3 \cdot A \cdot \left ( \dfrac{B}{2} - e_d \right )}"
+                    ]
+                imagem_momentos_uma_excentricidade_tensoes = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes)
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.image = imagem_momentos_uma_excentricidade_tensoes
+                self.texto_momentos_uma_excentricidade_tensoes_equacao.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
 
-                texto_tensoes_3 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = 2 * {self.gama_f} * {self.N_k} / (3 * {outro_lado} * ({lado} / 2 - {self.e_d})")
-                texto_tensoes_3.grid(row=2, column=0, sticky="w")
-                texto_tensoes_4 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_max = {sigma_max} {self.unidades["tensão"]}")
-                texto_tensoes_4.grid(row=3, column=0, sticky="w")
-                texto_tensoes_6 = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes,text=f"σ_min = {sigma_min} {self.unidades["tensão"]}")
-                texto_tensoes_6.grid(row=3, column=1, sticky="w")
+                latex_momentos_uma_excentricidade_tensoes_max: list = [
+                    rf"\sigma_{{max}} = \dfrac{{2 \cdot {self.gama_f} \cdot {self.N_k}}}{{3 \cdot {outro_lado} \cdot \left ( \dfrac{{{lado}}}{{2}} - {self.e_d} \right )}}",
+                    rf"\sigma_{{max}} = {sigma_max} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_momentos_uma_excentricidade_tensoes_max = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_max)
+                self.texto_momentos_uma_excentricidade_tensoes_max_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_max)
+                self.texto_momentos_uma_excentricidade_tensoes_max_equacao.image = imagem_momentos_uma_excentricidade_tensoes_max
+                self.texto_momentos_uma_excentricidade_tensoes_max_equacao.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
 
+                latex_momentos_uma_excentricidade_tensoes_min: list = [
+                    rf"\sigma_{{min}} = {sigma_min} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_momentos_uma_excentricidade_tensoes_min = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes_min)
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes_min)
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao.image = imagem_momentos_uma_excentricidade_tensoes_min
+                self.texto_momentos_uma_excentricidade_tensoes_min_equacao.grid(column=1, row=2, sticky="w", padx=padx, pady=pady)
+            # endregion
 
-            separador_5 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-            separador_5.pack(expand=True, fill="x")
+            self.separador_momentos_uma_excentricidade_5 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+            self.separador_momentos_uma_excentricidade_5.pack(fill="x")
 
 
             if self.rigidez:
-                tela_distancia = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_distancia.pack(expand=True, fill="both")
+                self.quadro_momentos_uma_excentricidade_distancia_referencia = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_distancia_referencia.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_distancia_referencia.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_distancia_referencia.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_distancia = ttk.Label(self.quadro_momentos_uma_excentricidade_distancia_referencia)
+                self.texto_titulo_momentos_uma_excentricidade_distancia.grid(row=0, column=0, columnspan=3, sticky="w", padx=padx, pady=pady)
 
-                separador_6 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_6.pack(expand=True, fill="x")
+                self.separador_momentos_uma_excentricidade_6 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+                self.separador_momentos_uma_excentricidade_6.pack(fill="x")
 
-                tela_pressao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_pressao.pack(expand=True, fill="both")
+                self.quadro_momentos_uma_excentricidade_pressao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_pressao.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_pressao.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_pressao.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_pressao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao)
+                self.texto_titulo_momentos_uma_excentricidade_pressao.grid(row=0, column=0, sticky="w", padx=padx, pady=pady)
 
-                separador_7 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_7.pack(expand=True, fill="x")
+                self.separador_momentos_uma_excentricidade_7 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+                self.separador_momentos_uma_excentricidade_7.pack(fill="x")
 
-                tela_momento = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_momento.pack(expand=True, fill="both")
+                self.quadro_momentos_uma_excentricidade_momento = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_momento.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_momento.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_momento.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_momento = ttk.Label(self.quadro_momentos_uma_excentricidade_momento)
+                self.texto_titulo_momentos_uma_excentricidade_momento.grid(row=0, column=0, columnspan=2, sticky="w", padx=padx, pady=pady)
 
                 self.sigma1 = sigma_max
                 x_lado = aprox_valor(lado_balanco + 0.15 * lado_pilar)
@@ -1401,143 +1450,155 @@ class Mostrar_resultados:
                     self.M_1Bd = aprox_valor((p_1 * x_lado / 2 + p_2 * x_lado * 2 / 3) * outro_lado)
                     self.M_1Ad = aprox_valor(p_med * (x_outro ** 2) / 2 * lado)
 
-                #pressão no solo
-                texto_pressao_solo_1 = ttk.Label(tela_pressao, text="Pressão no solo")
-                texto_pressao_solo_1.grid(row=0, column=0, sticky="w")
+                # region distancia
                 if self.M_a != 0:
-                    texto_distancia_1 = ttk.Label(tela_distancia, text="Distâncias das seções de referência S1 às extremidades da sapata")
-                    texto_distancia_1.grid(row=0, column=0, columnspan=3, sticky="w")
-                    texto_distancia_2 = ttk.Label(tela_distancia, text=f"x_A = c_a + 0.15 * a_p")
-                    texto_distancia_2.grid(row=1, column=0, sticky="w")
-                    texto_distancia_3 = ttk.Label(tela_distancia, text=f"x_A = {self.c_a} + 0.15 * {self.a_p}")
-                    texto_distancia_3.grid(row=2, column=0, sticky="w")
-                    texto_distancia_4 = ttk.Label(tela_distancia, text=f"x_A = {x_lado} {self.unidades["comprimento"]}")
-                    texto_distancia_4.grid(row=3, column=0, sticky="w")
-                    texto_distancia_5 = ttk.Label(tela_distancia, text=f"x_B = c_b + 0.15 * b_p")
-                    texto_distancia_5.grid(row=1, column=1, sticky="w")
-                    texto_distancia_6 = ttk.Label(tela_distancia, text=f"x_B = {self.c_b} + 0.15 * {self.b_p}")
-                    texto_distancia_6.grid(row=2, column=1, sticky="w")
-                    texto_distancia_7 = ttk.Label(tela_distancia, text=f"x_B = {x_outro} {self.unidades["comprimento"]}")
-                    texto_distancia_7.grid(row=3, column=1, sticky="w")
+                    latex_distancia_referencia_xA: list = [
+                        r"x_A = c_a + 0.15 \cdot a_p",
+                        rf"x_A = {self.c_a} + 0.15 \cdot {self.a_p}",
+                        rf"x_A = {x_lado} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                    latex_distancia_referencia_xB: list = [
+                        r"x_B = c_b + 0.15 \cdot b_p",
+                        rf"x_B = {self.c_b} + 0.15 \cdot {self.b_p}",
+                        rf"x_B = {x_outro} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                elif self.M_b != 0:
+                    latex_distancia_referencia_xA: list = [
+                        r"x_A = c_a + 0.15 \cdot a_p",
+                        rf"x_A = {self.c_a} + 0.15 \cdot {self.a_p}",
+                        rf"x_A = {x_outro} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+                    latex_distancia_referencia_xB: list = [
+                        r"x_B = c_b + 0.15 \cdot b_p",
+                        rf"x_B = {self.c_b} + 0.15 \cdot {self.b_p}",
+                        rf"x_B = {x_lado} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                    ]
+
+                imagem_distancia_referencia_xA = Imagem_Latex.criar_imagem(latex_distancia_referencia_xA)
+                self.texto_distancia_referencia_xA_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_distancia_referencia, image=imagem_distancia_referencia_xA)
+                self.texto_distancia_referencia_xA_equacao.image = imagem_distancia_referencia_xA
+                self.texto_distancia_referencia_xA_equacao.grid(row=1, column=0, sticky="w", padx=padx, pady=pady)
+
+                imagem_distancia_referencia_xB = Imagem_Latex.criar_imagem(latex_distancia_referencia_xB)
+                self.texto_distancia_referencia_xB_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_distancia_referencia, image=imagem_distancia_referencia_xB)
+                self.texto_distancia_referencia_xB_equacao.image = imagem_distancia_referencia_xB
+                self.texto_distancia_referencia_xB_equacao.grid(row=1, column=1, sticky="w", padx=padx, pady=pady)
+                # endregion
+
+                # region pressão
+                if self.M_a != 0:
                     if self.e_d <= lim_nucleo_inercia:
-                        texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_1A = σ_max - (σ_max - σ_min) * x_A / A")
-                        texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                        texto_pressao_solo_3 = ttk.Label(tela_pressao, text=f"p_1A = {sigma_max} - ({sigma_max} - {sigma_min}) * {x_lado} / {lado}")
-                        texto_pressao_solo_3.grid(row=2, column=0, sticky="w")
-                        texto_pressao_solo_4 = ttk.Label(tela_pressao, text=f"p_1A = {p_1lado} {self.unidades["tensão"]}")
-                        texto_pressao_solo_4.grid(row=3, column=0, sticky="w")
+                        latex_pressao_solo_p1: list = [
+                            r"p_{1A} = \sigma_{max} - (\sigma_{max} - \sigma_{min}) \cdot \dfrac{x_A}{A}",
+                            rf"p_{{1A}} = {sigma_max} - ({sigma_max} - {sigma_min}) \cdot \dfrac{{{x_lado}}}{{{lado}}}",
+                            rf"p_{{1A}} = {p_1lado} \ \mathrm{{{self.unidades["tensão"]}}}"
+                        ]
                     else:
-                        texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_1A = σ_max - (σ_max - σ_min) * x_A / (3 * (A / 2 - e_d))")
-                        texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                        texto_pressao_solo_3 = ttk.Label(tela_pressao, text=f"p_1A = {sigma_max} - ({sigma_max} - {sigma_min}) * {x_lado} / (3 * ({lado} / 2 - {self.e_d}))")
-                        texto_pressao_solo_3.grid(row=2, column=0, sticky="w")
-                        texto_pressao_solo_4 = ttk.Label(tela_pressao, text=f"p_1A = {p_1lado} {self.unidades["tensão"]}")
-                        texto_pressao_solo_4.grid(row=3, column=0, sticky="w")
-
-                    texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_1 = p_1A * x_A")
-                    texto_pressao_solo_5.grid(row=4, column=0, sticky="w")
-                    texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"p_1 = {p_1lado} * {x_lado}")
-                    texto_pressao_solo_6.grid(row=5, column=0, sticky="w")
-                    texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"p_1 = {p_1} {self.unidades["carga"]}/{self.unidades["comprimento"]}")
-                    texto_pressao_solo_7.grid(row=6, column=0, sticky="w")
-
-                    texto_pressao_solo_8 = ttk.Label(tela_pressao, text="p_2 = (σ_max - p_1A) * x_A / 2")
-                    texto_pressao_solo_8.grid(row=4, column=1, sticky="w")
-                    texto_pressao_solo_9 = ttk.Label(tela_pressao, text=f"p_2 = ({sigma_max} - {p_1lado}) * {x_lado} / 2")
-                    texto_pressao_solo_9.grid(row=5, column=1, sticky="w")
-                    texto_pressao_solo_10 = ttk.Label(tela_pressao, text=f"p_2 = {p_2} {self.unidades["carga"]}/{self.unidades["comprimento"]}")
-                    texto_pressao_solo_10.grid(row=6, column=1, sticky="w")
-                    ###########################
-                    texto_pressao_solo_11 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores nas seções de referência S1A e S1B")
-                    texto_pressao_solo_11.grid(row=0, column=0, sticky="w")
-                    texto_pressao_solo_11 = ttk.Label(tela_momento, text="M_1Ad = (p_1 * x_A / 2 + p_2 * x_A * 2 / 3) * B")
-                    texto_pressao_solo_11.grid(row=1, column=0, sticky="w")
-                    texto_pressao_solo_12 = ttk.Label(tela_momento, text=f"M_1Ad = ({p_1} * {x_lado} / 2 + {p_2} * {x_lado} * 2 / 3) * {outro_lado}")
-                    texto_pressao_solo_12.grid(row=2, column=0, sticky="w")
-                    texto_pressao_solo_13 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                    texto_pressao_solo_13.grid(row=3, column=0, sticky="w")
-
-                    texto_pressao_solo_14 = ttk.Label(tela_pressao, text="p_med = (σ_max + σ_min) / 2")
-                    texto_pressao_solo_14.grid(row=7, column=0, sticky="w")
-                    texto_pressao_solo_15 = ttk.Label(tela_pressao, text=f"p_med = ({sigma_max} + {sigma_min}) / 2")
-                    texto_pressao_solo_15.grid(row=8, column=0, sticky="w")
-                    texto_pressao_solo_16 = ttk.Label(tela_pressao, text=f"p_med = {p_med}")
-                    texto_pressao_solo_16.grid(row=9, column=0, sticky="w")
-
-                    texto_pressao_solo_17 = ttk.Label(tela_momento, text="M_1Bd = p_med * x_B^2 * A / 2")
-                    texto_pressao_solo_17.grid(row=1, column=1, sticky="w")
-                    texto_pressao_solo_18 = ttk.Label(tela_momento, text=f"M_1Bd = {p_med} * {x_outro}^2 * {lado} / 2")
-                    texto_pressao_solo_18.grid(row=2, column=1, sticky="w")
-                    texto_pressao_solo_19 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                    texto_pressao_solo_19.grid(row=3, column=1, sticky="w")
+                        latex_pressao_solo_p1: list = [
+                            r"p_{1A} = \sigma_{max} - (\sigma_{max} - \sigma_{min}) \cdot \dfrac{x_A}{3 \cdot \left ( \dfrac{A}{2} - e_d \right )}",
+                            rf"p_{{1A}} = {sigma_max} - ({sigma_max} - {sigma_min}) \cdot \dfrac{{{x_lado}}}{{3 \cdot \left ( \dfrac{{{lado}}}{{2}} - {self.e_d} \right )}}",
+                            rf"p_{{1A}} = {p_1lado} \ \mathrm{{{self.unidades["tensão"]}}}"
+                        ]
 
                 elif self.M_b != 0:
-                    texto_distancia_1 = ttk.Label(tela_distancia, text="Distâncias das seções de referência S1 às extremidades da sapata")
-                    texto_distancia_1.grid(row=0, column=0, columnspan=3, sticky="w")
-                    texto_distancia_2 = ttk.Label(tela_distancia, text=f"x_A = c_a + 0.15 * a_p")
-                    texto_distancia_2.grid(row=1, column=0, sticky="w")
-                    texto_distancia_3 = ttk.Label(tela_distancia, text=f"x_A = {self.c_a} + 0.15 * {self.a_p}")
-                    texto_distancia_3.grid(row=2, column=0, sticky="w")
-                    texto_distancia_4 = ttk.Label(tela_distancia, text=f"x_A = {x_outro} {self.unidades["comprimento"]}")
-                    texto_distancia_4.grid(row=3, column=0, sticky="w")
-                    texto_distancia_5 = ttk.Label(tela_distancia, text=f"x_B = c_b + 0.15 * b_p")
-                    texto_distancia_5.grid(row=1, column=1, sticky="w")
-                    texto_distancia_6 = ttk.Label(tela_distancia, text=f"x_B = {self.c_b} + 0.15 * {self.b_p}")
-                    texto_distancia_6.grid(row=2, column=1, sticky="w")
-                    texto_distancia_7 = ttk.Label(tela_distancia, text=f"x_B = {x_lado} {self.unidades["comprimento"]}")
-                    texto_distancia_7.grid(row=3, column=1, sticky="w")
                     if self.e_d <= lim_nucleo_inercia:
-                        texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_1B = σ_max - (σ_max - σ_min) * x_B / B")
-                        texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                        texto_pressao_solo_3 = ttk.Label(tela_pressao, text=f"p_1B = {sigma_max} - ({sigma_max} - {sigma_min}) * {x_lado} / {lado}")
-                        texto_pressao_solo_3.grid(row=2, column=0, sticky="w")
-                        texto_pressao_solo_4 = ttk.Label(tela_pressao, text=f"p_1B = {p_1lado} {self.unidades["tensão"]}")
-                        texto_pressao_solo_4.grid(row=3, column=0, sticky="w")
+                        latex_pressao_solo_p1: list = [
+                            r"p_{1B} = \sigma_{max} - (\sigma_{max} - \sigma_{min}) \cdot \dfrac{x_B}{B}",
+                            rf"p_{{1B}} = {sigma_max} - ({sigma_max} - {sigma_min}) \cdot \dfrac{{{x_lado}}}{{{lado}}}",
+                            rf"p_{{1B}} = {p_1lado} \ \mathrm{{{self.unidades["tensão"]}}}"
+                        ]
                     else:
-                        texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_1B = σ_max - (σ_max - σ_min) * x_B / (3 * (B / 2 - e_d))")
-                        texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                        texto_pressao_solo_3 = ttk.Label(tela_pressao, text=f"p_1B = {sigma_max} - ({sigma_max} - {sigma_min}) * {x_lado} / (3 * ({lado} / 2 - {self.e_d}))")
-                        texto_pressao_solo_3.grid(row=2, column=0, sticky="w")
-                        texto_pressao_solo_4 = ttk.Label(tela_pressao, text=f"p_1B = {p_1lado} {self.unidades["tensão"]}")
-                        texto_pressao_solo_4.grid(row=3, column=0, sticky="w")
+                        latex_pressao_solo_p1: list = [
+                            r"p_{1B} = \sigma_{max} - (\sigma_{max} - \sigma_{min}) \cdot \dfrac{x_B}{3 \cdot \left ( \dfrac{B}{2} - e_d \right )}",
+                            rf"p_{{1B}} = {sigma_max} - ({sigma_max} - {sigma_min}) \cdot \dfrac{{{x_lado}}}{{3 \cdot \left ( \dfrac{{{lado}}}{{2}} - {self.e_d} \right )}}",
+                            rf"p_{{1B}} = {p_1lado} \ \mathrm{{{self.unidades["tensão"]}}}"
+                        ]
 
-                    texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_1 = p_1B * x_B")
-                    texto_pressao_solo_5.grid(row=4, column=0, sticky="w")
-                    texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"p_1 = {p_1lado} * {x_lado}")
-                    texto_pressao_solo_6.grid(row=5, column=0, sticky="w")
-                    texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"p_1 = {p_1} {self.unidades["carga"]}/{self.unidades["comprimento"]}")
-                    texto_pressao_solo_7.grid(row=6, column=0, sticky="w")
+                imagem_pressao_solo_p1 = Imagem_Latex.criar_imagem(latex_pressao_solo_p1)
+                self.texto_pressao_solo_p1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao, image=imagem_pressao_solo_p1)
+                self.texto_pressao_solo_p1_equacao.image = imagem_pressao_solo_p1
+                self.texto_pressao_solo_p1_equacao.grid(row=1, column=0, sticky="w", padx=padx, pady=pady)
 
-                    texto_pressao_solo_8 = ttk.Label(tela_pressao, text="p_2 = (σ_max - p_1B) * x_B / 2")
-                    texto_pressao_solo_8.grid(row=4, column=1, sticky="w")
-                    texto_pressao_solo_9 = ttk.Label(tela_pressao, text=f"p_2 = ({sigma_max} - {p_1lado}) * {x_lado} / 2")
-                    texto_pressao_solo_9.grid(row=5, column=1, sticky="w")
-                    texto_pressao_solo_10 = ttk.Label(tela_pressao, text=f"p_2 = {p_2} {self.unidades["carga"]}/{self.unidades["comprimento"]}")
-                    texto_pressao_solo_10.grid(row=6, column=1, sticky="w")
-                    #####################################
-                    texto_pressao_solo_11 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores nas seções de referência S1A e S1B")
-                    texto_pressao_solo_11.grid(row=0, column=0, sticky="w")
-                    texto_pressao_solo_11 = ttk.Label(tela_momento, text="M_1Bd = (p_1 * x_B / 2 + p_2 * x_B * 2 / 3) * A")
-                    texto_pressao_solo_11.grid(row=1, column=0, sticky="w")
-                    texto_pressao_solo_12 = ttk.Label(tela_momento, text=f"M_1Bd = ({p_1} * {x_lado} / 2 + {p_2} * {x_lado} * 2 / 3) * {outro_lado}")
-                    texto_pressao_solo_12.grid(row=2, column=0, sticky="w")
-                    texto_pressao_solo_13 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                    texto_pressao_solo_13.grid(row=3, column=0, sticky="w")
+                if self.M_a != 0:
+                    latex_pressao_solo_resultante_1: list = [
+                        r"p_1 = p_{1A} \cdot x_A",
+                        rf"p_1 = {p_1lado} \cdot {x_lado}",
+                        rf"p_1 = {p_1} \ \mathrm{{{self.unidades["carga"]}/{self.unidades["comprimento"]}}}"
+                    ]
+                    latex_pressao_solo_resultante_2: list = [
+                        r"p_2 = (\sigma_{max} - p_{1A}) \cdot \dfrac{x_A}{2}",
+                        rf"p_2 = ({sigma_max} - {p_1lado}) \cdot \dfrac{{{x_lado}}}{{2}}",
+                        rf"p_2 = {p_2} \ \mathrm{{{self.unidades["carga"]}/{self.unidades["comprimento"]}}}"
+                    ]
 
-                    texto_pressao_solo_14 = ttk.Label(tela_pressao, text="p_med = (σ_max + σ_min) / 2")
-                    texto_pressao_solo_14.grid(row=7, column=0, sticky="w")
-                    texto_pressao_solo_15 = ttk.Label(tela_pressao, text=f"p_med = ({sigma_max} + {sigma_min}) / 2")
-                    texto_pressao_solo_15.grid(row=8, column=0, sticky="w")
-                    texto_pressao_solo_16 = ttk.Label(tela_pressao, text=f"p_med = {p_med}")
-                    texto_pressao_solo_16.grid(row=9, column=0, sticky="w")
+                elif self.M_b != 0:
+                    latex_pressao_solo_resultante_1: list = [
+                        r"p_1 = p_{1B} \cdot x_B",
+                        rf"p_1 = {p_1lado} \cdot {x_lado}",
+                        rf"p_1 = {p_1} \ \mathrm{{{self.unidades["carga"]}/{self.unidades["comprimento"]}}}"
+                    ]
+                    latex_pressao_solo_resultante_2: list = [
+                        r"p_2 = (\sigma_{max} - p_{1B}) \cdot \dfrac{x_B}{2}",
+                        rf"p_2 = ({sigma_max} - {p_1lado}) \cdot \dfrac{{{x_lado}}}{{2}}",
+                        rf"p_2 = {p_2} \ \mathrm{{{self.unidades["carga"]}/{self.unidades["comprimento"]}}}"
+                    ]
+                imagem_pressao_solo_resultante_1 = Imagem_Latex.criar_imagem(latex_pressao_solo_resultante_1)
 
-                    texto_pressao_solo_17 = ttk.Label(tela_momento, text="M_1Ad = p_med * x_A^2 * B / 2")
-                    texto_pressao_solo_17.grid(row=1, column=1, sticky="w")
-                    texto_pressao_solo_18 = ttk.Label(tela_momento, text=f"M_1Ad = {p_med} * {x_outro}^2 * {lado} / 2")
-                    texto_pressao_solo_18.grid(row=2, column=1, sticky="w")
-                    texto_pressao_solo_19 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                    texto_pressao_solo_19.grid(row=3, column=1, sticky="w")
+                self.texto_pressao_solo_resultante_1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao, image=imagem_pressao_solo_resultante_1)
+                self.texto_pressao_solo_resultante_1_equacao.image = imagem_pressao_solo_resultante_1
+                self.texto_pressao_solo_resultante_1_equacao.grid(row=2, column=0, sticky="w", padx=padx, pady=pady)
 
+                imagem_pressao_solo_resultante_2 = Imagem_Latex.criar_imagem(latex_pressao_solo_resultante_2)
+                self.texto_pressao_solo_resultante_2_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao, image=imagem_pressao_solo_resultante_2)
+                self.texto_pressao_solo_resultante_2_equacao.image = imagem_pressao_solo_resultante_2
+                self.texto_pressao_solo_resultante_2_equacao.grid(row=2, column=1, sticky="w", padx=padx, pady=pady)
+                # endregion
+
+                # region momento
+                if self.M_a != 0:
+                    latex_momento_fletor_1: list = [
+                        r"M_{1Ad} = \left ( p_1 \cdot \dfrac{x_A}{2} + p_2 \cdot x_A \cdot \dfrac{2}{3} \right ) \cdot B",
+                        rf"M_{{1Ad}} = \left ( {p_1} \cdot \dfrac{{{x_lado}}}{{2}} + {p_2} \cdot {x_lado} \cdot \dfrac{{2}}{{3}} \right ) \cdot {outro_lado}",
+                        rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                elif self.M_b != 0:
+                    latex_momento_fletor_1: list = [
+                        r"M_{1Bd} = \left ( p_1 \cdot \dfrac{x_B}{2} + p_2 \cdot x_B \cdot \dfrac{2}{3} \right ) \cdot A",
+                        rf"M_{{1Bd}} = \left ( {p_1} \cdot \dfrac{{{x_lado}}}{{2}} + {p_2} \cdot {x_lado} \cdot \dfrac{{2}}{{3}} \right ) \cdot {outro_lado}",
+                        rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                imagem_momento_fletor_1 = Imagem_Latex.criar_imagem(latex_momento_fletor_1)
+                self.texto_momento_fletor_1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_momento, image=imagem_momento_fletor_1)
+                self.texto_momento_fletor_1_equacao.image = imagem_momento_fletor_1
+                self.texto_momento_fletor_1_equacao.grid(row=1, column=0, sticky="w", padx=padx, pady=pady)
+
+                latex_pressao_media: list = [
+                    r"p_{med} = \dfrac{\sigma_{max} + \sigma_{min}}{2}",
+                    rf"p_{{med}} = \dfrac{{{sigma_max} + {sigma_min}}}{{2}}",
+                    rf"p_{{med}} = {p_med}"
+                ]
+                imagem_pressao_media = Imagem_Latex.criar_imagem(latex_pressao_media)
+                self.texto_pressao_media_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao, image=imagem_pressao_media)
+                self.texto_pressao_media_equacao.image = imagem_pressao_media
+                self.texto_pressao_media_equacao.grid(row=3, column=0, sticky="w", padx=padx, pady=pady)
+
+                if self.M_a != 0:
+                    latex_momento_fletor_2: list = [
+                        r"M_{1Bd} = p_{med} \cdot x_B^2 \cdot \dfrac{A}{2}",
+                        rf"M_{{1Bd}} = {p_med} \cdot {x_outro}^2 \cdot \dfrac{{{lado}}}{{2}}",
+                        rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                elif self.M_b != 0:
+                    latex_momento_fletor_2: list = [
+                        r"M_{1Ad} = p_{med} \cdot x_A^2 \cdot \dfrac{B}{2}",
+                        rf"M_{{1Ad}} = {p_med} \cdot {x_outro}^2 \cdot \dfrac{{{lado}}}{{2}}",
+                        rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                imagem_momento_fletor_2 = Imagem_Latex.criar_imagem(latex_momento_fletor_2)
+                self.texto_momento_fletor_2_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_momento, image=imagem_momento_fletor_2)
+                self.texto_momento_fletor_2_equacao.image = imagem_momento_fletor_2
+                self.texto_momento_fletor_2_equacao.grid(row=1, column=1, sticky="w", padx=padx, pady=pady)
+                # endregion
 
             elif not self.rigidez:
                 self.sigma1 = sigma_max
@@ -1557,102 +1618,118 @@ class Mostrar_resultados:
                 self.V_Ad = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
                 self.V_Bd = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
 
-                tela_pressao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_pressao.pack(expand=True, fill="both")
-
-                separador_8 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_8.pack(expand=True, fill="x")
-
-                tela_forca = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_forca.pack(expand=True, fill="both")
-
-                separador_9 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_9.pack(expand=True, fill="x")
-
-                tela_momento = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_momento.pack(expand=True, fill="both")
-
-                separador_10 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_10.pack(expand=True, fill="x")
-
-                tela_cortante = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_cortante.pack(expand=True, fill="both")
+                self.quadro_momentos_uma_excentricidade_pressao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_pressao.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_pressao.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_pressao.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_pressao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao)
+                self.texto_titulo_momentos_uma_excentricidade_pressao.grid(row=0, column=0, sticky="w", padx=padx, pady=pady)
 
 
-                texto_pressao_solo_1 = ttk.Label(tela_pressao, text="Pressão no solo")
-                texto_pressao_solo_1.grid(row=0, column=0, columnspan=2, sticky="w")
-                texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                texto_pressao_solo_3 = ttk.Label(tela_pressao, text="| 0.8 * σ_max")
-                texto_pressao_solo_3.grid(row=1, column=1, sticky="w")
-                texto_pressao_solo_4 = ttk.Label(tela_pressao, text="| (σ_max + σ_min) / 2")
-                texto_pressao_solo_4.grid(row=2, column=1, sticky="w")
-                texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_5.grid(row=3, column=0, sticky="w")
-                texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"| 0.8 * {self.sigma1}")
-                texto_pressao_solo_6.grid(row=3, column=1, sticky="w")
-                texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"| ({self.sigma1} + {self.sigma4}) / 2")
-                texto_pressao_solo_7.grid(row=4, column=1, sticky="w")
-                texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_5.grid(row=5, column=0, sticky="w")
-                texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"| {0.8 * self.sigma1}")
-                texto_pressao_solo_6.grid(row=5, column=1, sticky="w")
-                texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"| {(self.sigma1 + self.sigma4) / 2}")
-                texto_pressao_solo_7.grid(row=6, column=1, sticky="w")
-                texto_pressao_solo_8 = ttk.Label(tela_pressao, text=f"p_d = {self.p_d} {self.unidades["tensão"]}")
-                texto_pressao_solo_8.grid(row=7, column=0, columnspan=2, sticky="w")
+                self.separador_momentos_uma_excentricidade_8 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+                self.separador_momentos_uma_excentricidade_8.pack(fill="x")
 
-                texto_forca_1 = ttk.Label(tela_forca, text="Força normal de cálculo")
-                texto_forca_1.grid(row=0, column=0, sticky="w")
-                texto_forca_2 = ttk.Label(tela_forca, text="N_d = p_d * S_sap")
-                texto_forca_2.grid(row=1, column=0, sticky="w")
-                texto_forca_3 = ttk.Label(tela_forca, text=f"N_d = {self.p_d} * {self.S_sap}")
-                texto_forca_3.grid(row=2, column=0, sticky="w")
-                texto_forca_4 = ttk.Label(tela_forca, text=f"N_d = {self.N_d} {self.unidades["carga"]}")
-                texto_forca_4.grid(row=3, column=0, sticky="w")
+
+                self.quadro_momentos_uma_excentricidade_forca = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_forca.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_forca.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_forca.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_forca = ttk.Label(self.quadro_momentos_uma_excentricidade_forca)
+                self.texto_titulo_momentos_uma_excentricidade_forca.grid(row=0, column=0, columnspan=2, sticky="w", padx=padx, pady=pady)
+
+                self.separador_momentos_uma_excentricidade_9 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+                self.separador_momentos_uma_excentricidade_9.pack(fill="x")
+
+                self.quadro_momentos_uma_excentricidade_momento = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_momento.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_momento.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_momento.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_momento = ttk.Label(self.quadro_momentos_uma_excentricidade_momento)
+                self.texto_titulo_momentos_uma_excentricidade_momento.grid(row=0, column=0, columnspan=2, sticky="w", padx=padx, pady=pady)
+
+                self.separador_momentos_uma_excentricidade_10 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
+                self.separador_momentos_uma_excentricidade_10.pack(fill="x")
+
+                self.quadro_momentos_uma_excentricidade_cortante = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade, padding=5)
+                self.quadro_momentos_uma_excentricidade_cortante.pack(expand=True, fill="both", anchor="n")
+                self.quadro_momentos_uma_excentricidade_cortante.columnconfigure(0, weight=1)
+                self.quadro_momentos_uma_excentricidade_cortante.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_uma_excentricidade_cortante = ttk.Label(self.quadro_momentos_uma_excentricidade_cortante)
+                self.texto_titulo_momentos_uma_excentricidade_cortante.grid(row=0, column=0, columnspan=2, sticky="w", padx=padx, pady=pady)
+
+                latex_pressao_solo_pd_1: list = [
+                    r"p_d \geq \left\{ \begin{array}{l} 0.8 \cdot \sigma_{max} \\ \dfrac{\sigma_{max} + \sigma_{min}}{2} \end{array} \right."
+                ]
+                latex_pressao_solo_pd_2: list = [
+                    rf"p_d \geq \left\{{ \begin{{array}}{{l}} 0.8 \cdot {self.sigma1} \\ \dfrac{{{self.sigma1} + {self.sigma4}}}{{2}} \end{{array}} \right.",
+                ]
+                latex_pressao_solo_pd_3: list = [
+                    rf"p_d \geq \left\{{ \begin{{array}}{{l}} {0.8 * self.sigma1} \\ {(self.sigma1 + self.sigma4) / 2} \end{{array}} \right.",
+                    rf"p_d = {self.p_d} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_pressao_solo_pd_1 = Imagem_Latex.criar_imagem(latex_pressao_solo_pd_1)
+                self.texto_pressao_solo_pd_1_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao,image=imagem_pressao_solo_pd_1)
+                self.texto_pressao_solo_pd_1_equacao.image = imagem_pressao_solo_pd_1
+                self.texto_pressao_solo_pd_1_equacao.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+                imagem_pressao_solo_pd_2 = Imagem_Latex.criar_imagem(latex_pressao_solo_pd_2)
+                self.texto_pressao_solo_pd_2_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao,image=imagem_pressao_solo_pd_2)
+                self.texto_pressao_solo_pd_2_equacao.image = imagem_pressao_solo_pd_2
+                self.texto_pressao_solo_pd_2_equacao.grid(row=2,column=0,sticky="w",padx=padx,pady=pady)
+                imagem_pressao_solo_pd_3 = Imagem_Latex.criar_imagem(latex_pressao_solo_pd_3)
+                self.texto_pressao_solo_pd_3_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_pressao,image=imagem_pressao_solo_pd_3)
+                self.texto_pressao_solo_pd_3_equacao.image = imagem_pressao_solo_pd_3
+                self.texto_pressao_solo_pd_3_equacao.grid(row=3,column=0,sticky="w",padx=padx,pady=pady)
+
+                latex_forca_normal: list = [
+                    r"N_d = p_d \cdot S_{sap}",
+                    rf"N_d = {self.p_d} \cdot {self.S_sap}",
+                    rf"N_d = {self.N_d} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_forca_normal = Imagem_Latex.criar_imagem(latex_forca_normal)
+                self.texto_forca_normal_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_forca,image=imagem_forca_normal)
+                self.texto_forca_normal_equacao.image = imagem_forca_normal
+                self.texto_forca_normal_equacao.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
 
                 if self.M_d == self.M_a:
-                    texto_momento_1 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores máximos")
-                    texto_momento_1.grid(row=0, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = N_d / 4 * (((A - a_p) / 6) * ((2 * B + b_p) / (B + b_p)) + a_p / 6)")
-                    texto_momento_1.grid(row=1, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.N_d} / 4 * ((({lado} - {lado_pilar}) / 6) * ((2 * {outro_lado} + {outro_pilar}) / ({outro_lado} + {outro_pilar})) + {lado_pilar} / 6)")
-                    texto_momento_1.grid(row=2, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                    texto_momento_1.grid(row=3, column=0, sticky="w")
-
-                    texto_momento_1 = ttk.Label(tela_momento, text="M_1Bd = N_d / 4 * (((B - b_p) / 6) * ((2 * A + a_p) / (A + a_p)) + b_p / 6)")
-                    texto_momento_1.grid(row=1, column=1, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.N_d} / 4 * ((({outro_lado} - {outro_pilar}) / 6) * ((2 * {lado} + {lado_pilar}) / ({lado} + {lado_pilar})) + {outro_pilar} / 6)")
-                    texto_momento_1.grid(row=2, column=1, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                    texto_momento_1.grid(row=3, column=1, sticky="w")
-
+                    latex_momento_maximo_A: list = [
+                        r"M_{1Ad} = \dfrac{N_d}{4} \cdot \left ( \left ( \dfrac{A - a_p}{6} \right ) \cdot \left ( \dfrac{2 \cdot B + b_p}{B + b_p} \right ) + \dfrac{a_p}{6} \right )",
+                        rf"M_{{1Ad}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left ( \left ( \dfrac{{{lado} - {lado_pilar}}}{{6}} \right ) \cdot \left ( \dfrac{{2 \cdot {outro_lado} + {outro_pilar}}}{{{outro_lado} + {outro_pilar}}} \right ) + \dfrac{{{lado_pilar}}}{{6}} \right )",
+                        rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                    latex_momento_maximo_B: list = [
+                        r"M_{1Bd} = \dfrac{N_d}{4} \cdot \left ( \left ( \dfrac{B - b_p}{6} \right ) \cdot \left ( \dfrac{2 \cdot A + a_p}{A + a_p} \right ) + \dfrac{b_p}{6} \right )",
+                        rf"M_{{1Bd}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left ( \left ( \dfrac{{{outro_lado} - {outro_pilar}}}{{6}} \right ) \cdot \left ( \dfrac{{2 \cdot {lado} + {lado_pilar}}}{{{lado} + {lado_pilar}}} \right ) + \dfrac{{{outro_pilar}}}{{6}} \right )",
+                        rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
                 else:
-                    texto_momento_1 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores máximos")
-                    texto_momento_1.grid(row=0, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = N_d / 4 * (((A - a_p) / 6) * ((2 * B + b_p) / (B + b_p)) + a_p / 6)")
-                    texto_momento_1.grid(row=1, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.N_d} / 4 * ((({outro_lado} - {outro_pilar}) / 6) * ((2 * {lado} + {lado_pilar}) / ({lado} + {lado_pilar})) + {outro_pilar} / 6)")
-                    texto_momento_1.grid(row=2, column=0, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                    texto_momento_1.grid(row=3, column=0, sticky="w")
+                    latex_momento_maximo_A: list = [
+                        r"M_{1Ad} = \dfrac{N_d}{4} \cdot \left ( \left ( \dfrac{A - a_p}{6} \right ) \cdot \left ( \dfrac{2 \cdot B + b_p}{B + b_p} \right ) + \dfrac{a_p}{6} \right )",
+                        rf"M_{{1Ad}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left ( \left ( \dfrac{{{outro_lado} - {outro_pilar}}}{{6}} \right ) \cdot \left ( \dfrac{{2 \cdot {lado} + {lado_pilar}}}{{{lado} + {lado_pilar}}} \right ) + \dfrac{{{outro_pilar}}}{{6}} \right )",
+                        rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                    latex_momento_maximo_B: list = [
+                        r"M_{1Bd} = \dfrac{N_d}{4} \cdot \left ( \left ( \dfrac{B - b_p}{6} \right ) \cdot \left ( \dfrac{2 \cdot A + a_p}{A + a_p} \right ) + \dfrac{b_p}{6} \right )",
+                        rf"M_{{1Bd}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left ( \left ( \dfrac{{{lado} - {lado_pilar}}}{{6}} \right ) \cdot \left ( \dfrac{{2 \cdot {outro_lado} + {outro_pilar}}}{{{outro_lado} + {outro_pilar}}} \right ) + \dfrac{{{lado_pilar}}}{{6}} \right )",
+                        rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                    ]
+                imagem_momento_maximo_A = Imagem_Latex.criar_imagem(latex_momento_maximo_A)
+                self.texto_momento_maximo_A_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_momento,image=imagem_momento_maximo_A)
+                self.texto_momento_maximo_A_equacao.image = imagem_momento_maximo_A
+                self.texto_momento_maximo_A_equacao.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+                imagem_momento_maximo_B = Imagem_Latex.criar_imagem(latex_momento_maximo_B)
+                self.texto_momento_maximo_B_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_momento,image=imagem_momento_maximo_B)
+                self.texto_momento_maximo_B_equacao.image = imagem_momento_maximo_B
+                self.texto_momento_maximo_B_equacao.grid(row=1,column=1,sticky="w",padx=padx,pady=pady)
 
-                    texto_momento_1 = ttk.Label(tela_momento, text="M_1Bd = N_d / 4 * (((B - b_p) / 6) * ((2 * A + a_p) / (A + a_p)) + b_p / 6)")
-                    texto_momento_1.grid(row=1, column=1, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.N_d} / 4 * ((({lado} - {lado_pilar}) / 6) * ((2 * {outro_lado} + {outro_pilar}) / ({outro_lado} + {outro_pilar})) + {lado_pilar} / 6)")
-                    texto_momento_1.grid(row=2, column=1, sticky="w")
-                    texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                    texto_momento_1.grid(row=3, column=1, sticky="w")
-
-                texto_cortante_1 = ttk.Label(tela_cortante, text="Cálculo dos momentos fletores máximos")
-                texto_cortante_1.grid(row=0, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = N_d / 4 * (1 - b_p / B) * (1 - a_p / A)")
-                texto_cortante_2.grid(row=1, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.N_d} / 4 * (1 - {self.b_p} / {self.B}) * (1 - {self.a_p} / {self.A})")
-                texto_cortante_2.grid(row=2, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.V_Ad} {self.unidades["carga"]}")
-                texto_cortante_2.grid(row=3, column=0, sticky="w")
+                latex_cortante: list = [
+                    r"V_{Ad} = V_{Bd} = \dfrac{N_d}{4} \cdot \left ( 1 - \dfrac{b_p}{B} \right ) \cdot \left ( 1 - \dfrac{a_p}{A} \right )",
+                    rf"V_{{Ad}} = V_{{Bd}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left ( 1 - \dfrac{{{self.b_p}}}{{{self.B}}} \right ) \cdot \left ( 1 - \dfrac{{{self.a_p}}}{{{self.A}}} \right )",
+                    rf"V_{{Ad}} = V_{{Bd}} = {self.V_Ad} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_cortante = Imagem_Latex.criar_imagem(latex_cortante)
+                self.texto_cortante_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_cortante,image=imagem_cortante)
+                self.texto_cortante_equacao.image = imagem_cortante
+                self.texto_cortante_equacao.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
 
         elif 0.5 > self.c_a / self.h:
             self.tentativa_area += 1
@@ -2217,54 +2294,36 @@ class Mostrar_resultados:
             # =========================
             # TELA DE DETALHAMENTO
             # =========================
-
             MARGEM = 20
             OFFSET_CORTE = 70
-
-            tela_detalhamento = ttk.Labelframe(
-                self.tela_lateral_scroll.inner,
-                text="Detalhamento da sapata",
-                padding=5
-            )
+            tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,text="Detalhamento da sapata",padding=5)
             tela_detalhamento.pack(expand=True, fill="both")
 
             # =========================
             # CANVAS
             # =========================
-
-            desenho = tkinter.Canvas(
-                tela_detalhamento,
-                width=self.A + 100,
-                height=self.B + 100
-            )
+            desenho = tkinter.Canvas(tela_detalhamento,width=self.A + 100,height=self.B + 100)
             desenho.pack(expand=True, fill="both", anchor="center")
 
             # =========================
             # GEOMETRIA BASE
             # =========================
-
             x0 = MARGEM
             y0 = MARGEM
-
             x1 = x0 + self.A
             y1 = y0 + self.B
-
             xp0 = x0 + self.A / 2 - self.a_p / 2
             yp0 = y0 + self.B / 2 - self.b_p / 2
-
             xp1 = x0 + self.A / 2 + self.a_p / 2
             yp1 = y0 + self.B / 2 + self.b_p / 2
 
             # =========================
             # DESENHO DA SAPATA
             # =========================
-
             # contorno externo
             desenho.create_rectangle(x0, y0, x1, y1, width=2)
-
             # pilar
             desenho.create_rectangle(xp0, yp0, xp1, yp1, width=2)
-
             # diagonais
             desenho.create_line(x0, y0, xp0, yp0)
             desenho.create_line(x0, y1, xp0, yp1)
@@ -2274,275 +2333,76 @@ class Mostrar_resultados:
             # =========================
             # COTAS DA SAPATA
             # =========================
-
-            desenho.create_text(
-                x0 + self.A / 2,
-                y0,
-                anchor="s",
-                text=f"{self.A}"
-            )
-
-            desenho.create_text(
-                x0,
-                y0 + self.B / 2,
-                angle=90,
-                anchor="s",
-                text=f"{self.B}"
-            )
-
-            desenho.create_text(
-                x0 + self.A / 2,
-                yp0,
-                anchor="s",
-                text=f"{self.a_p}"
-            )
-
-            desenho.create_text(
-                xp0,
-                y0 + self.B / 2,
-                angle=90,
-                anchor="s",
-                text=f"{self.b_p}"
-            )
+            desenho.create_text(x0 + self.A / 2,y0,anchor="s",text=f"{self.A}")
+            desenho.create_text(x0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.B}")
+            desenho.create_text(x0 + self.A / 2,yp0,anchor="s",text=f"{self.a_p}")
+            desenho.create_text(xp0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.b_p}")
 
             # =========================
             # SETAS DAS ARMADURAS
             # =========================
-
-            desenho.create_line(
-                x0 + 5 / 6 * self.A,
-                y0,
-                x0 + 5 / 6 * self.A,
-                y1,
-                width=1,
-                arrow="both"
-            )
-
-            desenho.create_line(
-                x0,
-                y0 + 1 / 5 * self.B,
-                x1,
-                y0 + 1 / 5 * self.B,
-                width=1,
-                arrow="both"
-            )
-
-            desenho.create_text(
-                x0 + 5 / 6 * self.A - 1,
-                y0 + self.B / 2,
-                anchor="s",
-                angle=90,
-                text=f"N1 - {self.barras_A} c/{self.s_A}"
-            )
-
-            desenho.create_text(
-                x0 + self.A / 2,
-                y0 + 1 / 5 * self.B,
-                anchor="s",
-                text=f"N2 - {self.barras_B} c/{self.s_B}"
-            )
+            desenho.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
+            desenho.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
+            desenho.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
+            desenho.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
 
             # =========================
             # BARRA A
             # =========================
-
             angulo_A = radians(self.alfa_inca)
-
             x1_A = x0 + self.cobrimento + self.gancho_incl * cos(angulo_A)
             y1_A = OFFSET_CORTE + self.B - self.cobrimento - self.gancho_vert - self.gancho_incl * sin(angulo_A)
-
             x2_A = x0 + self.cobrimento
             y2_A = OFFSET_CORTE + self.B - self.cobrimento - self.gancho_vert
-
             x3_A = x0 + self.cobrimento
             y3_A = OFFSET_CORTE + self.B - self.cobrimento
-
             x4_A = x0 + self.A - self.cobrimento
             y4_A = y3_A
-
             x5_A = x4_A
             y5_A = y2_A
-
             x6_A = x0 + self.A - self.cobrimento - self.gancho_incl * cos(angulo_A)
             y6_A = y1_A
-
-            comprimento_A = (
-                    self.A
-                    - self.cobrimento * 2
-                    + (self.gancho_vert + self.gancho_incl) * 2
-            )
-
-            desenho.create_line(
-                (x1_A, y1_A),
-                (x2_A, y2_A),
-                (x3_A, y3_A),
-                (x4_A, y4_A),
-                (x5_A, y5_A),
-                (x6_A, y6_A),
-                width=2
-            )
-
-            desenho.create_text(
-                x0 + self.A / 2,
-                y3_A,
-                anchor="n",
-                text=(
-                    f"{self.barras_A} N1 - "
-                    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "
-                    f"c/{self.s_A} C = {comprimento_A}"
-                )
-            )
-
-            desenho.create_text(
-                x0 + self.A / 2,
-                y3_A,
-                anchor="s",
-                text=f"{self.A - self.cobrimento * 2}"
-            )
+            comprimento_A = (    self.A    - self.cobrimento * 2    + (self.gancho_vert + self.gancho_incl) * 2)
+            desenho.create_line((x1_A, y1_A),(x2_A, y2_A),(x3_A, y3_A),(x4_A, y4_A),(x5_A, y5_A),(x6_A, y6_A),width=2)
+            desenho.create_text(x0 + self.A / 2,y3_A,anchor="n",text=(    f"{self.barras_A} N1 - "    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "    f"c/{self.s_A} C = {comprimento_A}"))
+            desenho.create_text(x0 + self.A / 2,y3_A,anchor="s",text=f"{self.A - self.cobrimento * 2}")
 
             # ganchos verticais
-            desenho.create_text(
-                x2_A,
-                y3_A - self.gancho_vert / 2,
-                anchor="s",
-                angle=90,
-                text=f"{self.gancho_vert}"
-            )
-
-            desenho.create_text(
-                x4_A,
-                y3_A - self.gancho_vert / 2,
-                anchor="s",
-                angle=270,
-                text=f"{self.gancho_vert}"
-            )
+            desenho.create_text(x2_A,y3_A - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
+            desenho.create_text(x4_A,y3_A - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
 
             # ganchos inclinados
-            desenho.create_text(
-                x2_A + self.gancho_incl * cos(angulo_A) / 2,
-                y2_A - self.gancho_incl * sin(angulo_A) / 2,
-                anchor="s",
-                angle=self.alfa_inca,
-                text=f"{self.gancho_incl}"
-            )
-
-            desenho.create_text(
-                x4_A - self.gancho_incl * cos(angulo_A) / 2,
-                y2_A - self.gancho_incl * sin(angulo_A) / 2,
-                anchor="s",
-                angle=-self.alfa_inca,
-                text=f"{self.gancho_incl}"
-            )
+            desenho.create_text(x2_A + self.gancho_incl * cos(angulo_A) / 2,y2_A - self.gancho_incl * sin(angulo_A) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
+            desenho.create_text(x4_A - self.gancho_incl * cos(angulo_A) / 2,y2_A - self.gancho_incl * sin(angulo_A) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
 
             # =========================
             # BARRA B
             # =========================
-
             angulo_B = radians(90 - self.alfa_incb)
-
-            x1_B = (
-                    OFFSET_CORTE
-                    + self.A
-                    - self.cobrimento
-                    - self.gancho_vert
-                    - self.gancho_incl * cos(angulo_B)
-            )
-
-            y1_B = (
-                    y0
-                    + self.cobrimento
-                    + self.gancho_incl * sin(angulo_B)
-            )
-
+            x1_B = (    OFFSET_CORTE    + self.A    - self.cobrimento    - self.gancho_vert    - self.gancho_incl * cos(angulo_B))
+            y1_B = (    y0    + self.cobrimento    + self.gancho_incl * sin(angulo_B))
             x2_B = OFFSET_CORTE + self.A - self.cobrimento - self.gancho_vert
             y2_B = y0 + self.cobrimento
-
             x3_B = OFFSET_CORTE + self.A - self.cobrimento
             y3_B = y0 + self.cobrimento
-
             x4_B = x3_B
             y4_B = y0 + self.B - self.cobrimento
-
             x5_B = x2_B
             y5_B = y4_B
-
             x6_B = x1_B
-
-            y6_B = (
-                    y0
-                    + self.B
-                    - self.cobrimento
-                    - self.gancho_incl * sin(angulo_B)
-            )
-
-            comprimento_B = (
-                    self.B
-                    - self.cobrimento * 2
-                    + (self.gancho_vert + self.gancho_incl) * 2
-            )
-
-            desenho.create_line(
-                (x1_B, y1_B),
-                (x2_B, y2_B),
-                (x3_B, y3_B),
-                (x4_B, y4_B),
-                (x5_B, y5_B),
-                (x6_B, y6_B),
-                width=2
-            )
-
-            desenho.create_text(
-                x3_B,
-                y0 + self.B / 2,
-                anchor="n",
-                angle=90,
-                text=(
-                    f"{self.barras_B} N2 - "
-                    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "
-                    f"c/{self.s_B} C = {comprimento_B}"
-                )
-            )
-
-            desenho.create_text(
-                x3_B,
-                y0 + self.B / 2,
-                anchor="s",
-                angle=90,
-                text=f"{self.B - self.cobrimento * 2}"
-            )
+            y6_B = (    y0    + self.B    - self.cobrimento    - self.gancho_incl * sin(angulo_B))
+            comprimento_B = (    self.B    - self.cobrimento * 2    + (self.gancho_vert + self.gancho_incl) * 2)
+            desenho.create_line((x1_B, y1_B),(x2_B, y2_B),(x3_B, y3_B),(x4_B, y4_B),(x5_B, y5_B),(x6_B, y6_B),width=2)
+            desenho.create_text(x3_B,y0 + self.B / 2,anchor="n",angle=90,text=(    f"{self.barras_B} N2 - "    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "    f"c/{self.s_B} C = {comprimento_B}"))
+            desenho.create_text(x3_B,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
 
             # ganchos verticais
-            desenho.create_text(
-                x3_B - self.gancho_vert / 2,
-                y2_B,
-                anchor="s",
-                text=f"{self.gancho_vert}"
-            )
-
-            desenho.create_text(
-                x3_B - self.gancho_vert / 2,
-                y4_B,
-                anchor="s",
-                angle=180,
-                text=f"{self.gancho_vert}"
-            )
+            desenho.create_text(x3_B - self.gancho_vert / 2,y2_B,anchor="s",text=f"{self.gancho_vert}")
+            desenho.create_text(x3_B - self.gancho_vert / 2,y4_B,anchor="s",angle=180,text=f"{self.gancho_vert}")
 
             # ganchos inclinados
-            desenho.create_text(
-                x2_B - self.gancho_incl * cos(angulo_B) / 2,
-                y2_B + self.gancho_incl * sin(angulo_B) / 2,
-                anchor="s",
-                angle=90 - self.alfa_incb,
-                text=f"{self.gancho_incl}"
-            )
-
-            desenho.create_text(
-                x2_B - self.gancho_incl * cos(angulo_B) / 2,
-                y4_B - self.gancho_incl * sin(angulo_B) / 2,
-                anchor="s",
-                angle=90 + self.alfa_incb,
-                text=f"{self.gancho_incl}"
-            )
+            desenho.create_text(x2_B - self.gancho_incl * cos(angulo_B) / 2,y2_B + self.gancho_incl * sin(angulo_B) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
+            desenho.create_text(x2_B - self.gancho_incl * cos(angulo_B) / 2,y4_B - self.gancho_incl * sin(angulo_B) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
 
         if False:
             # tela detalhamento
