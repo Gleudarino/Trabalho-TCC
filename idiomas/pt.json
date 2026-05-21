@@ -60,6 +60,7 @@
 		"lado_2_sapata": "Lado 2 da sapata",
 		"area_sapata": "Área da sapata",
 		"balanco_sapata": "Balanços (abas) da sapata",
+
 		"altura_sapata": "Altura da sapata",
 		"altura_util_sapata": "Altura útil da sapata",
 		"limite_rigidez": "Limite de rigidez",
@@ -72,6 +73,7 @@
 		"altura_angulo_sup_incl": "Ângulo da superfície inclinada da sapata",
 		"altura_angulo_sup_incl_nec": "Necessário colocar forma na direção A",
 		"altura_angulo_sup_incl_desnec": "Desnecessário colocar forma na direção A",
+
 		"momentos_internos": "Momentos fletores internos solicitantes",
 		"momentos_internos_limites": "Limites para aplicação do processo CEB-70",
 		"momentos_internos_limites_nao_ok": "Não OK!",
@@ -86,10 +88,30 @@
 		"momentos_uma_excentricidade_forca_normal": "Força normal de cálculo",
 		"momentos_uma_excentricidade_momentos_max": "Cálculo dos momentos fletores máximos",
 		"momentos_uma_excentricidade_cortante": "Cálculo da força cortante",
+
 		"tensoes_base": "Tensões na base",
 		"tensoes_base_excentricidades": "Excentricidades da força vertical",
 		"tensoes_base_abaco": "Dados do ábaco",
-		"tensoes_base_vertices": "Tensões nos vértices da sapata"
+		"tensoes_base_vertices": "Tensões nos vértices da sapata",
+
+		"momentos_duas_exc": "Momentos fletores internos solicitantes",
+		"momentos_duas_exc_limites": "Limites para aplicação do processo CEB-70",
+		"momentos_duas_exc_limites_nao_ok": "Não OK!",
+		"momentos_duas_exc_limites_ok": "OK!",
+		"momentos_duas_exc_pressao": "Pressão no solo",
+		"momentos_duas_exc_distancia": "Distâncias das seções de referência S1 às extremidades da sapata",
+		"momentos_duas_exc_momentos": "Cálculo dos momentos fletores nas seções de referência S1A e S1B",
+		"momentos_duas_exc_forca": "Força normal de cálculo",
+		"momentos_duas_exc_momentos_max": "Cálculo dos momentos fletores máximos",
+
+		"armadura": "Armaduras de flexão",
+		"armadura_area": "Área de armadura",
+		"armadura_area_metro": "Área de armadura por metro de largura",
+		"armadura_barras": "Número de barras",
+		"armadura_taxa": "Taxa de armadura",
+		"armadura_esp": "Espaçamento",
+
+		"detalhamento": "Detalhamento da sapata"
 	},
 	"grego": {
 		"alpha": "α",

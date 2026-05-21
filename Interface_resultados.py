@@ -410,7 +410,7 @@ class Mostrar_resultados:
 
     def atualizar_texto(self) -> None:
         """Atualiza os textos usados nos widgets de acordo a linguagem selecionada."""
-        traduzir = self.tradutor.traduzir                           # .configure(text=traduzir("tela_resultados."))
+        traduzir = self.tradutor.traduzir                           #.configure(text=traduzir("tela_resultados."))
 
         # widgets gerais
         self.tela_resultados.configure(text=traduzir("tela_resultados.titulo_tela_resultados"))
@@ -491,6 +491,49 @@ class Mostrar_resultados:
         self.texto_titulo_tensoes_vertices.configure(text=traduzir("tela_resultados.tensoes_base_vertices"))
         # endregion
 
+        # region momentos internos com duas excentricidades
+        self.tela_momentos_internos_2_excentricidade.configure(text=traduzir("tela_resultados.momentos_duas_exc"))
+        self.texto_titulo_ceb70.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites"))
+        if 0.5 <= self.c_a / self.h <= 2:
+            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_ok"))
+            if self.rigidez:
+                self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
+                self.texto_titulo_distancia_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_distancia"))
+                self.texto_titulo_momentos_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos"))
+
+            elif not self.rigidez:
+                self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
+                self.texto_titulo_forca_normal.configure(text=traduzir("tela_resultados.momentos_duas_exc_forca"))
+                self.texto_titulo_momentos_maximos.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos_max"))
+
+        elif 0.5 > self.c_a / self.h:
+            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
+        elif self.c_a / self.h > 2:
+            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
+        # endregion
+
+        # region armadura
+        self.tela_armadura.configure(text=traduzir("tela_resultados.armadura"))
+        self.texto_titulo_area_armadura.configure(text=traduzir("tela_resultados.armadura_area"))
+        self.texto_titulo_area_metro.configure(text=traduzir("tela_resultados.armadura_area_metro"))
+        self.texto_titulo_numero_barras.configure(text=traduzir("tela_resultados.armadura_barras"))
+        self.texto_titulo_taxa_armadura.configure(text=traduzir("tela_resultados.armadura_taxa"))
+        self.texto_titulo_espacamento.configure(text=traduzir("tela_resultados.armadura_esp"))
+        # endregion
+
+        # region
+        self.tela_detalhamento.configure(text=traduzir("tela_resultados.detalhamento"))
+
+        # endregion
+
+        # region
+
+        # endregion
+
+        # region
+
+        # endregion
+
         # region
 
         # endregion
@@ -502,7 +545,6 @@ class Mostrar_resultados:
         # region
 
         # endregion
-        
 
     def tela_de_resultados(self) -> None:
         # region define a tela principal e widgets de ação
@@ -1946,142 +1988,143 @@ class Mostrar_resultados:
         # endregion
 
     def momentos_internos_2_excentricidade(self):
-        #tela de momentos internos 2 excentricidades
+        # tela de momentos internos 2 excentricidades
         if self.tela_momentos_internos_2_excentricidade:
             self.tela_momentos_internos_2_excentricidade.destroy()
-        self.tela_momentos_internos_2_excentricidade = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Momentos fletores internos solicitantes", padding=5)
-        self.tela_momentos_internos_2_excentricidade.pack(expand=True, fill="both")
+        self.tela_momentos_internos_2_excentricidade = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_momentos_internos_2_excentricidade.pack(expand=True,fill="both",anchor="n")
 
-        # pelo CEB-70
-        tela_ceb = ttk.Frame(self.tela_momentos_internos_2_excentricidade)
-        tela_ceb.pack(expand=True, fill="both")
-        texto_ceb_1 = ttk.Label(tela_ceb, text="Limites para aplicação do processo CEB-70")
-        texto_ceb_1.grid(row=0, column=0, columnspan=3, sticky="w")
-        texto_ceb_2 = ttk.Label(tela_ceb, text="h / 2 ≤ c_a ≤ 2 * h")
-        texto_ceb_2.grid(row=1, column=0, sticky="w")
-        texto_ceb_3 = ttk.Label(tela_ceb, text=f"{self.h} / 2 ≤ {self.c_a} ≤ 2 * {self.h}")
-        texto_ceb_3.grid(row=2, column=0, sticky="w")
-        texto_ceb_4 = ttk.Label(tela_ceb, text=f"{self.h / 2} ≤ {self.c_a} ≤ {2 * self.h}")
-        texto_ceb_4.grid(row=3, column=0, sticky="w")
+        # configurações
+        padx, pady = 5, 3
+
+        # region CEB-70
+        self.quadro_ceb70 = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+        self.quadro_ceb70.pack(expand=True, fill="both", anchor="n")
+        self.quadro_ceb70.columnconfigure(0, weight=1)
+
+        self.texto_titulo_ceb70 = ttk.Label(self.quadro_ceb70)
+        self.texto_titulo_ceb70.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_ceb70: list = [
+            r"\dfrac{h}{2} \leq c_a \leq 2h",
+            rf"\dfrac{{{self.h}}}{{2}} \leq {self.c_a} \leq 2 \cdot {self.h}",
+            rf"{self.h / 2} \leq {self.c_a} \leq {2 * self.h}"
+        ]
+        imagem_ceb70 = Imagem_Latex.criar_imagem(latex_ceb70)
+        self.texto_ceb70 = ttk.Label(self.quadro_ceb70,image=imagem_ceb70)
+        self.texto_ceb70.image = imagem_ceb70
+        self.texto_ceb70.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+
+        self.texto_ceb70_ok = ttk.Label(self.quadro_ceb70)
+        self.texto_ceb70_ok.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
 
         if 0.5 <= self.c_a / self.h <= 2:
-            texto_ceb_5 = ttk.Label(tela_ceb, text=f"OK!")
-            texto_ceb_5.grid(row=4, column=0, sticky="w")
-
-            separador_1 = ttk.Separator(self.tela_momentos_internos_2_excentricidade, orient="horizontal")
-            separador_1.pack(fill="x")
+            self.separador_momentos_1 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+            self.separador_momentos_1.pack(fill="x")
 
             if self.rigidez:
-                #pressão no solo
-                self.p_dA = aprox_valor(max(2/3 * self.sigma1, (self.sigma1 + self.sigma2) / 2))
-                self.p_dB = aprox_valor(max(2/3 *self.sigma1, (self.sigma1 + self.sigma3) / 2))
+                # region pressão no solo
+                self.p_dA = aprox_valor(max(2 / 3 * self.sigma1, (self.sigma1 + self.sigma2) / 2))
+                self.p_dB = aprox_valor(max(2 / 3 * self.sigma1, (self.sigma1 + self.sigma3) / 2))
                 self.p_d = aprox_valor(max(self.p_dA, self.p_dB))
 
-                tela_pressao = ttk.Frame(self.tela_momentos_internos_2_excentricidade)
-                tela_pressao.pack(expand=True, fill="both")
-                texto_pressao_1 = ttk.Label(tela_pressao, text=f"Pressão no solo")
-                texto_pressao_1.grid(row=0, column=0, columnspan=2, sticky="w")
+                self.quadro_pressao_solo = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_pressao_solo.pack(expand=True,fill="both",anchor="n")
+                self.quadro_pressao_solo.columnconfigure(0, weight=1)
+                self.quadro_pressao_solo.columnconfigure(1, weight=1)
 
-                texto_pressao_2 = ttk.Label(tela_pressao, text=f"p_dA ≥")
-                texto_pressao_2.grid(row=1, column=0, sticky="w")
-                texto_pressao_3 = ttk.Label(tela_pressao, text=f"| 2 / 3 * σ1")
-                texto_pressao_3.grid(row=1, column=1, sticky="w")
-                texto_pressao_4 = ttk.Label(tela_pressao, text=f"| (σ1 + σ2) / 2")
-                texto_pressao_4.grid(row=2, column=1, sticky="w")
+                self.texto_titulo_pressao_solo = ttk.Label(self.quadro_pressao_solo)
+                self.texto_titulo_pressao_solo.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+                latex_pressao_solo_a: list = [
+                    r"p_{dA} \geq \max \left( \dfrac{2}{3}\sigma_1,\dfrac{\sigma_1+\sigma_2}{2} \right)",
+                    rf"p_{{dA}} \geq \max \left( \dfrac{{2}}{{3}} \cdot {self.sigma1},\dfrac{{{self.sigma1}+{self.sigma2}}}{{2}} \right)",
+                    rf"p_{{dA}} = {self.p_dA} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                latex_pressao_solo_b: list = [
+                    r"p_{dB} \geq \max \left( \dfrac{2}{3}\sigma_1,\dfrac{\sigma_1+\sigma_3}{2} \right)",
+                    rf"p_{{dB}} \geq \max \left( \dfrac{{2}}{{3}} \cdot {self.sigma1},\dfrac{{{self.sigma1}+{self.sigma3}}}{{2}} \right)",
+                    rf"p_{{dB}} = {self.p_dB} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_pressao_solo_a = Imagem_Latex.criar_imagem(latex_pressao_solo_a)
+                self.texto_pressao_solo_a = ttk.Label(self.quadro_pressao_solo,image=imagem_pressao_solo_a)
+                self.texto_pressao_solo_a.image = imagem_pressao_solo_a
+                self.texto_pressao_solo_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
 
-                texto_pressao_5 = ttk.Label(tela_pressao, text=f"p_dA ≥")
-                texto_pressao_5.grid(row=3, column=0, sticky="w")
-                texto_pressao_6 = ttk.Label(tela_pressao, text=f"| 2 / 3 * {self.sigma1}")
-                texto_pressao_6.grid(row=3, column=1, sticky="w")
-                texto_pressao_7 = ttk.Label(tela_pressao, text=f"| ({self.sigma1} + {self.sigma2}) / 2")
-                texto_pressao_7.grid(row=4, column=1, sticky="w")
+                imagem_pressao_solo_b = Imagem_Latex.criar_imagem(latex_pressao_solo_b)
+                self.texto_pressao_solo_b = ttk.Label(self.quadro_pressao_solo,image=imagem_pressao_solo_b)
+                self.texto_pressao_solo_b.image = imagem_pressao_solo_b
+                self.texto_pressao_solo_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                texto_pressao_8 = ttk.Label(tela_pressao, text=f"p_dA ≥")
-                texto_pressao_8.grid(row=5, column=0, sticky="w")
-                texto_pressao_9 = ttk.Label(tela_pressao, text=f"| {aprox_valor(2 / 3 * self.sigma1)}")
-                texto_pressao_9.grid(row=5, column=1, sticky="w")
-                texto_pressao_10 = ttk.Label(tela_pressao, text=f"| {aprox_valor((self.sigma1 + self.sigma2) / 2)}")
-                texto_pressao_10.grid(row=6, column=1, sticky="w")
+                self.separador_momentos_2 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+                self.separador_momentos_2.pack(fill="x")
 
-                texto_pressao_11 = ttk.Label(tela_pressao, text=f"p_dA = {self.p_dA} {self.unidades["tensão"]}")
-                texto_pressao_11.grid(row=7, column=0, columnspan=2, sticky="w")
-
-                texto_pressao_12 = ttk.Label(tela_pressao, text=f"p_dB ≥")
-                texto_pressao_12.grid(row=1, column=2, sticky="w")
-                texto_pressao_13 = ttk.Label(tela_pressao, text=f"| 2 / 3 * σ1")
-                texto_pressao_13.grid(row=1, column=3, sticky="w")
-                texto_pressao_14 = ttk.Label(tela_pressao, text=f"| (σ1 + σ3) / 2")
-                texto_pressao_14.grid(row=2, column=3, sticky="w")
-
-                texto_pressao_15 = ttk.Label(tela_pressao, text=f"p_dB ≥")
-                texto_pressao_15.grid(row=3, column=2, sticky="w")
-                texto_pressao_16 = ttk.Label(tela_pressao, text=f"| 2 / 3 * {self.sigma1}")
-                texto_pressao_16.grid(row=3, column=3, sticky="w")
-                texto_pressao_17 = ttk.Label(tela_pressao, text=f"| ({self.sigma1} + {self.sigma3}) / 2")
-                texto_pressao_17.grid(row=4, column=3, sticky="w")
-
-                texto_pressao_18 = ttk.Label(tela_pressao, text=f"p_dB ≥")
-                texto_pressao_18.grid(row=5, column=2, sticky="w")
-                texto_pressao_19 = ttk.Label(tela_pressao, text=f"| {aprox_valor(2 / 3 * self.sigma1)}")
-                texto_pressao_19.grid(row=5, column=3, sticky="w")
-                texto_pressao_20 = ttk.Label(tela_pressao, text=f"| {aprox_valor((self.sigma1 + self.sigma3) / 2)}")
-                texto_pressao_20.grid(row=6, column=3, sticky="w")
-
-                texto_pressao_21 = ttk.Label(tela_pressao, text=f"p_dB = {self.p_dB} {self.unidades["tensão"]}")
-                texto_pressao_21.grid(row=7, column=2, columnspan=2, sticky="w")
-
-                separador_2 = ttk.Separator(self.tela_momentos_internos_2_excentricidade, orient="horizontal")
-                separador_2.pack(fill="x")
-
-                #distância da seção de referência S1
+                # region distância seção S1
                 self.x_A = aprox_valor(self.c_a + 0.15 * self.a_p)
                 self.x_B = aprox_valor(self.c_b + 0.15 * self.b_p)
 
-                tela_distancia = ttk.Frame(self.tela_momentos_internos_2_excentricidade)
-                tela_distancia.pack(expand=True, fill="both")
+                self.quadro_distancia_s1 = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_distancia_s1.pack(expand=True,fill="both",anchor="n")
+                self.quadro_distancia_s1.columnconfigure(0, weight=1)
+                self.quadro_distancia_s1.columnconfigure(1, weight=1)
 
-                texto_distancia_1 = ttk.Label(tela_distancia, text="Distâncias das seções de referência S1 às extremidades da sapata")
-                texto_distancia_1.grid(row=0, column=0, columnspan=3, sticky="w")
-                texto_distancia_2 = ttk.Label(tela_distancia, text=f"x_A = c_a + 0.15 * a_p")
-                texto_distancia_2.grid(row=1, column=0, sticky="w")
-                texto_distancia_3 = ttk.Label(tela_distancia, text=f"x_A = {self.c_a} + 0.15 * {self.a_p}")
-                texto_distancia_3.grid(row=2, column=0, sticky="w")
-                texto_distancia_4 = ttk.Label(tela_distancia, text=f"x_A = {self.x_A} {self.unidades["comprimento"]}")
-                texto_distancia_4.grid(row=3, column=0, sticky="w")
-                texto_distancia_5 = ttk.Label(tela_distancia, text=f"x_B = c_b + 0.15 * b_p")
-                texto_distancia_5.grid(row=1, column=1, sticky="w")
-                texto_distancia_6 = ttk.Label(tela_distancia, text=f"x_B = {self.c_b} + 0.15 * {self.b_p}")
-                texto_distancia_6.grid(row=2, column=1, sticky="w")
-                texto_distancia_7 = ttk.Label(tela_distancia, text=f"x_B = {self.x_B} {self.unidades["comprimento"]}")
-                texto_distancia_7.grid(row=3, column=1, sticky="w")
+                self.texto_titulo_distancia_s1 = ttk.Label(self.quadro_distancia_s1)
+                self.texto_titulo_distancia_s1.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+                latex_distancia_s1_a: list = [
+                    r"x_A = c_a + 0.15 \cdot a_p",
+                    rf"x_A = {self.c_a} + 0.15 \cdot {self.a_p}",
+                    rf"x_A = {self.x_A} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                ]
+                latex_distancia_s1_b: list = [
+                    r"x_B = c_b + 0.15 \cdot b_p",
+                    rf"x_B = {self.c_b} + 0.15 \cdot {self.b_p}",
+                    rf"x_B = {self.x_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+                ]
+                imagem_distancia_s1_a = Imagem_Latex.criar_imagem(latex_distancia_s1_a)
+                self.texto_distancia_s1_a = ttk.Label(self.quadro_distancia_s1,image=imagem_distancia_s1_a)
+                self.texto_distancia_s1_a.image = imagem_distancia_s1_a
+                self.texto_distancia_s1_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                imagem_distancia_s1_b = Imagem_Latex.criar_imagem(latex_distancia_s1_b)
+                self.texto_distancia_s1_b = ttk.Label(self.quadro_distancia_s1,image=imagem_distancia_s1_b)
+                self.texto_distancia_s1_b.image = imagem_distancia_s1_b
+                self.texto_distancia_s1_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                separador_3 = ttk.Separator(self.tela_momentos_internos_2_excentricidade, orient="horizontal")
-                separador_3.pack(fill="x")
+                self.separador_momentos_3 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+                self.separador_momentos_3.pack(fill="x")
 
-
-                #momento fletor na seção de referência S1
+                # region momentos fletores S1
                 self.M_1Ad = aprox_valor(self.gama_f * self.p_dA * (self.x_A ** 2) * self.B / 2)
                 self.M_1Bd = aprox_valor(self.gama_f * self.p_dB * (self.x_B ** 2) * self.A / 2)
 
-                tela_momento_fletor = ttk.Frame(self.tela_momentos_internos_2_excentricidade)
-                tela_momento_fletor.pack(expand=True, fill="both")
+                self.quadro_momentos_s1 = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_momentos_s1.pack(expand=True,fill="both",anchor="n")
+                self.quadro_momentos_s1.columnconfigure(0, weight=1)
+                self.quadro_momentos_s1.columnconfigure(1, weight=1)
 
-                texto_momento_fletor_1 = ttk.Label(tela_momento_fletor, text="Cálculo dos momentos fletores nas seções de referência S1A e S1B")
-                texto_momento_fletor_1.grid(row=0, column=0, columnspan=3, sticky="w")
-                texto_momento_fletor_2 = ttk.Label(tela_momento_fletor, text=f"M_1Ad = γf * p_dA * (x_A)^ 2 * B / 2")
-                texto_momento_fletor_2.grid(row=1, column=0, sticky="w")
-                texto_momento_fletor_3 = ttk.Label(tela_momento_fletor, text=f"M_1Ad = {self.gama_f} * {self.p_dA} * ({self.x_A})^ 2 * {self.B} / 2")
-                texto_momento_fletor_3.grid(row=2, column=0, sticky="w")
-                texto_momento_fletor_4 = ttk.Label(tela_momento_fletor, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                texto_momento_fletor_4.grid(row=3, column=0, sticky="w")
-                texto_momento_fletor_5 = ttk.Label(tela_momento_fletor, text=f"M_1Bd = γf * p_dB * (x_B)^ 2 * B / 2")
-                texto_momento_fletor_5.grid(row=1, column=1, sticky="w")
-                texto_momento_fletor_6 = ttk.Label(tela_momento_fletor, text=f"M_1Bd = {self.gama_f} * {self.p_dB} * ({self.x_B})^ 2 * {self.A} / 2")
-                texto_momento_fletor_6.grid(row=2, column=1, sticky="w")
-                texto_momento_fletor_7 = ttk.Label(tela_momento_fletor, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                texto_momento_fletor_7.grid(row=3, column=1, sticky="w")
+                self.texto_titulo_momentos_s1 = ttk.Label(self.quadro_momentos_s1)
+                self.texto_titulo_momentos_s1.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+                latex_momento_s1a: list = [
+                    r"M_{1Ad} = \dfrac{\gamma_f \cdot p_{dA} \cdot x_A^2 \cdot B}{2}",
+                    rf"M_{{1Ad}} = \dfrac{{{self.gama_f} \cdot {self.p_dA} \cdot ({self.x_A})^2 \cdot {self.B}}}{{2}}",
+                    rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                latex_momento_s1b: list = [
+                    r"M_{1Bd} = \dfrac{\gamma_f \cdot p_{dB} \cdot x_B^2 \cdot A}{2}",
+                    rf"M_{{1Bd}} = \dfrac{{{self.gama_f} \cdot {self.p_dB} \cdot ({self.x_B})^2 \cdot {self.A}}}{{2}}",
+                    rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                imagem_momento_s1a = Imagem_Latex.criar_imagem(latex_momento_s1a)
+                self.texto_momento_s1a = ttk.Label(self.quadro_momentos_s1,image=imagem_momento_s1a)
+                self.texto_momento_s1a.image = imagem_momento_s1a
+                self.texto_momento_s1a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                imagem_momento_s1b = Imagem_Latex.criar_imagem(latex_momento_s1b)
+                self.texto_momento_s1b = ttk.Label(self.quadro_momentos_s1,image=imagem_momento_s1b)
+                self.texto_momento_s1b.image = imagem_momento_s1b
+                self.texto_momento_s1b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
             elif not self.rigidez:
+                # region cálculos
                 self.p_d = aprox_valor(max(0.8 * self.sigma1, (self.sigma1 + self.sigma4) / 2))
                 self.N_d = aprox_valor(self.p_d * self.S_sap)
                 lado = self.A
@@ -2089,98 +2132,105 @@ class Mostrar_resultados:
                 outro_lado = self.B
                 outro_pilar = self.b_p
 
-                #área por trapézios
-                self.M_1Ad = self.N_d / 4 * (((lado - lado_pilar)/6) * ((2 * outro_lado + outro_pilar)/(outro_lado + outro_pilar)) + lado_pilar/6)
-                self.M_1Bd = self.N_d / 4 * (((outro_lado - outro_pilar)/6) * ((2 * lado + lado_pilar)/(lado + lado_pilar)) + outro_pilar/6)
+                # área por trapézios
+                self.M_1Ad = self.N_d / 4 * ((((lado - lado_pilar) / 6) * ((2 * outro_lado + outro_pilar) / (outro_lado + outro_pilar))) + lado_pilar / 6)
+                self.M_1Bd = self.N_d / 4 * ((((outro_lado - outro_pilar) / 6) * ((2 * lado + lado_pilar) / (lado + lado_pilar))) + outro_pilar / 6)
+
                 self.M_1Bd = aprox_valor(self.M_1Bd)
                 self.M_1Ad = aprox_valor(self.M_1Ad)
 
                 self.V_Ad = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
                 self.V_Bd = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
+                # endregion
 
-                tela_pressao = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_pressao.pack(expand=True, fill="both")
+                # region pressão no solo
+                self.quadro_pressao_solo = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_pressao_solo.pack(expand=True,fill="both",anchor="n")
+                self.quadro_pressao_solo.columnconfigure(0, weight=1)
 
-                separador_8 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_8.pack(expand=True, fill="x")
+                self.texto_titulo_pressao_solo = ttk.Label(self.quadro_pressao_solo)
+                self.texto_titulo_pressao_solo.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_pressao_solo: list = [
+                    r"p_d \geq \max \left( 0.8 \cdot \sigma_{max}, \dfrac{\sigma_{max} + \sigma_{min}}{2} \right)",
+                    rf"p_d \geq \max \left( 0.8 \cdot {self.sigma1}, \dfrac{{{self.sigma1} + {self.sigma4}}}{{2}} \right)",
+                    rf"p_d = {self.p_d} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_pressao_solo = Imagem_Latex.criar_imagem(latex_pressao_solo)
+                self.texto_pressao_solo = ttk.Label(self.quadro_pressao_solo,image=imagem_pressao_solo)
+                self.texto_pressao_solo.image = imagem_pressao_solo
+                self.texto_pressao_solo.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                tela_forca = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_forca.pack(expand=True, fill="both")
+                self.separador_momentos_4 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+                self.separador_momentos_4.pack(fill="x")
 
-                separador_9 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_9.pack(expand=True, fill="x")
+                # region força normal
+                self.quadro_forca_normal = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_forca_normal.pack(expand=True,fill="both",anchor="n")
+                self.texto_titulo_forca_normal = ttk.Label(self.quadro_forca_normal)
+                self.texto_titulo_forca_normal.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_forca_normal: list = [
+                    r"N_d = p_d \cdot S_{sap}",
+                    rf"N_d = {self.p_d} \cdot {self.S_sap}",
+                    rf"N_d = {self.N_d} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_forca_normal = Imagem_Latex.criar_imagem(latex_forca_normal)
+                self.texto_forca_normal = ttk.Label(self.quadro_forca_normal,image=imagem_forca_normal)
+                self.texto_forca_normal.image = imagem_forca_normal
+                self.texto_forca_normal.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                tela_momento = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_momento.pack(expand=True, fill="both")
+                self.separador_momentos_5 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+                self.separador_momentos_5.pack(fill="x")
 
-                separador_10 = ttk.Separator(self.tela_resultados_momentos_uma_excentricidade, orient="horizontal")
-                separador_10.pack(expand=True, fill="x")
+                # region momentos fletores máximos
+                self.quadro_momentos_maximos = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_momentos_maximos.pack(expand=True,fill="both",anchor="n")
+                self.quadro_momentos_maximos.columnconfigure(0, weight=1)
+                self.quadro_momentos_maximos.columnconfigure(1, weight=1)
 
-                tela_cortante = ttk.Frame(self.tela_resultados_momentos_uma_excentricidade)
-                tela_cortante.pack(expand=True, fill="both")
+                self.texto_titulo_momentos_maximos = ttk.Label(self.quadro_momentos_maximos)
+                self.texto_titulo_momentos_maximos.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+                latex_momento_maximo_a: list = [
+                    r"M_{1Ad} = \dfrac{N_d}{4} \left( \dfrac{(A - a_p)}{6} \cdot \dfrac{(2B + b_p)}{(B + b_p)} + \dfrac{a_p}{6} \right)",
+                    rf"M_{{1Ad}} = \dfrac{{{self.N_d}}}{{4}} \left( \dfrac{{({lado}-{lado_pilar})}}{{6}} \cdot \dfrac{{(2 \cdot {outro_lado}+{outro_pilar})}}{{({outro_lado}+{outro_pilar})}} + \dfrac{{{lado_pilar}}}{{6}} \right)",
+                    rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                latex_momento_maximo_b: list = [
+                    r"M_{1Bd} = \dfrac{N_d}{4} \left( \dfrac{(B - b_p)}{6} \cdot \dfrac{(2A + a_p)}{(A + a_p)} + \dfrac{b_p}{6} \right)",
+                    rf"M_{{1Bd}} = \dfrac{{{self.N_d}}}{{4}} \left( \dfrac{{({outro_lado}-{outro_pilar})}}{{6}} \cdot \dfrac{{(2 \cdot {lado}+{lado_pilar})}}{{({lado}+{lado_pilar})}} + \dfrac{{{outro_pilar}}}{{6}} \right)",
+                    rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                imagem_momento_maximo_a = Imagem_Latex.criar_imagem(latex_momento_maximo_a)
+                self.texto_momento_maximo_a = ttk.Label(self.quadro_momentos_maximos,image=imagem_momento_maximo_a)
+                self.texto_momento_maximo_a.image = imagem_momento_maximo_a
+                self.texto_momento_maximo_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                imagem_momento_maximo_b = Imagem_Latex.criar_imagem(latex_momento_maximo_b)
+                self.texto_momento_maximo_b = ttk.Label(self.quadro_momentos_maximos,image=imagem_momento_maximo_b)
+                self.texto_momento_maximo_b.image = imagem_momento_maximo_b
+                self.texto_momento_maximo_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
+                self.separador_momentos_6 = ttk.Separator(self.tela_momentos_internos_2_excentricidade,orient="horizontal")
+                self.separador_momentos_6.pack(fill="x")
 
-                texto_pressao_solo_1 = ttk.Label(tela_pressao, text="Pressão no solo")
-                texto_pressao_solo_1.grid(row=0, column=0, columnspan=2, sticky="w")
-                texto_pressao_solo_2 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_2.grid(row=1, column=0, sticky="w")
-                texto_pressao_solo_3 = ttk.Label(tela_pressao, text="| 0.8 * σ_max")
-                texto_pressao_solo_3.grid(row=1, column=1, sticky="w")
-                texto_pressao_solo_4 = ttk.Label(tela_pressao, text="| (σ_max + σ_min) / 2")
-                texto_pressao_solo_4.grid(row=2, column=1, sticky="w")
-                texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_5.grid(row=3, column=0, sticky="w")
-                texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"| 0.8 * {self.sigma1}")
-                texto_pressao_solo_6.grid(row=3, column=1, sticky="w")
-                texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"| ({self.sigma1} + {self.sigma4}) / 2")
-                texto_pressao_solo_7.grid(row=4, column=1, sticky="w")
-                texto_pressao_solo_5 = ttk.Label(tela_pressao, text="p_d ≥ ")
-                texto_pressao_solo_5.grid(row=5, column=0, sticky="w")
-                texto_pressao_solo_6 = ttk.Label(tela_pressao, text=f"| {0.8 * self.sigma1}")
-                texto_pressao_solo_6.grid(row=5, column=1, sticky="w")
-                texto_pressao_solo_7 = ttk.Label(tela_pressao, text=f"| {(self.sigma1 + self.sigma4) / 2}")
-                texto_pressao_solo_7.grid(row=6, column=1, sticky="w")
-                texto_pressao_solo_8 = ttk.Label(tela_pressao, text=f"p_d = {self.p_d} {self.unidades["tensão"]}")
-                texto_pressao_solo_8.grid(row=7, column=0, columnspan=2, sticky="w")
-
-                texto_forca_1 = ttk.Label(tela_forca, text="Força normal de cálculo")
-                texto_forca_1.grid(row=0, column=0, sticky="w")
-                texto_forca_2 = ttk.Label(tela_forca, text="N_d = p_d * S_sap")
-                texto_forca_2.grid(row=1, column=0, sticky="w")
-                texto_forca_3 = ttk.Label(tela_forca, text=f"N_d = {self.p_d} * {self.S_sap}")
-                texto_forca_3.grid(row=2, column=0, sticky="w")
-                texto_forca_4 = ttk.Label(tela_forca, text=f"N_d = {self.N_d} {self.unidades["carga"]}")
-                texto_forca_4.grid(row=3, column=0, sticky="w")
-
-                texto_momento_1 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores máximos")
-                texto_momento_1.grid(row=0, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = N_d / 4 * (((A - a_p) / 6) * ((2 * B + b_p) / (B + b_p)) + a_p / 6)")
-                texto_momento_1.grid(row=1, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.N_d} / 4 * ((({lado} - {lado_pilar}) / 6) * ((2 * {outro_lado} + {outro_pilar}) / ({outro_lado} + {outro_pilar})) + {lado_pilar} / 6)")
-                texto_momento_1.grid(row=2, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                texto_momento_1.grid(row=3, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text="M_1Bd = N_d / 4 * (((B - b_p) / 6) * ((2 * A + a_p) / (A + a_p)) + b_p / 6)")
-                texto_momento_1.grid(row=1, column=1, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.N_d} / 4 * ((({outro_lado} - {outro_pilar}) / 6) * ((2 * {lado} + {lado_pilar}) / ({lado} + {lado_pilar})) + {outro_pilar} / 6)")
-                texto_momento_1.grid(row=2, column=1, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                texto_momento_1.grid(row=3, column=1, sticky="w")
-
-
-                texto_cortante_1 = ttk.Label(tela_cortante, text="Cálculo dos momentos fletores máximos")
-                texto_cortante_1.grid(row=0, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = N_d / 4 * (1 - b_p / B) * (1 - a_p / A)")
-                texto_cortante_2.grid(row=1, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.N_d} / 4 * (1 - {self.b_p} / {self.B}) * (1 - {self.a_p} / {self.A})")
-                texto_cortante_2.grid(row=2, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.V_Ad} {self.unidades["carga"]}")
-                texto_cortante_2.grid(row=3, column=0, sticky="w")
+                # region esforço cortante
+                self.quadro_cortante = ttk.Frame(self.tela_momentos_internos_2_excentricidade,padding=5)
+                self.quadro_cortante.pack(expand=True,fill="both",anchor="n")
+                self.texto_titulo_cortante = ttk.Label(self.quadro_cortante,text="Cálculo dos esforços cortantes máximos")
+                self.texto_titulo_cortante.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_cortante: list = [
+                    r"V_{Ad} = V_{Bd} = \dfrac{N_d}{4} \left(1 - \dfrac{b_p}{B} \right)\left(1 - \dfrac{a_p}{A} \right)",
+                    rf"V_{{Ad}} = V_{{Bd}} = \dfrac{{{self.N_d}}}{{4}} \left(1 - \dfrac{{{self.b_p}}}{{{self.B}}} \right)\left(1 - \dfrac{{{self.a_p}}}{{{self.A}}} \right)",
+                    rf"V_{{Ad}} = V_{{Bd}} = {self.V_Ad} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_cortante = Imagem_Latex.criar_imagem(latex_cortante)
+                self.texto_cortante = ttk.Label(self.quadro_cortante,image=imagem_cortante)
+                self.texto_cortante.image = imagem_cortante
+                self.texto_cortante.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
         elif 0.5 > self.c_a / self.h:
-            texto_ceb_5 = ttk.Label(tela_ceb, text=f"Não OK!")
-            texto_ceb_5.grid(row=4, column=0, sticky="w")
-
             self.tentativa_area += 1
             self.base()
             self.tensoes_na_base()
@@ -2188,9 +2238,6 @@ class Mostrar_resultados:
             self.momentos_internos_2_excentricidade()
 
         elif self.c_a / self.h > 2:
-            texto_ceb_5 = ttk.Label(tela_ceb, text=f"Não OK!")
-            texto_ceb_5.grid(row=4, column=0, sticky="w")
-
             self.tentativa_altura += 1
             self.base()
             self.tensoes_na_base()
@@ -2198,181 +2245,251 @@ class Mostrar_resultados:
             self.momentos_internos_2_excentricidade()
 
     def armadura(self):
-        # tela momentos internos
-        tela_armadura = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Armaduras de flexão", padding=5)
-        tela_armadura.pack(expand=True, fill="both")
+        # tela armaduras
+        self.tela_armadura = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_armadura.pack(expand=True,fill="both",anchor="n")
 
-        # área da armadura
-        self.A_sA = aprox_valor(self.M_1Ad / (0.85 * self.d * self.f_yd)) #distribuída ao longo de B
-        self.A_sB = aprox_valor(self.M_1Bd / (0.85 * self.d * self.f_yd)) #distribuída ao longo de A
+        # configurações
+        padx, pady = 5, 3
 
-        tela_armadura_area = ttk.Frame(tela_armadura)
-        tela_armadura_area.pack(expand=True, fill="both")
-        texto_armadura_area_0 = ttk.Label(tela_armadura_area, text="Área de armadura")
-        texto_armadura_area_0.grid(row=0, column=0, sticky="w")
-        texto_armadura_area_1 = ttk.Label(tela_armadura_area, text="A_sA = M_1Ad / (0.85 * d * f_yd)")
-        texto_armadura_area_1.grid(row=1, column=0, sticky="w")
-        texto_armadura_area_2 = ttk.Label(tela_armadura_area, text=f"A_sA = {self.M_1Ad} / (0.85 * {self.d} * {self.f_yd})")
-        texto_armadura_area_2.grid(row=2, column=0, sticky="w")
-        texto_armadura_area_3 = ttk.Label(tela_armadura_area, text=f"A_sA = {self.A_sA} {self.unidades["área"]}")
-        texto_armadura_area_3.grid(row=3, column=0, sticky="w")
-        texto_armadura_area_4 = ttk.Label(tela_armadura_area, text="A_sB = M_1Bd / (0.85 * d * f_yd)")
-        texto_armadura_area_4.grid(row=1, column=1, sticky="w")
-        texto_armadura_area_5 = ttk.Label(tela_armadura_area, text=f"A_sB = {self.M_1Bd} / (0.85 * {self.d} * {self.f_yd})")
-        texto_armadura_area_5.grid(row=2, column=1, sticky="w")
-        texto_armadura_area_6 = ttk.Label(tela_armadura_area, text=f"A_sB = {self.A_sB} {self.unidades["área"]}")
-        texto_armadura_area_6.grid(row=3, column=1, sticky="w")
+        # region área da armadura
+        self.A_sA = aprox_valor(self.M_1Ad / (0.85 * self.d * self.f_yd))       # distribuída ao longo de B
+        self.A_sB = aprox_valor(self.M_1Bd / (0.85 * self.d * self.f_yd))       # distribuída ao longo de A
 
-        separador_1 = ttk.Separator(tela_armadura, orient="horizontal")
-        separador_1.pack(fill="x")
+        self.quadro_area_armadura = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_area_armadura.pack(expand=True,fill="both",anchor="n")
+        self.quadro_area_armadura.columnconfigure(0, weight=1)
+        self.quadro_area_armadura.columnconfigure(1, weight=1)
 
-        # área de armadura por metro de largura
+        self.texto_titulo_area_armadura = ttk.Label(self.quadro_area_armadura)
+        self.texto_titulo_area_armadura.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_area_armadura_a: list = [
+            r"A_{sA} = \dfrac{M_{1Ad}}{0.85 \cdot d \cdot f_{yd}}",
+            rf"A_{{sA}} = \dfrac{{{self.M_1Ad}}}{{0.85 \cdot {self.d} \cdot {self.f_yd}}}",
+            rf"A_{{sA}} = {self.A_sA} \ \mathrm{{{self.unidades["área"]}}}"
+        ]
+        latex_area_armadura_b: list = [
+            r"A_{sB} = \dfrac{M_{1Bd}}{0.85 \cdot d \cdot f_{yd}}",
+            rf"A_{{sB}} = \dfrac{{{self.M_1Bd}}}{{0.85 \cdot {self.d} \cdot {self.f_yd}}}",
+            rf"A_{{sB}} = {self.A_sB} \ \mathrm{{{self.unidades["área"]}}}"
+        ]
+        imagem_area_armadura_a = Imagem_Latex.criar_imagem(latex_area_armadura_a)
+        self.texto_area_armadura_a = ttk.Label(self.quadro_area_armadura,image=imagem_area_armadura_a)
+        self.texto_area_armadura_a.image = imagem_area_armadura_a
+        self.texto_area_armadura_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_area_armadura_b = Imagem_Latex.criar_imagem(latex_area_armadura_b)
+        self.texto_area_armadura_b = ttk.Label(self.quadro_area_armadura,image=imagem_area_armadura_b)
+        self.texto_area_armadura_b.image = imagem_area_armadura_b
+        self.texto_area_armadura_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_armadura_1 = ttk.Separator(self.tela_armadura,orient="horizontal")
+        self.separador_armadura_1.pack(fill="x")
+
+        # region área por metro
         self.Tx_A = aprox_valor(self.A_sA / ((self.B - 2 * self.cobrimento) / 100))
         self.Tx_B = aprox_valor(self.A_sB / ((self.A - 2 * self.cobrimento) / 100))
 
-        tela_armadura_largura = ttk.Frame(tela_armadura)
-        tela_armadura_largura.pack(expand=True, fill="both")
-        texto_armadura_barra_0 = ttk.Label(tela_armadura_largura, text="Área de armadura por metro de largura")
-        texto_armadura_barra_0.grid(row=0, column=0, sticky="w")
-        texto_armadura_barra_1 = ttk.Label(tela_armadura_largura, text="Tx_A = A_sA / (B - 2 * cobrimento)")
-        texto_armadura_barra_1.grid(row=1, column=0, sticky="w")
-        texto_armadura_barra_2 = ttk.Label(tela_armadura_largura, text=f"Tx_A = {self.A_sA} / ({self.B} - 2 * {self.cobrimento})")
-        texto_armadura_barra_2.grid(row=2, column=0, sticky="w")
-        texto_armadura_barra_3 = ttk.Label(tela_armadura_largura, text=f"Tx_A = {self.Tx_A} {self.unidades["área"]}/m")
-        texto_armadura_barra_3.grid(row=3, column=0, sticky="w")
-        texto_armadura_barra_4 = ttk.Label(tela_armadura_largura, text="Tx_B = A_sB / (A - 2 * cobrimento)")
-        texto_armadura_barra_4.grid(row=1, column=1, sticky="w")
-        texto_armadura_barra_5 = ttk.Label(tela_armadura_largura, text=f"Tx_B = {self.A_sB} / ({self.A} - 2 * {self.cobrimento})")
-        texto_armadura_barra_5.grid(row=2, column=1, sticky="w")
-        texto_armadura_barra_6 = ttk.Label(tela_armadura_largura, text=f"Tx_B = {self.Tx_B} {self.unidades["área"]}/m")
-        texto_armadura_barra_6.grid(row=3, column=1, sticky="w")
+        self.quadro_area_metro = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_area_metro.pack(expand=True,fill="both",anchor="n")
+        self.quadro_area_metro.columnconfigure(0, weight=1)
+        self.quadro_area_metro.columnconfigure(1, weight=1)
 
-        separador_2 = ttk.Separator(tela_armadura, orient="horizontal")
-        separador_2.pack(fill="x")
+        self.texto_titulo_area_metro = ttk.Label(self.quadro_area_metro)
+        self.texto_titulo_area_metro.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_area_metro_a: list = [
+            r"Tx_A = \dfrac{A_{sA}}{B - 2 \cdot cobrimento}",
+            rf"Tx_A = \dfrac{{{self.A_sA}}}{{{self.B} - 2 \cdot {self.cobrimento}}}",
+            rf"Tx_A = {self.Tx_A} \ \mathrm{{{self.unidades["área"]}/m}}"
+        ]
+        latex_area_metro_b: list = [
+            r"Tx_B = \dfrac{A_{sB}}{A - 2 \cdot cobrimento}",
+            rf"Tx_B = \dfrac{{{self.A_sB}}}{{{self.A} - 2 \cdot {self.cobrimento}}}",
+            rf"Tx_B = {self.Tx_B} \ \mathrm{{{self.unidades["área"]}/m}}"
+        ]
+        imagem_area_metro_a = Imagem_Latex.criar_imagem(latex_area_metro_a)
+        self.texto_area_metro_a = ttk.Label(self.quadro_area_metro,image=imagem_area_metro_a)
+        self.texto_area_metro_a.image = imagem_area_metro_a
+        self.texto_area_metro_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_area_metro_b = Imagem_Latex.criar_imagem(latex_area_metro_b)
+        self.texto_area_metro_b = ttk.Label(self.quadro_area_metro,image=imagem_area_metro_b)
+        self.texto_area_metro_b.image = imagem_area_metro_b
+        self.texto_area_metro_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        # número de barras
-        area_bitola = ((self.bitola_sapata /10 / 2) ** 2) * pi
+        self.separador_armadura_2 = ttk.Separator(self.tela_armadura,orient="horizontal")
+        self.separador_armadura_2.pack(fill="x")
+
+        # region número de barras
+        area_bitola = ((self.bitola_sapata / 10 / 2) ** 2) * pi
         self.barras_A = aprox_valor(self.A_sA / area_bitola)
         self.barras_B = aprox_valor(self.A_sB / area_bitola)
 
-        tela_armadura_barra = ttk.Frame(tela_armadura)
-        tela_armadura_barra.pack(expand=True, fill="both")
-        texto_armadura_barra_0 = ttk.Label(tela_armadura_barra, text="Número de barras")
-        texto_armadura_barra_0.grid(row=0, column=0, sticky="w")
-        texto_armadura_barra_1 = ttk.Label(tela_armadura_barra, text="nº barras A = A_sA / (π * (⌀ / 2)^ 2)")
-        texto_armadura_barra_1.grid(row=1, column=0, sticky="w")
-        texto_armadura_barra_2 = ttk.Label(tela_armadura_barra, text=f"nº barras A = {self.A_sA} / (π * ({self.bitola_sapata / 10} / 2)^ 2)")
-        texto_armadura_barra_2.grid(row=2, column=0, sticky="w")
-        texto_armadura_barra_3 = ttk.Label(tela_armadura_barra, text=f"nº barras A = {self.barras_A}")
-        texto_armadura_barra_3.grid(row=3, column=0, sticky="w")
-        texto_armadura_barra_4 = ttk.Label(tela_armadura_barra, text="nº barras B = A_sB / (π * (⌀ / 2)^ 2)")
-        texto_armadura_barra_4.grid(row=1, column=1, sticky="w")
-        texto_armadura_barra_5 = ttk.Label(tela_armadura_barra, text=f"nº barras B = {self.A_sB} / (π * ({self.bitola_sapata / 10} / 2)^ 2)")
-        texto_armadura_barra_5.grid(row=2, column=1, sticky="w")
-        texto_armadura_barra_6 = ttk.Label(tela_armadura_barra, text=f"nº barras B = {self.barras_B}")
-        texto_armadura_barra_6.grid(row=3, column=1, sticky="w")
+        self.quadro_numero_barras = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_numero_barras.pack(expand=True,fill="both",anchor="n")
+        self.quadro_numero_barras.columnconfigure(0, weight=1)
+        self.quadro_numero_barras.columnconfigure(1, weight=1)
+
+        self.texto_titulo_numero_barras = ttk.Label(self.quadro_numero_barras)
+        self.texto_titulo_numero_barras.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_numero_barras_a: list = [
+            r"n_A = \dfrac{A_{sA}}{\pi \cdot \left(\dfrac{\phi}{2}\right)^2}",
+            rf"n_A = \dfrac{{{self.A_sA}}}{{\pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}",
+            rf"n_A = {self.barras_A}"
+        ]
+        latex_numero_barras_b: list = [
+            r"n_B = \dfrac{A_{sB}}{\pi \cdot \left(\dfrac{\phi}{2}\right)^2}",
+            rf"n_B = \dfrac{{{self.A_sB}}}{{\pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}",
+            rf"n_B = {self.barras_B}"
+        ]
+        imagem_numero_barras_a = Imagem_Latex.criar_imagem(latex_numero_barras_a)
+        self.texto_numero_barras_a = ttk.Label(self.quadro_numero_barras,image=imagem_numero_barras_a)
+        self.texto_numero_barras_a.image = imagem_numero_barras_a
+        self.texto_numero_barras_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_numero_barras_b = Imagem_Latex.criar_imagem(latex_numero_barras_b)
+        self.texto_numero_barras_b = ttk.Label(self.quadro_numero_barras,image=imagem_numero_barras_b)
+        self.texto_numero_barras_b.image = imagem_numero_barras_b
+        self.texto_numero_barras_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
 
         if self.barras_A % 1 > 0:
             self.barras_A = int((self.barras_A // 1) + 1)
         if self.barras_B % 1 > 0:
             self.barras_B = int((self.barras_B // 1) + 1)
 
-        texto_armadura_barra_7 = ttk.Label(tela_armadura_barra, text=f"nº barras A = {self.barras_A}")
-        texto_armadura_barra_7.grid(row=4, column=0, sticky="w")
-        texto_armadura_barra_8 = ttk.Label(tela_armadura_barra, text=f"nº barras B = {self.barras_B}")
-        texto_armadura_barra_8.grid(row=4, column=1, sticky="w")
+        latex_numero_barras_final: list = [
+            rf"n_A = {self.barras_A}",
+            rf"n_B = {self.barras_B}"
+        ]
+        imagem_numero_barras_final = Imagem_Latex.criar_imagem(latex_numero_barras_final)
+        self.texto_numero_barras_final = ttk.Label(self.quadro_numero_barras,image=imagem_numero_barras_final)
+        self.texto_numero_barras_final.image = imagem_numero_barras_final
+        self.texto_numero_barras_final.grid(column=0,row=2,columnspan=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_3 = ttk.Separator(tela_armadura, orient="horizontal")
-        separador_3.pack(fill="x")
+        self.separador_armadura_3 = ttk.Separator(self.tela_armadura,orient="horizontal")
+        self.separador_armadura_3.pack(fill="x")
 
-        # taxa de armadura
+        # region taxa de armadura
         self.rho_A = aprox_valor(self.barras_A * area_bitola / (100 * self.d))
         self.rho_B = aprox_valor(self.barras_B * area_bitola / (100 * self.d))
 
-        tela_armadura_taxa = ttk.Frame(tela_armadura)
-        tela_armadura_taxa.pack(expand=True, fill="both")
-        texto_armadura_taxa_0 = ttk.Label(tela_armadura_taxa, text="Taxa de armadura")
-        texto_armadura_taxa_0.grid(row=0, column=0, sticky="w")
-        texto_armadura_taxa_1 = ttk.Label(tela_armadura_taxa, text="ρ_A = nº barras A * π * (⌀ / 2)^ 2 / (100 * d)")
-        texto_armadura_taxa_1.grid(row=1, column=0, sticky="w")
-        texto_armadura_taxa_2 = ttk.Label(tela_armadura_taxa, text=f"ρ_A = {self.barras_A} * π * ({self.bitola_sapata / 10} / 2)^ 2 / (100 * {self.d})")
-        texto_armadura_taxa_2.grid(row=2, column=0, sticky="w")
-        texto_armadura_taxa_3 = ttk.Label(tela_armadura_taxa, text=f"ρ_A = {self.rho_A}")
-        texto_armadura_taxa_3.grid(row=3, column=0, sticky="w")
-        texto_armadura_taxa_4 = ttk.Label(tela_armadura_taxa, text="ρ_B = nº barras B * π * (⌀ / 2)^ 2 / (100 * d)")
-        texto_armadura_taxa_4.grid(row=1, column=1, sticky="w")
-        texto_armadura_taxa_5 = ttk.Label(tela_armadura_taxa, text=f"ρ_B = {self.barras_B} * π * ({self.bitola_sapata / 10} / 2)^ 2 / (100 * {self.d})")
-        texto_armadura_taxa_5.grid(row=2, column=1, sticky="w")
-        texto_armadura_taxa_6 = ttk.Label(tela_armadura_taxa, text=f"ρ_B = {self.rho_B}")
-        texto_armadura_taxa_6.grid(row=3, column=1, sticky="w")
+        self.quadro_taxa_armadura = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_taxa_armadura.pack(expand=True,fill="both",anchor="n")
+        self.quadro_taxa_armadura.columnconfigure(0, weight=1)
+        self.quadro_taxa_armadura.columnconfigure(1, weight=1)
 
-        separador_4 = ttk.Separator(tela_armadura, orient="horizontal")
-        separador_4.pack(fill="x")
+        self.texto_titulo_taxa_armadura = ttk.Label(self.quadro_taxa_armadura)
+        self.texto_titulo_taxa_armadura.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_taxa_armadura_a: list = [
+            r"\rho_A = \dfrac{n_A \cdot \pi \cdot \left(\dfrac{\phi}{2}\right)^2}{100 \cdot d}",
+            rf"\rho_A = \dfrac{{{self.barras_A} \cdot \pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}{{100 \cdot {self.d}}}",
+            rf"\rho_A = {self.rho_A}"
+        ]
+        latex_taxa_armadura_b: list = [
+            r"\rho_B = \dfrac{n_B \cdot \pi \cdot \left(\dfrac{\phi}{2}\right)^2}{100 \cdot d}",
+            rf"\rho_B = \dfrac{{{self.barras_B} \cdot \pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}{{100 \cdot {self.d}}}",
+            rf"\rho_B = {self.rho_B}"
+        ]
+        imagem_taxa_armadura_a = Imagem_Latex.criar_imagem(latex_taxa_armadura_a)
+        self.texto_taxa_armadura_a = ttk.Label(self.quadro_taxa_armadura,image=imagem_taxa_armadura_a)
+        self.texto_taxa_armadura_a.image = imagem_taxa_armadura_a
+        self.texto_taxa_armadura_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_taxa_armadura_b = Imagem_Latex.criar_imagem(latex_taxa_armadura_b)
+        self.texto_taxa_armadura_b = ttk.Label(self.quadro_taxa_armadura,image=imagem_taxa_armadura_b)
+        self.texto_taxa_armadura_b.image = imagem_taxa_armadura_b
+        self.texto_taxa_armadura_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        # espaçamento
+        self.separador_armadura_4 = ttk.Separator(self.tela_armadura,orient="horizontal")
+        self.separador_armadura_4.pack(fill="x")
+
+        # region espaçamento
         self.s_A = aprox_valor((self.B - 2 * self.cobrimento) / self.barras_A)
         self.s_B = aprox_valor((self.A - 2 * self.cobrimento) / self.barras_B)
 
-        tela_armadura_espacamento = ttk.Frame(tela_armadura)
-        tela_armadura_espacamento.pack(expand=True, fill="both")
-        texto_armadura_espacamento_0 = ttk.Label(tela_armadura_espacamento, text="Espaçamento")
-        texto_armadura_espacamento_0.grid(row=0, column=0, sticky="w")
-        texto_armadura_espacamento_1 = ttk.Label(tela_armadura_espacamento, text="s_A = (B - 2 * cobrimento) / nº barras A")
-        texto_armadura_espacamento_1.grid(row=1, column=0, sticky="w")
-        texto_armadura_espacamento_2 = ttk.Label(tela_armadura_espacamento, text=f"s_A = ({self.B} - 2 * {self.cobrimento}) / {self.barras_A}")
-        texto_armadura_espacamento_2.grid(row=2, column=0, sticky="w")
-        texto_armadura_espacamento_3 = ttk.Label(tela_armadura_espacamento, text=f"s_A = {self.s_A} {self.unidades["comprimento"]}")
-        texto_armadura_espacamento_3.grid(row=3, column=0, sticky="w")
-        texto_armadura_espacamento_4 = ttk.Label(tela_armadura_espacamento, text="s_B = (A - 2 * cobrimento) / nº barras B - 1")
-        texto_armadura_espacamento_4.grid(row=1, column=1, sticky="w")
-        texto_armadura_espacamento_5 = ttk.Label(tela_armadura_espacamento, text=f"s_B = ({self.A} - 2 * {self.cobrimento}) / ({self.barras_B})")
-        texto_armadura_espacamento_5.grid(row=2, column=1, sticky="w")
-        texto_armadura_espacamento_6 = ttk.Label(tela_armadura_espacamento, text=f"s_B = {self.s_B} {self.unidades["comprimento"]}")
-        texto_armadura_espacamento_6.grid(row=3, column=1, sticky="w")
+        self.quadro_espacamento = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_espacamento.pack(expand=True,fill="both",anchor="n")
+        self.quadro_espacamento.columnconfigure(0, weight=1)
+        self.quadro_espacamento.columnconfigure(1, weight=1)
+
+        self.texto_titulo_espacamento = ttk.Label(self.quadro_espacamento)
+        self.texto_titulo_espacamento.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_espacamento_a: list = [
+            r"s_A = \dfrac{B - 2 \cdot cobrimento}{n_A}",
+            rf"s_A = \dfrac{{{self.B} - 2 \cdot {self.cobrimento}}}{{{self.barras_A}}}",
+            rf"s_A = {self.s_A} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        latex_espacamento_b: list = [
+            r"s_B = \dfrac{A - 2 \cdot cobrimento}{n_B}",
+            rf"s_B = \dfrac{{{self.A} - 2 \cdot {self.cobrimento}}}{{{self.barras_B}}}",
+            rf"s_B = {self.s_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_espacamento_a = Imagem_Latex.criar_imagem(latex_espacamento_a)
+        self.texto_espacamento_a = ttk.Label(self.quadro_espacamento,image=imagem_espacamento_a)
+        self.texto_espacamento_a.image = imagem_espacamento_a
+        self.texto_espacamento_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_espacamento_b = Imagem_Latex.criar_imagem(latex_espacamento_b)
+        self.texto_espacamento_b = ttk.Label(self.quadro_espacamento,image=imagem_espacamento_b)
+        self.texto_espacamento_b.image = imagem_espacamento_b
+        self.texto_espacamento_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
 
         self.s_A = ((self.s_A // 0.5) + 1) / 2
         self.s_B = ((self.s_B // 0.5) + 1) / 2
+        latex_espacamento_final: list = [
+            rf"s_A = {self.s_A} \ \mathrm{{{self.unidades["comprimento"]}}}",
+            rf"s_B = {self.s_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_espacamento_final = Imagem_Latex.criar_imagem(latex_espacamento_final)
+        self.texto_espacamento_final = ttk.Label(self.quadro_espacamento,image=imagem_espacamento_final)
+        self.texto_espacamento_final.image = imagem_espacamento_final
+        self.texto_espacamento_final.grid(column=0,row=2,columnspan=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_armadura_espacamento_7 = ttk.Label(tela_armadura_espacamento, text=f"s_A = {self.s_A} {self.unidades["comprimento"]}")
-        texto_armadura_espacamento_7.grid(row=4, column=0, sticky="w")
-        texto_armadura_espacamento_8 = ttk.Label(tela_armadura_espacamento, text=f"s_B = {self.s_B} {self.unidades["comprimento"]}")
-        texto_armadura_espacamento_8.grid(row=4, column=1, sticky="w")
+        self.separador_armadura_5 = ttk.Separator(self.tela_armadura,orient="horizontal")
+        self.separador_armadura_5.pack(fill="x")
 
+        # region comprimento de ancoragem
+        self.l_b_sap = aprox_valor(self.ancoragem(self.bitola_sapata) / 10)
+        self.gancho_vert = int((self.h_0 - 2 * (self.cobrimento + self.bitola_sapata / 20)) // 1)
+        self.gancho_incl = int((self.l_b_sap - self.gancho_vert) // 1 + 1)
 
-        separador_5 = ttk.Separator(tela_armadura, orient="horizontal")
-        separador_5.pack(fill="x")
+        self.quadro_ancoragem = ttk.Frame(self.tela_armadura,padding=5)
+        self.quadro_ancoragem.pack(expand=True,fill="both",anchor="n")
+        self.quadro_ancoragem.columnconfigure(0, weight=1)
+        self.quadro_ancoragem.columnconfigure(1, weight=1)
 
-        self.l_b_sap = aprox_valor(self.ancoragem(self.bitola_sapata)/10)
-        self.gancho_vert = int((self.h_0 - 2 * (self.cobrimento + self.bitola_sapata/20))//1)
-        self.gancho_incl = int((self.l_b_sap - self.gancho_vert)//1 + 1)
-        tela_ancoragem = ttk.Frame(tela_armadura)
-        tela_ancoragem.pack(expand=True, fill="both")
-        texto_comprimento_ancoragem_1 = ttk.Label(tela_ancoragem, text="Comprimento de ancoragem")
-        texto_comprimento_ancoragem_1.grid(column=0, row=0, sticky="w")
-        texto_comprimento_ancoragem_2 = ttk.Label(tela_ancoragem, text=f"l_b,nec = {self.l_b_sap} {self.unidades["comprimento"]}")
-        texto_comprimento_ancoragem_2.grid(column=0, row=1, sticky="w")
+        self.texto_titulo_ancoragem = ttk.Label(self.quadro_ancoragem,text="Comprimento de ancoragem")
+        self.texto_titulo_ancoragem.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_ancoragem: list = [
+            rf"l_{{b,nec}} = {self.l_b_sap} \ \mathrm{{{self.unidades["comprimento"]}}}",
+            rf"gancho_{{vert}} = {self.gancho_vert} \ \mathrm{{{self.unidades["comprimento"]}}}",
+            rf"gancho_{{incl}} = {self.gancho_incl} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_ancoragem = Imagem_Latex.criar_imagem(latex_ancoragem)
+        self.texto_ancoragem = ttk.Label(self.quadro_ancoragem,image=imagem_ancoragem)
+        self.texto_ancoragem.image = imagem_ancoragem
+        self.texto_ancoragem.grid(column=0,row=1,columnspan=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
     def detalhamento(self):
         if True:
-            # =========================
-            # TELA DE DETALHAMENTO
-            # =========================
-            MARGEM = 20
-            OFFSET_CORTE = 70
-            tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,text="Detalhamento da sapata",padding=5)
-            tela_detalhamento.pack(expand=True, fill="both")
+            # tela detalhamento
+            if self.tela_detalhamento:
+                self.tela_detalhamento.destroy()
+            self.tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+            self.tela_detalhamento.pack(expand=True,fill="both",anchor="n")
 
-            # =========================
-            # CANVAS
-            # =========================
-            desenho = tkinter.Canvas(tela_detalhamento,width=self.A + 100,height=self.B + 100)
-            desenho.pack(expand=True, fill="both", anchor="center")
+            # configurações
+            largura_canvas = self.A + 100
+            altura_canvas = self.B + 100
 
-            # =========================
-            # GEOMETRIA BASE
-            # =========================
-            x0 = MARGEM
-            y0 = MARGEM
+            # region desenho
+            self.canvas_detalhamento = tkinter.Canvas(self.tela_detalhamento,width=largura_canvas,height=altura_canvas)
+            self.canvas_detalhamento.pack(expand=True,fill="both",anchor="center")
+
+            # coordenadas base
+            x0 = 20
+            y0 = 20
             x1 = x0 + self.A
             y1 = y0 + self.B
             xp0 = x0 + self.A / 2 - self.a_p / 2
@@ -2380,92 +2497,74 @@ class Mostrar_resultados:
             xp1 = x0 + self.A / 2 + self.a_p / 2
             yp1 = y0 + self.B / 2 + self.b_p / 2
 
-            # =========================
-            # DESENHO DA SAPATA
-            # =========================
-            # contorno externo
-            desenho.create_rectangle(x0, y0, x1, y1, width=2)
+            # sapata
+            self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=2)
             # pilar
-            desenho.create_rectangle(xp0, yp0, xp1, yp1, width=2)
+            self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2)
             # diagonais
-            desenho.create_line(x0, y0, xp0, yp0)
-            desenho.create_line(x0, y1, xp0, yp1)
-            desenho.create_line(x1, y0, xp1, yp0)
-            desenho.create_line(x1, y1, xp1, yp1)
+            self.canvas_detalhamento.create_line(x0,y0,xp0,yp0)
+            self.canvas_detalhamento.create_line(x0,y1,xp0,yp1)
+            self.canvas_detalhamento.create_line(x1,y0,xp1,yp0)
+            self.canvas_detalhamento.create_line(x1,y1,xp1,yp1)
+            # textos das dimensões
+            self.canvas_detalhamento.create_text(x0 + self.A / 2,y0,anchor="s",text=f"{self.A}")
+            self.canvas_detalhamento.create_text(x0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.B}")
+            self.canvas_detalhamento.create_text(x0 + self.A / 2,yp0,anchor="s",text=f"{self.a_p}")
+            self.canvas_detalhamento.create_text(xp0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.b_p}")
+            # setas armaduras
+            self.canvas_detalhamento.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
+            self.canvas_detalhamento.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
+            self.canvas_detalhamento.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
+            self.canvas_detalhamento.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
+            # endregion
 
-            # =========================
-            # COTAS DA SAPATA
-            # =========================
-            desenho.create_text(x0 + self.A / 2,y0,anchor="s",text=f"{self.A}")
-            desenho.create_text(x0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.B}")
-            desenho.create_text(x0 + self.A / 2,yp0,anchor="s",text=f"{self.a_p}")
-            desenho.create_text(xp0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.b_p}")
+            # region barra A
+            x1_barraA = (x0+ self.cobrimento+ self.gancho_incl * cos(radians(self.alfa_inca)))
+            y1_barraA = (70+ self.B- self.cobrimento- self.gancho_vert- self.gancho_incl * sin(radians(self.alfa_inca)))
+            x2_barraA = x0 + self.cobrimento
+            y2_barraA = 70 + self.B - self.cobrimento - self.gancho_vert
+            x3_barraA = x0 + self.cobrimento
+            y3_barraA = 70 + self.B - self.cobrimento
+            x4_barraA = x0 + self.A - self.cobrimento
+            y4_barraA = y3_barraA
+            x5_barraA = x0 + self.A - self.cobrimento
+            y5_barraA = y2_barraA
+            x6_barraA = (x0+ self.A- self.cobrimento- self.gancho_incl * cos(radians(self.alfa_inca)))
+            y6_barraA = y1_barraA
+            C_A = (self.A- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
 
-            # =========================
-            # SETAS DAS ARMADURAS
-            # =========================
-            desenho.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
-            desenho.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
-            desenho.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
-            desenho.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
+            self.canvas_detalhamento.create_line((x1_barraA, y1_barraA),(x2_barraA, y2_barraA),(x3_barraA, y3_barraA),(x4_barraA, y4_barraA),(x5_barraA, y5_barraA),(x6_barraA, y6_barraA),width=2)
+            self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="n",text=(f"{self.barras_A} N1 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_A} "f"C = {C_A}"))
+            self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="s",text=f"{self.A - self.cobrimento * 2}")
+            self.canvas_detalhamento.create_text(x2_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
+            self.canvas_detalhamento.create_text(x4_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
+            self.canvas_detalhamento.create_text(x2_barraA+ self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
+            self.canvas_detalhamento.create_text(x4_barraA- self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
+            # endregion
 
-            # =========================
-            # BARRA A
-            # =========================
-            angulo_A = radians(self.alfa_inca)
-            x1_A = x0 + self.cobrimento + self.gancho_incl * cos(angulo_A)
-            y1_A = OFFSET_CORTE + self.B - self.cobrimento - self.gancho_vert - self.gancho_incl * sin(angulo_A)
-            x2_A = x0 + self.cobrimento
-            y2_A = OFFSET_CORTE + self.B - self.cobrimento - self.gancho_vert
-            x3_A = x0 + self.cobrimento
-            y3_A = OFFSET_CORTE + self.B - self.cobrimento
-            x4_A = x0 + self.A - self.cobrimento
-            y4_A = y3_A
-            x5_A = x4_A
-            y5_A = y2_A
-            x6_A = x0 + self.A - self.cobrimento - self.gancho_incl * cos(angulo_A)
-            y6_A = y1_A
-            comprimento_A = (    self.A    - self.cobrimento * 2    + (self.gancho_vert + self.gancho_incl) * 2)
-            desenho.create_line((x1_A, y1_A),(x2_A, y2_A),(x3_A, y3_A),(x4_A, y4_A),(x5_A, y5_A),(x6_A, y6_A),width=2)
-            desenho.create_text(x0 + self.A / 2,y3_A,anchor="n",text=(    f"{self.barras_A} N1 - "    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "    f"c/{self.s_A} C = {comprimento_A}"))
-            desenho.create_text(x0 + self.A / 2,y3_A,anchor="s",text=f"{self.A - self.cobrimento * 2}")
+            # region barra B
+            x1_barraB = (70+ self.A- self.cobrimento- self.gancho_vert- self.gancho_incl * cos(radians(90 - self.alfa_incb)))
+            y1_barraB = (y0+ self.cobrimento+ self.gancho_incl * sin(radians(90 - self.alfa_incb)))
+            x2_barraB = (70+ self.A- self.cobrimento- self.gancho_vert)
+            y2_barraB = y0 + self.cobrimento
+            x3_barraB = (70+ self.A- self.cobrimento)
+            y3_barraB = y0 + self.cobrimento
+            x4_barraB = x3_barraB
+            y4_barraB = y0 + self.B - self.cobrimento
+            x5_barraB = x2_barraB
+            y5_barraB = y0 + self.B - self.cobrimento
+            x6_barraB = x1_barraB
+            y6_barraB = (y0+ self.B- self.cobrimento- self.gancho_incl * sin(radians(90 - self.alfa_incb)))
+            C_B = (self.B- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
 
-            # ganchos verticais
-            desenho.create_text(x2_A,y3_A - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
-            desenho.create_text(x4_A,y3_A - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
-
-            # ganchos inclinados
-            desenho.create_text(x2_A + self.gancho_incl * cos(angulo_A) / 2,y2_A - self.gancho_incl * sin(angulo_A) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
-            desenho.create_text(x4_A - self.gancho_incl * cos(angulo_A) / 2,y2_A - self.gancho_incl * sin(angulo_A) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
-
-            # =========================
-            # BARRA B
-            # =========================
-            angulo_B = radians(90 - self.alfa_incb)
-            x1_B = (    OFFSET_CORTE    + self.A    - self.cobrimento    - self.gancho_vert    - self.gancho_incl * cos(angulo_B))
-            y1_B = (    y0    + self.cobrimento    + self.gancho_incl * sin(angulo_B))
-            x2_B = OFFSET_CORTE + self.A - self.cobrimento - self.gancho_vert
-            y2_B = y0 + self.cobrimento
-            x3_B = OFFSET_CORTE + self.A - self.cobrimento
-            y3_B = y0 + self.cobrimento
-            x4_B = x3_B
-            y4_B = y0 + self.B - self.cobrimento
-            x5_B = x2_B
-            y5_B = y4_B
-            x6_B = x1_B
-            y6_B = (    y0    + self.B    - self.cobrimento    - self.gancho_incl * sin(angulo_B))
-            comprimento_B = (    self.B    - self.cobrimento * 2    + (self.gancho_vert + self.gancho_incl) * 2)
-            desenho.create_line((x1_B, y1_B),(x2_B, y2_B),(x3_B, y3_B),(x4_B, y4_B),(x5_B, y5_B),(x6_B, y6_B),width=2)
-            desenho.create_text(x3_B,y0 + self.B / 2,anchor="n",angle=90,text=(    f"{self.barras_B} N2 - "    f"Ø {self.bitola_sapata} {self.unidades['bitola']} "    f"c/{self.s_B} C = {comprimento_B}"))
-            desenho.create_text(x3_B,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
-
-            # ganchos verticais
-            desenho.create_text(x3_B - self.gancho_vert / 2,y2_B,anchor="s",text=f"{self.gancho_vert}")
-            desenho.create_text(x3_B - self.gancho_vert / 2,y4_B,anchor="s",angle=180,text=f"{self.gancho_vert}")
-
-            # ganchos inclinados
-            desenho.create_text(x2_B - self.gancho_incl * cos(angulo_B) / 2,y2_B + self.gancho_incl * sin(angulo_B) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
-            desenho.create_text(x2_B - self.gancho_incl * cos(angulo_B) / 2,y4_B - self.gancho_incl * sin(angulo_B) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
+            self.canvas_detalhamento.create_line((x1_barraB, y1_barraB),(x2_barraB, y2_barraB),(x3_barraB, y3_barraB),(x4_barraB, y4_barraB),(x5_barraB, y5_barraB),(x6_barraB, y6_barraB),width=2)
+            self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="n",angle=90,text=(f"{self.barras_B} N2 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_B} "f"C = {C_B}"))
+            self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
+            self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y2_barraB,anchor="s",text=f"{self.gancho_vert}")
+            self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y4_barraB,anchor="s",angle=180,text=f"{self.gancho_vert}")
+            self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y2_barraB+ self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
+            self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y4_barraB- self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
+            # endregion
 
         if False:
             # tela detalhamento
