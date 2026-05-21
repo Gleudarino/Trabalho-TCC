@@ -85,7 +85,11 @@
 		"momentos_uma_excentricidade_tensao": "Tensões aplicadas no solo",
 		"momentos_uma_excentricidade_forca_normal": "Força normal de cálculo",
 		"momentos_uma_excentricidade_momentos_max": "Cálculo dos momentos fletores máximos",
-		"momentos_uma_excentricidade_cortante": "Cálculo da força cortante"
+		"momentos_uma_excentricidade_cortante": "Cálculo da força cortante",
+		"tensoes_base": "Tensões na base",
+		"tensoes_base_excentricidades": "Excentricidades da força vertical",
+		"tensoes_base_abaco": "Dados do ábaco",
+		"tensoes_base_vertices": "Tensões nos vértices da sapata"
 	},
 	"grego": {
 		"alpha": "α",

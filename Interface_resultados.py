@@ -482,6 +482,26 @@ class Mostrar_resultados:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
         elif self.c_a / self.h > 2:
             self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
+        # endregion
+
+        # region tensões na base
+        self.tela_tensoes_base.configure(text=traduzir("tela_resultados.tensoes_base"))
+        self.texto_titulo_excentricidades.configure(text=traduzir("tela_resultados.tensoes_base_excentricidades"))
+        self.texto_titulo_abaco.configure(text=traduzir("tela_resultados.tensoes_base_abaco"))
+        self.texto_titulo_tensoes_vertices.configure(text=traduzir("tela_resultados.tensoes_base_vertices"))
+        # endregion
+
+        # region
+
+        # endregion
+
+        # region
+
+        # endregion
+
+        # region
+
+        # endregion
         
 
     def tela_de_resultados(self) -> None:
@@ -1786,101 +1806,144 @@ class Mostrar_resultados:
         self.sigma2 = aprox_valor(self.sigma1 - (self.sigma1 - self.sigma4) * sin(self.alpha_tensao) / (sin(self.alpha_tensao) + cos(self.alpha_tensao)))
         self.sigma3 = aprox_valor(self.sigma1 - (self.sigma1 - self.sigma4) * cos(self.alpha_tensao) / (sin(self.alpha_tensao) + cos(self.alpha_tensao)))
 
+
         # tela tensões na base
         if self.tela_tensoes_base:
             self.tela_tensoes_base.destroy()
-        self.tela_tensoes_base = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Tensões na base", padding=5)
-        self.tela_tensoes_base.pack(fill="both", expand=True)
+        self.tela_tensoes_base = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
+        self.tela_tensoes_base.pack(expand=True, fill="both", anchor="n")
 
-        tela_excentricidades = ttk.Frame(self.tela_tensoes_base)
-        tela_excentricidades.pack(fill="both", expand=True)
-        texto_excentricidade_1 = ttk.Label(tela_excentricidades, text="Excentricidades da força vertical")
-        texto_excentricidade_1.grid(row=0, column=0, sticky="w")
-        texto_excentricidade_2 = ttk.Label(tela_excentricidades, text=f"e_a = M_a / N_k")
-        texto_excentricidade_2.grid(row=1, column=0, sticky="w")
-        texto_excentricidade_3 = ttk.Label(tela_excentricidades, text=f"e_a = {self.M_a} / {self.N_k}")
-        texto_excentricidade_3.grid(row=2, column=0, sticky="w")
-        texto_excentricidade_4 = ttk.Label(tela_excentricidades, text=f"e_a = {self.e_a} {self.unidades["comprimento"]}")
-        texto_excentricidade_4.grid(row=3, column=0, sticky="w")
-        texto_excentricidade_5 = ttk.Label(tela_excentricidades, text=f"e_b = M_b / N_k")
-        texto_excentricidade_5.grid(row=1, column=1, sticky="w")
-        texto_excentricidade_6 = ttk.Label(tela_excentricidades, text=f"e_b = {self.M_b} / {self.N_k}")
-        texto_excentricidade_6.grid(row=2, column=1, sticky="w")
-        texto_excentricidade_7 = ttk.Label(tela_excentricidades, text=f"e_b = {self.e_b} {self.unidades["comprimento"]}")
-        texto_excentricidade_7.grid(row=3, column=1, sticky="w")
+        # configurações
+        padx, pady = 5, 3
 
+        # region excentricidades
+        self.quadro_excentricidades = ttk.Frame(self.tela_tensoes_base, padding=5)
+        self.quadro_excentricidades.pack(expand=True, fill="both", anchor="n")
+        self.quadro_excentricidades.columnconfigure(0, weight=1)
+        self.quadro_excentricidades.columnconfigure(1, weight=1)
+        self.texto_titulo_excentricidades = ttk.Label(self.quadro_excentricidades)
+        self.texto_titulo_excentricidades.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_excentricidade_a: list = [
+            r"e_a = \dfrac{M_a}{N_k}",
+            rf"e_a = \dfrac{{{self.M_a}}}{{{self.N_k}}}",
+            rf"e_a = {self.e_a} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        latex_excentricidade_b: list = [
+            r"e_b = \dfrac{M_b}{N_k}",
+            rf"e_b = \dfrac{{{self.M_b}}}{{{self.N_k}}}",
+            rf"e_b = {self.e_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_excentricidade_a = Imagem_Latex.criar_imagem(latex_excentricidade_a)
+        self.texto_excentricidade_a = ttk.Label(self.quadro_excentricidades,image=imagem_excentricidade_a)
+        self.texto_excentricidade_a.image = imagem_excentricidade_a
+        self.texto_excentricidade_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_excentricidade_b = Imagem_Latex.criar_imagem(latex_excentricidade_b)
+        self.texto_excentricidade_b = ttk.Label(self.quadro_excentricidades,image=imagem_excentricidade_b)
+        self.texto_excentricidade_b.image = imagem_excentricidade_b
+        self.texto_excentricidade_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_1 = ttk.Separator(self.tela_tensoes_base, orient="horizontal")
-        separador_1.pack(fill="x")
+        self.separador_tensoes_base_1 = ttk.Separator(self.tela_tensoes_base,orient="horizontal")
+        self.separador_tensoes_base_1.pack(fill="x")
 
-        tela_abaco = ttk.Frame(self.tela_tensoes_base)
-        tela_abaco.pack(fill="both", expand=True)
-        texto_abaco_1 = ttk.Label(tela_abaco, text="Dados do ábaco")
-        texto_abaco_1.grid(row=0, column=0, sticky="w")
-        texto_abaco_2 = ttk.Label(tela_abaco, text=f"η_a = e_a / A")
-        texto_abaco_2.grid(row=1, column=0, sticky="w")
-        texto_abaco_3 = ttk.Label(tela_abaco, text=f"η_a = {self.e_a} / {self.A}")
-        texto_abaco_3.grid(row=2, column=0, sticky="w")
-        texto_abaco_4 = ttk.Label(tela_abaco, text=f"η_a = {self.n_a}")
-        texto_abaco_4.grid(row=3, column=0, sticky="w")
-        texto_abaco_5 = ttk.Label(tela_abaco, text=f"η_b = e_b / B")
-        texto_abaco_5.grid(row=1, column=1, sticky="w")
-        texto_abaco_6 = ttk.Label(tela_abaco, text=f"η_b = {self.e_b} / {self.B}")
-        texto_abaco_6.grid(row=2, column=1, sticky="w")
-        texto_abaco_7 = ttk.Label(tela_abaco, text=f"η_b = {self.n_b}")
-        texto_abaco_7.grid(row=3, column=1, sticky="w")
-        texto_abaco_8 = ttk.Label(tela_abaco, text=f"Ábaco")
-        texto_abaco_8.grid(row=4, column=0, sticky="w")
-        texto_abaco_9 = ttk.Label(tela_abaco, text=f"Zona = {self.zona}")
-        texto_abaco_9.grid(row=5, column=0, sticky="w")
-        texto_abaco_10 = ttk.Label(tela_abaco, text=f"λ1 = {self.lambda1}")
-        texto_abaco_10.grid(row=6, column=0, sticky="w")
-        texto_abaco_11 = ttk.Label(tela_abaco, text=f"λ4 = {self.lambda4}")
-        texto_abaco_11.grid(row=7, column=0, sticky="w")
-        texto_abaco_12 = ttk.Label(tela_abaco, text=f"α = {self.angulo}°")
-        texto_abaco_12.grid(row=8, column=0, sticky="w")
+        # region dados do ábaco
+        self.quadro_abaco = ttk.Frame(self.tela_tensoes_base, padding=5)
+        self.quadro_abaco.pack(expand=True, fill="both", anchor="n")
+        self.quadro_abaco.columnconfigure(0, weight=1)
+        self.quadro_abaco.columnconfigure(1, weight=1)
+        self.texto_titulo_abaco = ttk.Label(self.quadro_abaco)
+        self.texto_titulo_abaco.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_eta_a: list = [
+            r"\eta_a = \dfrac{e_a}{A}",
+            rf"\eta_a = \dfrac{{{self.e_a}}}{{{self.A}}}",
+            rf"\eta_a = {self.n_a}"
+        ]
+        latex_eta_b: list = [
+            r"\eta_b = \dfrac{e_b}{B}",
+            rf"\eta_b = \dfrac{{{self.e_b}}}{{{self.B}}}",
+            rf"\eta_b = {self.n_b}"
+        ]
+        latex_abaco: list = [
+            rf"\mathrm{{Zona}} = {self.zona}",
+            rf"\lambda_1 = {self.lambda1}",
+            rf"\lambda_4 = {self.lambda4}",
+            rf"\alpha = {self.angulo}^\circ"
+        ]
+        imagem_eta_a = Imagem_Latex.criar_imagem(latex_eta_a)
+        self.texto_eta_a = ttk.Label(self.quadro_abaco,image=imagem_eta_a)
+        self.texto_eta_a.image = imagem_eta_a
+        self.texto_eta_a.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_eta_b = Imagem_Latex.criar_imagem(latex_eta_b)
+        self.texto_eta_b = ttk.Label(self.quadro_abaco,image=imagem_eta_b)
+        self.texto_eta_b.image = imagem_eta_b
+        self.texto_eta_b.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_abaco = Imagem_Latex.criar_imagem(latex_abaco)
+        self.texto_abaco = ttk.Label(self.quadro_abaco,image=imagem_abaco)
+        self.texto_abaco.image = imagem_abaco
+        self.texto_abaco.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
+        self.separador_tensoes_base_2 = ttk.Separator(self.tela_tensoes_base,orient="horizontal")
+        self.separador_tensoes_base_2.pack(fill="x")
 
-        separador_2 = ttk.Separator(self.tela_tensoes_base, orient="horizontal")
-        separador_2.pack(fill="x")
+        # region tensões nos vértices
+        self.quadro_tensoes_vertices = ttk.Frame(self.tela_tensoes_base, padding=5)
+        self.quadro_tensoes_vertices.pack(expand=True, fill="both", anchor="n")
+        self.quadro_tensoes_vertices.columnconfigure(0, weight=1)
+        self.quadro_tensoes_vertices.columnconfigure(1, weight=1)
+        self.texto_titulo_tensoes_vertices = ttk.Label(self.quadro_tensoes_vertices,text="Tensões nos vértices da sapata")
+        self.texto_titulo_tensoes_vertices.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
 
-        tela_tensoes_vertices = ttk.Frame(self.tela_tensoes_base)
-        tela_tensoes_vertices.pack(fill="both", expand=True)
-        texto_tensoes_vertices_1 = ttk.Label(tela_tensoes_vertices, text="Tensões nos vértices da sapata")
-        texto_tensoes_vertices_1.grid(row=0, column=0, sticky="w")
-        texto_tensoes_vertices_2 = ttk.Label(tela_tensoes_vertices, text=f"σ1 = k_maj * N_k / (λ1 * S_sap) ≤ 4 / 3 * P_adm")
-        texto_tensoes_vertices_2.grid(row=1, column=0, sticky="w")
-        texto_tensoes_vertices_3 = ttk.Label(tela_tensoes_vertices, text=f"σ1 = {self.k_maj} * {self.N_k} / ({self.lambda1} * {self.S_sap}) ≤ 4 / 3 * {self.P_adm}")
-        texto_tensoes_vertices_3.grid(row=2, column=0, sticky="w")
-        texto_tensoes_vertices_4 = ttk.Label(tela_tensoes_vertices, text=f"σ1 = {self.sigma1} {self.unidades["tensão"]} ≤ {self.sigma1_lim} {self.unidades["tensão"]}")
-        texto_tensoes_vertices_4.grid(row=3, column=0, sticky="w")
-
-        texto_tensoes_vertices_5 = ttk.Label(tela_tensoes_vertices, text=f"σ4 = λ4 * σ1")
-        texto_tensoes_vertices_5.grid(row=1, column=1, sticky="w")
-        texto_tensoes_vertices_6 = ttk.Label(tela_tensoes_vertices, text=f"σ4 = {self.lambda4} * {self.sigma1}")
-        texto_tensoes_vertices_6.grid(row=2, column=1, sticky="w")
-        texto_tensoes_vertices_7 = ttk.Label(tela_tensoes_vertices, text=f"σ4 = {self.sigma4} {self.unidades["tensão"]}")
-        texto_tensoes_vertices_7.grid(row=3, column=1, sticky="w")
+        latex_sigma1: list = [
+            r"\sigma_1 = \dfrac{k_{maj} \cdot N_k}{\lambda_1 \cdot S_{sap}} \leq \dfrac{4}{3} \cdot P_{adm}",
+            rf"\sigma_1 = \dfrac{{{self.k_maj} \cdot {self.N_k}}}{{{self.lambda1} \cdot {self.S_sap}}} \leq \dfrac{{4}}{{3}} \cdot {self.P_adm}",
+            rf"\sigma_1 = {self.sigma1} \ \mathrm{{{self.unidades["tensão"]}}} \leq {self.sigma1_lim} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        latex_sigma4: list = [
+            r"\sigma_4 = \lambda_4 \cdot \sigma_1",
+            rf"\sigma_4 = {self.lambda4} \cdot {self.sigma1}",
+            rf"\sigma_4 = {self.sigma4} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_sigma1 = Imagem_Latex.criar_imagem(latex_sigma1)
+        self.texto_sigma1 = ttk.Label(self.quadro_tensoes_vertices,image=imagem_sigma1)
+        self.texto_sigma1.image = imagem_sigma1
+        self.texto_sigma1.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_sigma4 = Imagem_Latex.criar_imagem(latex_sigma4)
+        self.texto_sigma4 = ttk.Label(self.quadro_tensoes_vertices,image=imagem_sigma4)
+        self.texto_sigma4.image = imagem_sigma4
+        self.texto_sigma4.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
 
         if self.rigidez:
-            texto_tensoes_vertices_8 = ttk.Label(tela_tensoes_vertices, text=f"σ2 = σ1 - (σ1 - σ4) * sen() / (sen() + cos())")
-            texto_tensoes_vertices_8.grid(row=4, column=0, sticky="w")
-            texto_tensoes_vertices_9 = ttk.Label(tela_tensoes_vertices, text=f"σ2 = {self.sigma1} - ({self.sigma1} - {self.sigma4}) * sen({self.alpha_tensao}) / (sen({self.alpha_tensao}) + cos({self.alpha_tensao}))")
-            texto_tensoes_vertices_9.grid(row=5, column=0, sticky="w")
-            texto_tensoes_vertices_10 = ttk.Label(tela_tensoes_vertices, text=f"σ2 = {self.sigma2} {self.unidades["tensão"]}")
-            texto_tensoes_vertices_10.grid(row=6, column=0, sticky="w")
+            latex_sigma2: list = [
+                r"\sigma_2 = \sigma_1 - \dfrac{(\sigma_1 - \sigma_4) \cdot \sin(\alpha)}{\sin(\alpha) + \cos(\alpha)}",
+                rf"\sigma_2 = {self.sigma1} - \dfrac{{({self.sigma1} - {self.sigma4}) \cdot \sin({self.alpha_tensao})}}{{\sin({self.alpha_tensao}) + \cos({self.alpha_tensao})}}",
+                rf"\sigma_2 = {self.sigma2} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            latex_sigma3: list = [
+                r"\sigma_3 = \sigma_1 - \dfrac{(\sigma_1 - \sigma_4) \cdot \cos(\alpha)}{\sin(\alpha) + \cos(\alpha)}",
+                rf"\sigma_3 = {self.sigma1} - \dfrac{{({self.sigma1} - {self.sigma4}) \cdot \cos({self.alpha_tensao})}}{{\sin({self.alpha_tensao}) + \cos({self.alpha_tensao})}}",
+                rf"\sigma_3 = {self.sigma3} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_sigma2 = Imagem_Latex.criar_imagem(latex_sigma2)
+            self.texto_sigma2 = ttk.Label(self.quadro_tensoes_vertices,image=imagem_sigma2)
+            self.texto_sigma2.image = imagem_sigma2
+            self.texto_sigma2.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+            imagem_sigma3 = Imagem_Latex.criar_imagem(latex_sigma3)
+            self.texto_sigma3 = ttk.Label(self.quadro_tensoes_vertices,image=imagem_sigma3)
+            self.texto_sigma3.image = imagem_sigma3
+            self.texto_sigma3.grid(column=1,row=2,sticky="w",padx=padx,pady=pady)
 
-            texto_tensoes_vertices_11 = ttk.Label(tela_tensoes_vertices, text=f"σ3 = σ1 - (σ1 - σ4) * cos() / (sen() + cos())")
-            texto_tensoes_vertices_11.grid(row=4, column=1, sticky="w")
-            texto_tensoes_vertices_12 = ttk.Label(tela_tensoes_vertices, text=f"σ3 = {self.sigma1} - ({self.sigma1} - {self.sigma4}) * cos({self.alpha_tensao}) / (sen({self.alpha_tensao}) + cos({self.alpha_tensao}))")
-            texto_tensoes_vertices_12.grid(row=5, column=1, sticky="w")
-            texto_tensoes_vertices_13 = ttk.Label(tela_tensoes_vertices, text=f"σ3 = {self.sigma3} {self.unidades["tensão"]}")
-            texto_tensoes_vertices_13.grid(row=6, column=1, sticky="w")
-        elif not self.rigidez:
+        else:
             if self.sigma4 < 0:
                 self.sigma4 = 0
-                texto_tensoes_vertices_8 = ttk.Label(tela_tensoes_vertices, text=f"σ4 = {self.sigma4} {self.unidades["tensão"]}")
-                texto_tensoes_vertices_8.grid(row=4, column=1, sticky="w")
+                latex_sigma4_negativo: list = [
+                    rf"\sigma_4 = {self.sigma4} \ \mathrm{{{self.unidades["tensão"]}}}"
+                ]
+                imagem_sigma4_negativo = Imagem_Latex.criar_imagem(latex_sigma4_negativo)
+                self.texto_sigma4_negativo = ttk.Label(self.quadro_tensoes_vertices,image=imagem_sigma4_negativo)
+                self.texto_sigma4_negativo.image = imagem_sigma4_negativo
+                self.texto_sigma4_negativo.grid(column=1,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
     def momentos_internos_2_excentricidade(self):
         #tela de momentos internos 2 excentricidades
