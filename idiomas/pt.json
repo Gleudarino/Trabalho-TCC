@@ -111,7 +111,13 @@
 		"armadura_taxa": "Taxa de armadura",
 		"armadura_esp": "Espaçamento",
 
-		"detalhamento": "Detalhamento da sapata"
+		"detalhamento": "Detalhamento da sapata",
+
+
+
+
+		"escorregamento": "Verificação do escorregamento",
+		"escorregamento_ver": "A verificação não é realizada por não possuir dados do solo."
 	},
 	"grego": {
 		"alpha": "α",

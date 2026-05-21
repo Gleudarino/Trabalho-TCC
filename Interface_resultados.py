@@ -202,6 +202,9 @@ class Mostrar_resultados:
         self.gancho_vert = None
         self.gancho_incl = None
 
+        # detalhamento
+        self.tela_detalhamento = None
+
         #diagonal comprimida
         self.u_0 = None
         self.F_Sd = None
@@ -219,6 +222,11 @@ class Mostrar_resultados:
         self.M_tomb2 = None
         self.M_estab1 = None
         self.M_estab2 = None
+
+        # escorregamento
+        self.tela_escorregamento = None
+        self.quadro_escorregamento = None
+        self.texto_escorregamento = None
 
         #ancoragem
         self.l_b = None
@@ -416,6 +424,83 @@ class Mostrar_resultados:
         self.tela_resultados.configure(text=traduzir("tela_resultados.titulo_tela_resultados"))
         self.botao_voltar.configure(text=traduzir("tela_resultados.botao_voltar"))
 
+
+        if self.rigidez:                # sapata rígida
+            # para sapata centrada
+            if self.M_a == 0 and self.M_b == 0:
+                self.base()
+                self.altura()
+                self.momentos_internos()
+                self.armadura()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # para sapata com dois momentos
+            elif self.M_a != 0 and self.M_b != 0:
+                self.base()
+                self.tensoes_na_base()
+                self.altura()
+                self.momentos_internos_2_excentricidade()
+                self.armadura()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # para sapata com um momento
+            elif self.M_a != 0 or self.M_b != 0:
+                self.base()
+                self.altura()
+                self.momentos_internos_1_excentricidade()
+                self.armadura()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # fendilhamento em plano horizontal
+            if self.bitola_sapata >= 25:
+                self.fendilhamento()
+            self.detalhamento()
+
+        elif not self.rigidez:          # sapata flexível
+            # para sapata centrada
+            if self.M_a == 0 and self.M_b == 0:
+                self.base()
+                self.altura()
+                self.momentos_internos()
+                self.armadura()
+                self.forca_cortante()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # para sapata com dois momentos
+            elif self.M_a != 0 and self.M_b != 0:
+                self.base()
+                self.tensoes_na_base()
+                self.altura()
+                self.momentos_internos_2_excentricidade()
+                self.armadura()
+                self.forca_cortante()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # para sapata com um momento
+            elif self.M_a != 0 or self.M_b != 0:
+                self.base()
+                self.altura()
+                self.momentos_internos_1_excentricidade()
+                self.armadura()
+                self.forca_cortante()
+                self.diagonal_comprimida()
+                self.tombamento()
+                self.escorregamento()
+            # fendilhamento em plano horizontal
+            if self.bitola_sapata >= 25:
+                self.fendilhamento()
+            self.detalhamento()
+
+
+
+
+
+
         # region widgets da base da sapata
         self.tela_resultados_base.configure(text=traduzir("tela_resultados.base_sapata"))
         self.texto_titulo_base_carga_vertical.configure(text=traduzir("tela_resultados.carga_vertical"))
@@ -445,72 +530,75 @@ class Mostrar_resultados:
             self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} B")
         # endregion
 
-        # region widgets dos momentos internos
-        self.tela_resultados_momentos_internos.configure(text=traduzir("tela_resultados.momentos_internos"))
-        self.texto_titulo_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
-        if 0.5 <= self.c_a / self.h <= 2:
-            self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
-            self.texto_titulo_momentos_internos_pressao_solo.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
-            self.texto_titulo_momentos_internos_distancia_referencia.configure(text=traduzir("tela_resultados.momentos_internos_distancia_referencia"))
-            self.texto_titulo_momentos_internos_momento_referencia.configure(text=traduzir("tela_resultados.momentos_internos_momentos_referencia"))
-        elif 0.5 > self.c_a / self.h:
-            self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
-        elif self.c_a / self.h > 2:
-            self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
-        # endregion
+        if self.M_a == 0 and self.M_b == 0:
+            # region widgets dos momentos internos
+            self.tela_resultados_momentos_internos.configure(text=traduzir("tela_resultados.momentos_internos"))
+            self.texto_titulo_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
+            if 0.5 <= self.c_a / self.h <= 2:
+                self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
+                self.texto_titulo_momentos_internos_pressao_solo.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
+                self.texto_titulo_momentos_internos_distancia_referencia.configure(text=traduzir("tela_resultados.momentos_internos_distancia_referencia"))
+                self.texto_titulo_momentos_internos_momento_referencia.configure(text=traduzir("tela_resultados.momentos_internos_momentos_referencia"))
+            elif 0.5 > self.c_a / self.h:
+                self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
+            elif self.c_a / self.h > 2:
+                self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
+            # endregion
 
-        # region widgets dos momentos internos com uma excentricidade
-        self.tela_resultados_momentos_uma_excentricidade.configure(text=traduzir("tela_resultados.momentos_internos"))
-        self.texto_titulo_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
-        if 0.5 <= self.c_a / self.h <= 2:
-            self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
+        elif self.M_a != 0 or self.M_b != 0:
+            # region widgets dos momentos internos com uma excentricidade
+            self.tela_resultados_momentos_uma_excentricidade.configure(text=traduzir("tela_resultados.momentos_internos"))
+            self.texto_titulo_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
+            if 0.5 <= self.c_a / self.h <= 2:
+                self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_ok"))
 
-            self.texto_titulo_momentos_uma_excentricidade_limite_exc.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_limite_exc"))
-            self.texto_titulo_momentos_uma_excentricidade_excentricidade.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_excentricidade"))
-            self.texto_titulo_momentos_uma_excentricidade_verificacao.configure(text=traduzir("tela_resultados.verificacao"))
-            self.texto_titulo_momentos_uma_excentricidade_tensoes.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_tensao"))
-            if self.rigidez:
-                self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
-                self.texto_titulo_momentos_uma_excentricidade_distancia.configure(text=traduzir("tela_resultados.momentos_internos_distancia_referencia"))
-                self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_internos_momentos_referencia"))
-            elif not self.rigidez:
-                self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
-                self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_momentos_max"))
-                self.texto_titulo_momentos_uma_excentricidade_forca.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_forca_normal"))
-                self.texto_titulo_momentos_uma_excentricidade_cortante.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_cortante"))
-        elif 0.5 > self.c_a / self.h:
-            self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
-        elif self.c_a / self.h > 2:
-            self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
-        # endregion
+                self.texto_titulo_momentos_uma_excentricidade_limite_exc.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_limite_exc"))
+                self.texto_titulo_momentos_uma_excentricidade_excentricidade.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_excentricidade"))
+                self.texto_titulo_momentos_uma_excentricidade_verificacao.configure(text=traduzir("tela_resultados.verificacao"))
+                self.texto_titulo_momentos_uma_excentricidade_tensoes.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_tensao"))
+                if self.rigidez:
+                    self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
+                    self.texto_titulo_momentos_uma_excentricidade_distancia.configure(text=traduzir("tela_resultados.momentos_internos_distancia_referencia"))
+                    self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_internos_momentos_referencia"))
+                elif not self.rigidez:
+                    self.texto_titulo_momentos_uma_excentricidade_pressao.configure(text=traduzir("tela_resultados.momentos_internos_pressao_solo"))
+                    self.texto_titulo_momentos_uma_excentricidade_momento.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_momentos_max"))
+                    self.texto_titulo_momentos_uma_excentricidade_forca.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_forca_normal"))
+                    self.texto_titulo_momentos_uma_excentricidade_cortante.configure(text=traduzir("tela_resultados.momentos_uma_excentricidade_cortante"))
+            elif 0.5 > self.c_a / self.h:
+                self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
+            elif self.c_a / self.h > 2:
+                self.texto_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
+            # endregion
 
-        # region tensões na base
-        self.tela_tensoes_base.configure(text=traduzir("tela_resultados.tensoes_base"))
-        self.texto_titulo_excentricidades.configure(text=traduzir("tela_resultados.tensoes_base_excentricidades"))
-        self.texto_titulo_abaco.configure(text=traduzir("tela_resultados.tensoes_base_abaco"))
-        self.texto_titulo_tensoes_vertices.configure(text=traduzir("tela_resultados.tensoes_base_vertices"))
-        # endregion
+        elif self.M_a != 0 and self.M_b != 0:
+            # region tensões na base
+            self.tela_tensoes_base.configure(text=traduzir("tela_resultados.tensoes_base"))
+            self.texto_titulo_excentricidades.configure(text=traduzir("tela_resultados.tensoes_base_excentricidades"))
+            self.texto_titulo_abaco.configure(text=traduzir("tela_resultados.tensoes_base_abaco"))
+            self.texto_titulo_tensoes_vertices.configure(text=traduzir("tela_resultados.tensoes_base_vertices"))
+            # endregion
 
-        # region momentos internos com duas excentricidades
-        self.tela_momentos_internos_2_excentricidade.configure(text=traduzir("tela_resultados.momentos_duas_exc"))
-        self.texto_titulo_ceb70.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites"))
-        if 0.5 <= self.c_a / self.h <= 2:
-            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_ok"))
-            if self.rigidez:
-                self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
-                self.texto_titulo_distancia_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_distancia"))
-                self.texto_titulo_momentos_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos"))
+            # region momentos internos com duas excentricidades
+            self.tela_momentos_internos_2_excentricidade.configure(text=traduzir("tela_resultados.momentos_duas_exc"))
+            self.texto_titulo_ceb70.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites"))
+            if 0.5 <= self.c_a / self.h <= 2:
+                self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_ok"))
+                if self.rigidez:
+                    self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
+                    self.texto_titulo_distancia_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_distancia"))
+                    self.texto_titulo_momentos_s1.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos"))
 
-            elif not self.rigidez:
-                self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
-                self.texto_titulo_forca_normal.configure(text=traduzir("tela_resultados.momentos_duas_exc_forca"))
-                self.texto_titulo_momentos_maximos.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos_max"))
+                elif not self.rigidez:
+                    self.texto_titulo_pressao_solo.configure(text=traduzir("tela_resultados.momentos_duas_exc_pressao"))
+                    self.texto_titulo_forca_normal.configure(text=traduzir("tela_resultados.momentos_duas_exc_forca"))
+                    self.texto_titulo_momentos_maximos.configure(text=traduzir("tela_resultados.momentos_duas_exc_momentos_max"))
 
-        elif 0.5 > self.c_a / self.h:
-            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
-        elif self.c_a / self.h > 2:
-            self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
-        # endregion
+            elif 0.5 > self.c_a / self.h:
+                self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
+            elif self.c_a / self.h > 2:
+                self.texto_ceb70_ok.configure(text=traduzir("tela_resultados.momentos_duas_exc_limites_nao_ok"))
+            # endregion
 
         # region armadura
         self.tela_armadura.configure(text=traduzir("tela_resultados.armadura"))
@@ -521,29 +609,30 @@ class Mostrar_resultados:
         self.texto_titulo_espacamento.configure(text=traduzir("tela_resultados.armadura_esp"))
         # endregion
 
-        # region
+        # region detalhamento
         self.tela_detalhamento.configure(text=traduzir("tela_resultados.detalhamento"))
+        # endregion
+
+        # region diagonal comprimida
 
         # endregion
 
-        # region
+        # region força cortante
 
         # endregion
 
-        # region
+        if self.bitola_sapata >= 25:
+            # region fendilhamento
+            pass
+            # endregion
+
+        # region tombamento
 
         # endregion
 
-        # region
-
-        # endregion
-
-        # region
-
-        # endregion
-
-        # region
-
+        # region escorregamento
+        self.tela_escorregamento.configure(text=traduzir("tela_resultados.escorregamento"))
+        self.texto_escorregamento.configure(text=traduzir("tela_resultados.escorregamento_ver"))
         # endregion
 
     def tela_de_resultados(self) -> None:
@@ -564,6 +653,8 @@ class Mostrar_resultados:
 
     def base(self):
         # define a tela de resultados - Base
+        if self.tela_resultados_base:
+            self.tela_resultados_base.destroy()
         self.tela_resultados_base = ttk.LabelFrame(self.tela_lateral_scroll.inner, padding=5)
         self.tela_resultados_base.pack(expand=True, fill="both", anchor="n")
         # configurações
@@ -963,8 +1054,6 @@ class Mostrar_resultados:
                 rf"h_0 = {aprox_valor(max(self.h / 3, 15))} \ \mathrm{{{self.unidades["comprimento"]}}} \ ≥ \ 15 cm",
                 rf"h_0 = {self.h_0} \ \mathrm{{{self.unidades["comprimento"]}}}"
             ]
-            print(aprox_valor(self.h_0 / 3))
-            print(aprox_valor(max(self.h_0 / 3, 15)))
         elif self.unidades["comprimento"] == "mm":
             latex_altura_face_vert: list = [
                 r"h_0 = \dfrac{h}{3} \ ≥ \ 150 mm",
@@ -2566,103 +2655,6 @@ class Mostrar_resultados:
             self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y4_barraB- self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
             # endregion
 
-        if False:
-            # tela detalhamento
-            tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Detalhamento da sapata", padding=5)
-            tela_detalhamento.pack(expand=True, fill="both")
-
-            #tela de desenho
-            desenho = tkinter.Canvas(tela_detalhamento, height=(self.B+100), width=(self.A+100))
-            desenho.pack(expand=True, fill="both", anchor="center")
-
-            # área da sapata
-            desenho.create_rectangle(20, 20, 20+self.A, 20+self.B, width=2)
-            desenho.create_rectangle(20+self.A/2-self.a_p/2, 20+self.B/2-self.b_p/2, 20+self.A/2+self.a_p/2, 20+self.B/2+self.b_p/2, width=2)
-            desenho.create_line(20, 20, 20+self.A/2-self.a_p/2, 20+self.B/2-self.b_p/2)
-            desenho.create_line(20, 20+self.B, 20+self.A/2-self.a_p/2, 20+self.B/2+self.b_p/2)
-            desenho.create_line(20+self.A, 20, 20+self.A/2+self.a_p/2, 20+self.B/2-self.b_p/2)
-            desenho.create_line(20+self.A, 20+self.B, 20+self.A/2+self.a_p/2, 20+self.B/2+self.b_p/2)
-
-            #textos das dimensões da sapata
-            desenho.create_text(20+self.A/2, 20, anchor="s", text=f"{self.A}")
-            desenho.create_text(20, 20+self.B/2, angle=90, anchor="s", text=f"{self.B}")
-            desenho.create_text(20+self.A/2, 20+self.B/2-self.b_p/2, anchor="s", text=f"{self.a_p}")
-            desenho.create_text(20+self.A/2-self.a_p/2, 20+self.B/2, angle=90, anchor="s", text=f"{self.b_p}")
-
-            #setas e texto na sapata
-            desenho.create_line(20+5/6*self.A, 20, 20+5/6*self.A, 20+self.B, width=1, arrow="both")
-            desenho.create_line(20, 20+1/5*self.B, 20+self.A, 20+1/5*self.B, width=1, arrow="both")
-            desenho.create_text(19+5/6*self.A, 20+self.B/2, anchor="s", text=f"N1 - {self.barras_A} c/{self.s_A}", angle=90)
-            desenho.create_text(20+self.A/2, 20+1/5*self.B, anchor="s", text=f"N2 - {self.barras_B} c/{self.s_B}")
-
-            #barras de aço e texto
-            x1_barraA = 20+self.cobrimento+self.gancho_incl*cos(radians(self.alfa_inca))
-            y1_barraA = 70+self.B-self.cobrimento-self.gancho_vert-self.gancho_incl*sin(radians(self.alfa_inca))
-            x2_barraA = 20+self.cobrimento
-            y2_barraA = 70+self.B-self.cobrimento-self.gancho_vert
-            x3_barraA = 20+self.cobrimento
-            y3_barraA = 70+self.B-self.cobrimento
-
-            x4_barraA = 20+self.A-self.cobrimento
-            y4_barraA = y3_barraA
-            x5_barraA = 20+self.A-self.cobrimento
-            y5_barraA = y2_barraA
-            x6_barraA = 20+self.A-self.cobrimento-self.gancho_incl*cos(radians(self.alfa_inca))
-            y6_barraA = y1_barraA
-            C_A = self.A-self.cobrimento*2+(self.gancho_vert+self.gancho_incl)*2
-            C_B = self.B-self.cobrimento*2+(self.gancho_vert+self.gancho_incl)*2
-
-            desenho.create_line((x1_barraA,y1_barraA), (x2_barraA,y2_barraA), (x3_barraA,y3_barraA), (x4_barraA,y4_barraA), (x5_barraA,y5_barraA), (x6_barraA,y6_barraA), width=2)
-            desenho.create_text(20+self.A/2, y3_barraA, anchor="n",
-                                text=f"{self.barras_A} N1 - Ø {self.bitola_sapata} {self.unidades["bitola"]} c/{self.s_A} C = {C_A}")
-            desenho.create_text(20+self.A/2, y3_barraA, anchor="s",
-                                text=f"{self.A-self.cobrimento*2}")
-
-            desenho.create_text(x2_barraA, y3_barraA-self.gancho_vert/2, anchor="s", angle=90,
-                                text=f"{self.gancho_vert}")
-            desenho.create_text(x4_barraA, y3_barraA-self.gancho_vert/2, anchor="s", angle=270,
-                                text=f"{self.gancho_vert}")
-
-            desenho.create_text(x2_barraA+self.gancho_incl*cos(radians(self.alfa_inca))/2,
-                                y2_barraA-self.gancho_incl*sin(radians(self.alfa_inca))/2,
-                                anchor="s", angle=self.alfa_inca, text=f"{self.gancho_incl}")
-
-            desenho.create_text(x4_barraA-self.gancho_incl*cos(radians(self.alfa_inca))/2,
-                                y2_barraA-self.gancho_incl*sin(radians(self.alfa_inca))/2,
-                                anchor="s", angle=-self.alfa_inca, text=f"{self.gancho_incl}")
-
-            x1_barraB = 70+self.A-self.cobrimento-self.gancho_vert-self.gancho_incl*cos(radians(90-self.alfa_incb))
-            y1_barraB = 20+self.cobrimento+self.gancho_incl*sin(radians(90-self.alfa_incb))
-            x2_barraB = 70+self.A-self.cobrimento-self.gancho_vert
-            y2_barraB = 20+self.cobrimento
-            x3_barraB = 70+self.A-self.cobrimento
-            y3_barraB = 20+self.cobrimento
-
-            x4_barraB = x3_barraB
-            y4_barraB = 20+self.B-self.cobrimento
-            x5_barraB = x2_barraB
-            y5_barraB = 20+self.B-self.cobrimento
-            x6_barraB = x1_barraB
-            y6_barraB = 20+self.B-self.cobrimento-self.gancho_incl*sin(radians(90-self.alfa_incb))
-            desenho.create_line((x1_barraB,y1_barraB), (x2_barraB,y2_barraB), (x3_barraB,y3_barraB), (x4_barraB,y4_barraB), (x5_barraB,y5_barraB), (x6_barraB,y6_barraB), width=2)
-            desenho.create_text(x3_barraB, 20+self.B/2, anchor="n", angle=90,
-                                text=f"{self.barras_B} N2 - Ø {self.bitola_sapata} {self.unidades["bitola"]} c/{self.s_B} C = {C_B}")
-            desenho.create_text(x3_barraB, 20+self.B/2, anchor="s", angle=90,
-                                text=f"{self.B - self.cobrimento * 2}")
-
-            desenho.create_text(x3_barraB-self.gancho_vert/2, y2_barraB, anchor="s",
-                                text=f"{self.gancho_vert}")
-            desenho.create_text(x3_barraB-self.gancho_vert/2, y4_barraB, anchor="s", angle=180,
-                                text=f"{self.gancho_vert}")
-
-            desenho.create_text(x2_barraB - self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,
-                                y2_barraB + self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,
-                                anchor="s", angle=90 - self.alfa_incb, text=f"{self.gancho_incl}")
-
-            desenho.create_text(x2_barraB - self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,
-                                y4_barraB - self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,
-                                anchor="s", angle=(90 + self.alfa_incb), text=f"{self.gancho_incl}")
-
     def diagonal_comprimida(self):
         # tela diagonal comprimida
         tela_diagonal_comprimida = ttk.Labelframe(self.tela_lateral_scroll.inner, text=f"Verificação da punção", padding=5)
@@ -3433,12 +3425,18 @@ class Mostrar_resultados:
 
     def escorregamento(self):
         # tela escorregamento
-        tela_escorregamento = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Verificação do escorregamento", padding=5)
-        tela_escorregamento.pack(expand=True, fill="both")
-        tela_escorregamento.columnconfigure(0, weight=1)
+        if self.tela_escorregamento:
+            self.tela_escorregamento.destroy()
+        self.tela_escorregamento = ttk.Labelframe(self.tela_lateral_scroll.inner,text="Verificação do escorregamento",padding=5)
+        self.tela_escorregamento.pack(expand=True,fill="both",anchor="n")
+        # configurações
+        padx, pady = 5, 3
 
-        texto_normal_1 = ttk.Label(tela_escorregamento, text="A verificação não é realizada por não possuir dados do solo.")
-        texto_normal_1.grid(row=0, column=0, sticky="w")
+        self.quadro_escorregamento = ttk.Frame(self.tela_escorregamento,padding=5)
+        self.quadro_escorregamento.pack(expand=True,fill="both",anchor="n")
+        self.quadro_escorregamento.columnconfigure(0, weight=1)
+        self.texto_escorregamento = ttk.Label(self.quadro_escorregamento)
+        self.texto_escorregamento.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
 
 
 

@@ -94,7 +94,6 @@ class Notebook:
         global dados_para_salvar, lista_interfaces_dados_salvar
         contador = 1
         for aba_notebook in self.lista_interfaces_dados:
-            print("DADOS_SAPATA_NOTEBOOK", aba_notebook.obter_dados())
             self.dados[f"sapata_{contador}"].update(aba_notebook.obter_dados())
             contador += 1
 
@@ -110,7 +109,6 @@ def salvar_dados_notebook():
 
     contador = 1
     for aba_notebook in lista_interfaces_dados_salvar:
-        print("DADOS_SAPATA_NOTEBOOK", aba_notebook.obter_dados())
         dados_para_salvar[f"sapata_{contador}"].update(aba_notebook.obter_dados())
         contador += 1
     atualizar_infos = Sistema_salvar_carregar
