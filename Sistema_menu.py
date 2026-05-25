@@ -123,12 +123,10 @@ def salvar() -> None:
 
 def carregar(root) -> None:
     # abrir notebook, gerar widgets e passar dados
-    reiniciar(root)
     carregar_infos = Sistema_salvar_carregar
     funcionou = carregar_infos.abrir_arquivo()
-
     if funcionou != None:
-        print("CARREGAR: ", carregar_infos.dados_salvos)
+        reiniciar(root)
         Interface_inicial.avancar_carregado(carregar_infos.dados_salvos)
     pass
 

@@ -180,7 +180,6 @@ class Mostrar_resultados:
 
         # region momentos_internos
         self.tela_resultados_momentos_internos = None
-
         self.p_d = None
         self.x_A = None
         self.x_B = None
@@ -238,6 +237,7 @@ class Mostrar_resultados:
         self.tela_detalhamento = None
 
         #diagonal comprimida
+        self.tela_diagonal_comprimida = None
         self.u_0 = None
         self.F_Sd = None
         self.tau_Sd = None
@@ -249,7 +249,11 @@ class Mostrar_resultados:
         self.tau_Sd1A = None
         self.tau_Sd1B = None
 
+        # força cortante
+        self.tela_forca_cortante = None
+
         # tombamento
+        self.tela_tombamento = None
         self.M_tomb1 = None
         self.M_tomb2 = None
         self.M_estab1 = None
@@ -268,7 +272,6 @@ class Mostrar_resultados:
         self.converter_dados()
         self.tela_de_resultados()
         self.atualizar_texto()
-
 
     def converter_dados(self) -> None:
         """Converte dados da sapata de unidades dos dados para unidades usada para cálculo."""
@@ -562,6 +565,7 @@ class Mostrar_resultados:
         self.texto_titulo_numero_barras.configure(text=traduzir("tela_resultados.armadura_barras"))
         self.texto_titulo_taxa_armadura.configure(text=traduzir("tela_resultados.armadura_taxa"))
         self.texto_titulo_espacamento.configure(text=traduzir("tela_resultados.armadura_esp"))
+        self.texto_titulo_ancoragem.configure(text=traduzir("tela_resultados.armadura_ancoragem"))
         # endregion
 
         # region detalhamento
@@ -616,43 +620,43 @@ class Mostrar_resultados:
         # endregion
 
         # region força cortante
-        self.tela_forca_cortante.configure(text=traduzir("tela_resultados.cortante"))
-        self.texto_titulo_forca_cortante.configure(text=traduzir("tela_resultados.cortante_forca"))
-        self.texto_titulo_tensao_resistente.configure(text=traduzir("tela_resultados.cortante_resist"))
-        self.texto_titulo_coeficiente_k.configure(text=traduzir("tela_resultados.cortante_k"))
-        self.texto_titulo_taxa_armadura.configure(text=traduzir("tela_resultados.cortante_armadura"))
-        self.texto_titulo_tensao_inicial.configure(text=traduzir("tela_resultados.cortante_tensao_i"))
-        self.texto_titulo_resistencia_cisalhamento.configure(text=traduzir("tela_resultados.cortante_resist_cis"))
-        self.texto_titulo_verificacao_cisalhamento.configure(text=traduzir("tela_resultados.cortante_verif"))
+        if not self.rigidez:          # sapata flexível
+            self.tela_forca_cortante.configure(text=traduzir("tela_resultados.cortante"))
+            self.texto_titulo_forca_cortante.configure(text=traduzir("tela_resultados.cortante_forca"))
+            self.texto_titulo_tensao_resistente.configure(text=traduzir("tela_resultados.cortante_resist"))
+            self.texto_titulo_coeficiente_k.configure(text=traduzir("tela_resultados.cortante_k"))
+            self.texto_titulo_taxa_armadura.configure(text=traduzir("tela_resultados.cortante_armadura"))
+            self.texto_titulo_tensao_inicial.configure(text=traduzir("tela_resultados.cortante_tensao_i"))
+            self.texto_titulo_resistencia_cisalhamento.configure(text=traduzir("tela_resultados.cortante_resist_cis"))
+            self.texto_titulo_verificacao_cisalhamento.configure(text=traduzir("tela_resultados.cortante_verif"))
 
-        tau_Rd = aprox_valor(0.25 * self.f_ctd)
-        if self.unidades["comprimento"] == "m":
-            altura = self.d
-            k = 1.6 - self.d
-        elif self.unidades["comprimento"] == "cm":
-            altura = self.d / 100
-            k = 1.6 - self.d / 100
-        else:
-            altura = self.d / 1000
-            k = 1.6 - self.d / 1000
-        k = abs(k)
-        k = max(k, 1)
-        area_bitola = ((self.bitola_sapata / 10 / 2) ** 2) * pi
-        rho_1A = max(aprox_valor(self.barras_A * area_bitola / (100 * self.d)), 0.02)
-        rho_1B = max(aprox_valor(self.barras_B * area_bitola / (100 * self.d)), 0.02)
-        V_rd1A = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1A)) * 100 * self.d)
-        V_rd1B = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1B)) * 100 * self.d)
-        if self.A >= 5 * self.d:
-            if self.V_Ad <= V_rd1A:
-                self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_ok"))
+            tau_Rd = aprox_valor(0.25 * self.f_ctd)
+            if self.unidades["comprimento"] == "m":
+                altura = self.d
+                k = 1.6 - self.d
+            elif self.unidades["comprimento"] == "cm":
+                altura = self.d / 100
+                k = 1.6 - self.d / 100
             else:
-                self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
-        if self.B >= 5 * self.d:
-            if self.V_Bd <= V_rd1B:
-                self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_ok"))
-            else:
-                self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
-
+                altura = self.d / 1000
+                k = 1.6 - self.d / 1000
+            k = abs(k)
+            k = max(k, 1)
+            area_bitola = ((self.bitola_sapata / 10 / 2) ** 2) * pi
+            rho_1A = max(aprox_valor(self.barras_A * area_bitola / (100 * self.d)), 0.02)
+            rho_1B = max(aprox_valor(self.barras_B * area_bitola / (100 * self.d)), 0.02)
+            V_rd1A = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1A)) * 100 * self.d)
+            V_rd1B = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1B)) * 100 * self.d)
+            if self.A >= 5 * self.d:
+                if self.V_Ad <= V_rd1A:
+                    self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_ok"))
+                else:
+                    self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
+            if self.B >= 5 * self.d:
+                if self.V_Bd <= V_rd1B:
+                    self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_ok"))
+                else:
+                    self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
         # endregion
 
         if self.bitola_sapata >= 25:
@@ -910,9 +914,6 @@ class Mostrar_resultados:
         self.texto_base_abas_sapata_equacao_2.image = imagem_base_abas_2
         self.texto_base_abas_sapata_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
-        self.separador_base_5 = ttk.Separator(self.tela_resultados_base, orient="horizontal")
-        self.separador_base_5.pack(fill="x")
-
     def altura(self):
         traduzir = self.tradutor.traduzir                           # .configure(text=traduzir("tela_resultados."))
         # define a tela de resultados - Altura
@@ -920,7 +921,6 @@ class Mostrar_resultados:
             self.tela_resultados_altura.destroy()
         self.tela_resultados_altura = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
         self.tela_resultados_altura.pack(expand=True, fill="both", anchor="n")
-
         # configurações
         padx, pady = 5, 3
         
@@ -2459,12 +2459,12 @@ class Mostrar_resultados:
         self.texto_titulo_area_metro = ttk.Label(self.quadro_area_metro)
         self.texto_titulo_area_metro.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
         latex_area_metro_a: list = [
-            r"Tx_A = \dfrac{A_{sA}}{B - 2 \cdot cobrimento}",
+            r"Tx_A = \dfrac{A_{sA}}{B - 2 \cdot c}",
             rf"Tx_A = \dfrac{{{self.A_sA}}}{{{self.B} - 2 \cdot {self.cobrimento}}}",
             rf"Tx_A = {self.Tx_A} \ \mathrm{{{self.unidades["área"]}/m}}"
         ]
         latex_area_metro_b: list = [
-            r"Tx_B = \dfrac{A_{sB}}{A - 2 \cdot cobrimento}",
+            r"Tx_B = \dfrac{A_{sB}}{A - 2 \cdot c}",
             rf"Tx_B = \dfrac{{{self.A_sB}}}{{{self.A} - 2 \cdot {self.cobrimento}}}",
             rf"Tx_B = {self.Tx_B} \ \mathrm{{{self.unidades["área"]}/m}}"
         ]
@@ -2518,13 +2518,19 @@ class Mostrar_resultados:
             self.barras_B = int((self.barras_B // 1) + 1)
 
         latex_numero_barras_final: list = [
-            rf"n_A = {self.barras_A}",
-            rf"n_B = {self.barras_B}"
+            rf"n_A = {self.barras_A}"
         ]
         imagem_numero_barras_final = Imagem_Latex.criar_imagem(latex_numero_barras_final)
         self.texto_numero_barras_final = ttk.Label(self.quadro_numero_barras,image=imagem_numero_barras_final)
         self.texto_numero_barras_final.image = imagem_numero_barras_final
-        self.texto_numero_barras_final.grid(column=0,row=2,columnspan=2,sticky="w",padx=padx,pady=pady)
+        self.texto_numero_barras_final.grid(column=0,row=2,columnspan=1,sticky="w",padx=padx,pady=pady)
+        latex_numero_barras_final1: list = [
+            rf"n_B = {self.barras_B}"
+        ]
+        imagem_numero_barras_final1 = Imagem_Latex.criar_imagem(latex_numero_barras_final1)
+        self.texto_numero_barras_final1 = ttk.Label(self.quadro_numero_barras,image=imagem_numero_barras_final1)
+        self.texto_numero_barras_final1.image = imagem_numero_barras_final1
+        self.texto_numero_barras_final1.grid(column=1,row=2,columnspan=1,sticky="w",padx=padx,pady=pady)
         # endregion
 
         self.separador_armadura_3 = ttk.Separator(self.tela_armadura,orient="horizontal")
@@ -2576,12 +2582,12 @@ class Mostrar_resultados:
         self.texto_titulo_espacamento = ttk.Label(self.quadro_espacamento)
         self.texto_titulo_espacamento.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
         latex_espacamento_a: list = [
-            r"s_A = \dfrac{B - 2 \cdot cobrimento}{n_A}",
+            r"s_A = \dfrac{B - 2 \cdot c}{n_A}",
             rf"s_A = \dfrac{{{self.B} - 2 \cdot {self.cobrimento}}}{{{self.barras_A}}}",
             rf"s_A = {self.s_A} \ \mathrm{{{self.unidades["comprimento"]}}}"
         ]
         latex_espacamento_b: list = [
-            r"s_B = \dfrac{A - 2 \cdot cobrimento}{n_B}",
+            r"s_B = \dfrac{A - 2 \cdot c}{n_B}",
             rf"s_B = \dfrac{{{self.A} - 2 \cdot {self.cobrimento}}}{{{self.barras_B}}}",
             rf"s_B = {self.s_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
         ]
@@ -2596,14 +2602,21 @@ class Mostrar_resultados:
 
         self.s_A = ((self.s_A // 0.5) + 1) / 2
         self.s_B = ((self.s_B // 0.5) + 1) / 2
+
         latex_espacamento_final: list = [
-            rf"s_A = {self.s_A} \ \mathrm{{{self.unidades["comprimento"]}}}",
-            rf"s_B = {self.s_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            rf"s_A = {self.s_A} \ \mathrm{{{self.unidades["comprimento"]}}}"
         ]
         imagem_espacamento_final = Imagem_Latex.criar_imagem(latex_espacamento_final)
         self.texto_espacamento_final = ttk.Label(self.quadro_espacamento,image=imagem_espacamento_final)
         self.texto_espacamento_final.image = imagem_espacamento_final
-        self.texto_espacamento_final.grid(column=0,row=2,columnspan=2,sticky="w",padx=padx,pady=pady)
+        self.texto_espacamento_final.grid(column=0,row=2,columnspan=1,sticky="w",padx=padx,pady=pady)
+        latex_espacamento_final1: list = [
+            rf"s_B = {self.s_B} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_espacamento_final1 = Imagem_Latex.criar_imagem(latex_espacamento_final1)
+        self.texto_espacamento_final1 = ttk.Label(self.quadro_espacamento,image=imagem_espacamento_final1)
+        self.texto_espacamento_final1.image = imagem_espacamento_final1
+        self.texto_espacamento_final1.grid(column=1,row=2,columnspan=1,sticky="w",padx=padx,pady=pady)
         # endregion
 
         self.separador_armadura_5 = ttk.Separator(self.tela_armadura,orient="horizontal")
@@ -2619,7 +2632,7 @@ class Mostrar_resultados:
         self.quadro_ancoragem.columnconfigure(0, weight=1)
         self.quadro_ancoragem.columnconfigure(1, weight=1)
 
-        self.texto_titulo_ancoragem = ttk.Label(self.quadro_ancoragem,text="Comprimento de ancoragem")
+        self.texto_titulo_ancoragem = ttk.Label(self.quadro_ancoragem)
         self.texto_titulo_ancoragem.grid(column=0,row=0,columnspan=2,sticky="w",padx=padx,pady=pady)
         latex_ancoragem: list = [
             rf"l_{{b,nec}} = {self.l_b_sap} \ \mathrm{{{self.unidades["comprimento"]}}}",
@@ -2660,7 +2673,7 @@ class Mostrar_resultados:
         # sapata
         self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=2)
         # pilar
-        self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2)
+        self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2,fill="#d9d9d9")
         # diagonais
         self.canvas_detalhamento.create_line(x0,y0,xp0,yp0)
         self.canvas_detalhamento.create_line(x0,y1,xp0,yp1)
@@ -2856,8 +2869,8 @@ class Mostrar_resultados:
         self.texto_titulo_altura_util_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
         latex_altura_util_C_linha: list = [
             r"d' = \dfrac{d_a + d_b}{2}",
-            r"d' = \dfrac{(d - (h - h_0)\cdot a'/c_a) + (d - (h - h_0)\cdot a'/c_b)}{2}",
-            rf"d' = \dfrac{{({self.d} - ({self.h} - {self.h_0}) \cdot {a_ast} / {self.c_a}) + ({self.d} - ({self.h} - {self.h_0}) \cdot {a_ast} / {self.c_b})}}{{2}}",
+            r"d' = \dfrac{(d - (h - h_0)\cdot \dfrac{a'}{c_a}) + (d - (h - h_0)\cdot \dfrac{a'}{c_b})}{2}",
+            rf"d' = \dfrac{{({self.d} - ({self.h} - {self.h_0}) \cdot \dfrac{{{a_ast}}}{{{self.c_a}}}) + ({self.d} - ({self.h} - {self.h_0}) \cdot \dfrac{{{a_ast}}}{{{self.c_b}}})}}{{2}}",
             rf"d' = {d_C} \ \mathrm{{{self.unidades["comprimento"]}}}"
         ]
         imagem_altura_util_C_linha = Imagem_Latex.criar_imagem(latex_altura_util_C_linha)
@@ -3687,15 +3700,29 @@ class Mostrar_resultados:
 # classe que cria imagens de equações
 class Imagem_Latex:
     @staticmethod
+    def tem_fracao(texto: str) -> int:
+        """Retorna o nível de frações da expressão."""
+        quantidade = texto.count(r"\frac{") + texto.count(r"\dfrac{")
+
+        if quantidade >= 1:
+            return 4  # com fração
+        return 3  # sem fração
+
     def criar_imagem(latex, tamanho=3):
         """ Cria imagens a partir de equações em Latex."""
+        qt = 0
+        espacamento: list = []
+        for i in latex:
+            qt += Imagem_Latex.tem_fracao(i)
+            espacamento.append(Imagem_Latex.tem_fracao(i))
+        div = 1 / qt
 
         largura = max(4.0, len(latex) * 0.12)
-        altura = len(latex) * 0.15
+        altura = qt * 0.05
         fig, ax = plt.subplots(figsize=(largura, altura))
 
         y = 1.0
-        espacamento = 1 / (len(latex))
+        cont = 0
         for linha in latex:
             ax.text(
                 0.0,
@@ -3705,7 +3732,8 @@ class Imagem_Latex:
                 ha='left',
                 va='top'
             )
-            y -= espacamento
+            y -= espacamento[cont] * div
+            cont += 1
         ax.axis('off')
 
         caminho = "temp.png"
@@ -3719,3 +3747,4 @@ class Imagem_Latex:
         plt.close(fig)
 
         return ImageTk.PhotoImage(Image.open(caminho))
+
