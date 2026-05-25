@@ -113,6 +113,17 @@
 
 		"detalhamento": "Detalhamento da sapata",
 
+		"cortante": "Verificação da força cortante",
+		"cortante_forca": "Força cortante",
+		"cortante_resist": "Tensão resistente de cálculo",
+		"cortante_k": "Coeficiente k",
+		"cortante_armadura": "Taxa de armadura",
+		"cortante_tensao_i": "Tensão inicial no concreto",
+		"cortante_resist_cis": "Resistência de projeto ao cisalhamento",
+		"cortante_verif": "Verificação",
+		"cortante_ok": "OK! Não é necessário a armadura de cisalhamento.",
+		"cortante_nao_ok": "Não OK! Será necessário a armadura de cisalhamento.",
+
 		"fendilhamento": "Verificação do fendilhamento",
 		"fendilhamento_forca": "Força de fendilhamento",
 		"fendilhamento_resist": "Força resistente de fendilhamento",

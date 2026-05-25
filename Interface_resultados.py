@@ -541,6 +541,42 @@ class Mostrar_resultados:
         # endregion
 
         # region força cortante
+        self.tela_forca_cortante.configure(text=traduzir("tela_resultados.cortante"))
+        self.texto_titulo_forca_cortante.configure(text=traduzir("tela_resultados.cortante_forca"))
+        self.texto_titulo_tensao_resistente.configure(text=traduzir("tela_resultados.cortante_resist"))
+        self.texto_titulo_coeficiente_k.configure(text=traduzir("tela_resultados.cortante_k"))
+        self.texto_titulo_taxa_armadura.configure(text=traduzir("tela_resultados.cortante_armadura"))
+        self.texto_titulo_tensao_inicial.configure(text=traduzir("tela_resultados.cortante_tensao_i"))
+        self.texto_titulo_resistencia_cisalhamento.configure(text=traduzir("tela_resultados.cortante_resist_cis"))
+        self.texto_titulo_verificacao_cisalhamento.configure(text=traduzir("tela_resultados.cortante_verif"))
+
+        tau_Rd = aprox_valor(0.25 * self.f_ctd)
+        if self.unidades["comprimento"] == "m":
+            altura = self.d
+            k = 1.6 - self.d
+        elif self.unidades["comprimento"] == "cm":
+            altura = self.d / 100
+            k = 1.6 - self.d / 100
+        else:
+            altura = self.d / 1000
+            k = 1.6 - self.d / 1000
+        k = abs(k)
+        k = max(k, 1)
+        area_bitola = ((self.bitola_sapata / 10 / 2) ** 2) * pi
+        rho_1A = max(aprox_valor(self.barras_A * area_bitola / (100 * self.d)), 0.02)
+        rho_1B = max(aprox_valor(self.barras_B * area_bitola / (100 * self.d)), 0.02)
+        V_rd1A = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1A)) * 100 * self.d)
+        V_rd1B = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1B)) * 100 * self.d)
+        if self.A >= 5 * self.d:
+            if self.V_Ad <= V_rd1A:
+                self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_ok"))
+            else:
+                self.texto_resultado_verificacao_A.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
+        if self.B >= 5 * self.d:
+            if self.V_Bd <= V_rd1B:
+                self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_ok"))
+            else:
+                self.texto_resultado_verificacao_B.configure(text=traduzir("tela_resultados.cortante_nao_ok"))
 
         # endregion
 
@@ -555,7 +591,7 @@ class Mostrar_resultados:
                 tensao_max = self.p_d
             else:
                 tensao_max = self.sigma1
-            # region força de fendilhamento
+            # força de fendilhamento
             N_sd = aprox_valor(self.gama_f * self.S_sap * tensao_max)
             F_rd_teorico = self.a_p * self.b_p * self.f_cd * (self.S_sap / (self.a_p * self.b_p)) ** 0.5
             F_rd_limite = 3.3 * self.f_cd * self.a_p * self.b_p
@@ -3028,203 +3064,229 @@ class Mostrar_resultados:
             texto_superficie_C_14.grid(row=17, column=0, columnspan=3, sticky="w")
 
     def forca_cortante(self):
-        if self.A < 5*self.d and self.B < 5*self.d or self.rigidez:
+        if self.A < 5 * self.d and self.B < 5 * self.d or self.rigidez:
             return
-        # tela força cortante
-        tela_forca_cortante = ttk.Labelframe(self.tela_lateral_scroll.inner, text=f"Verificação da força cortante", padding=5)
-        tela_forca_cortante.pack(expand=True, fill="both")
 
-        #tensão atuante de cálculo do concreto ao cisalhamento
-        tela_tensao_atuante = ttk.Frame(tela_forca_cortante)
-        tela_tensao_atuante.pack(expand=True, fill="both")
+        # tela força cortante
+        if self.tela_forca_cortante:
+            self.tela_forca_cortante.destroy()
+        self.tela_forca_cortante = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_forca_cortante.pack(expand=True, fill="both", anchor="n")
+        # configurações
+        padx, pady = 5, 3
+
+        # valores
         V_SdA = aprox_valor(self.gama_f * self.V_Ad)
         V_SdB = aprox_valor(self.gama_f * self.V_Bd)
-        texto_tensao_atuante_1 = ttk.Label(tela_tensao_atuante, text=f"Força cortante")
-        texto_tensao_atuante_1.grid(row=0, column=0, sticky="w")
-        if self.A >= 5*self.d:
-            texto_tensao_atuante_2 = ttk.Label(tela_tensao_atuante, text=f"V_SdA = γf * V_Ad")
-            texto_tensao_atuante_2.grid(row=1, column=0, sticky="w")
-            texto_tensao_atuante_3 = ttk.Label(tela_tensao_atuante, text=f"V_SdA = {self.gama_f} * {self.V_Ad}")
-            texto_tensao_atuante_3.grid(row=2, column=0, sticky="w")
-            texto_tensao_atuante_4 = ttk.Label(tela_tensao_atuante, text=f"V_SdA = {V_SdA} {self.unidades["carga"]}")
-            texto_tensao_atuante_4.grid(row=3, column=0, sticky="w")
-        if self.B >= 5*self.d and self.A >= 5*self.d:
-            texto_tensao_atuante_5 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = γf * V_Bd")
-            texto_tensao_atuante_5.grid(row=1, column=1, sticky="w")
-            texto_tensao_atuante_6 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = {self.gama_f} * {self.V_Bd}")
-            texto_tensao_atuante_6.grid(row=2, column=1, sticky="w")
-            texto_tensao_atuante_7 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = {V_SdB} {self.unidades["carga"]}")
-            texto_tensao_atuante_7.grid(row=3, column=1, sticky="w")
-        elif self.B >= 5*self.d > self.A:
-            texto_tensao_atuante_5 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = γf * V_Bd")
-            texto_tensao_atuante_5.grid(row=1, column=0, sticky="w")
-            texto_tensao_atuante_6 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = {self.gama_f} * {self.V_Bd}")
-            texto_tensao_atuante_6.grid(row=2, column=0, sticky="w")
-            texto_tensao_atuante_7 = ttk.Label(tela_tensao_atuante, text=f"V_SdB = {V_SdB} {self.unidades["carga"]}")
-            texto_tensao_atuante_7.grid(row=3, column=0, sticky="w")
-
-        separador_0 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_0.pack(expand=True, fill="x")
-
-        #tensão resistente de cálculo do concreto ao cisalhamento
-        tela_tensao_resist = ttk.Frame(tela_forca_cortante)
-        tela_tensao_resist.pack(expand=True, fill="both")
         tau_Rd = aprox_valor(0.25 * self.f_ctd)
-        texto_tensao_resist_1 = ttk.Label(tela_tensao_resist, text=f"Tensão resistente de cálculo")
-        texto_tensao_resist_1.grid(row=0, column=0, sticky="w")
-        texto_tensao_resist_2 = ttk.Label(tela_tensao_resist, text=f"τ_Rd = 0.25 * f_ctd")
-        texto_tensao_resist_2.grid(row=1, column=0, sticky="w")
-        texto_tensao_resist_3 = ttk.Label(tela_tensao_resist, text=f"τ_Rd = 0.25 * {self.f_ctd}")
-        texto_tensao_resist_3.grid(row=2, column=0, sticky="w")
-        texto_tensao_resist_4 = ttk.Label(tela_tensao_resist, text=f"τ_Rd = {tau_Rd} {self.unidades["tensão"]}")
-        texto_tensao_resist_4.grid(row=3, column=0, sticky="w")
 
-        separador_1 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_1.pack(expand=True, fill="x")
-
-        #coeficiente k
-        tela_coef_k = ttk.Frame(tela_forca_cortante)
-        tela_coef_k.pack(expand=True, fill="both")
         if self.unidades["comprimento"] == "m":
+            altura = self.d
             k = 1.6 - self.d
-            k = - k if k < 0 else k
-            k = 1 if k < 1 else k
-        if self.unidades["comprimento"] == "cm":
-            k = 1.6 - self.d/100
-            k = - k if k < 0 else k
-            k = 1 if k < 1 else k
-        if self.unidades["comprimento"] == "mm":
-            k = 1.6 - self.d/1000
-            k = - k if k < 0 else k
-            k = 1 if k < 1 else k
-        texto_coef_k_1 = ttk.Label(tela_coef_k, text=f"Coeficiente k")
-        texto_coef_k_1.grid(row=0, column=0, sticky="w")
-        texto_coef_k_2 = ttk.Label(tela_coef_k, text=f"k = |1.6 - d| , com d em metros")
-        texto_coef_k_2.grid(row=1, column=0, sticky="w")
-        texto_coef_k_3 = ttk.Label(tela_coef_k, text=f"k = |1.6 - {self.d}|")
-        texto_coef_k_3.grid(row=2, column=0, sticky="w")
-        texto_coef_k_4 = ttk.Label(tela_coef_k, text=f"k = {k}")
-        texto_coef_k_4.grid(row=3, column=0, sticky="w")
-
-        separador_2 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_2.pack(expand=True, fill="x")
-
-        # taxa de armadura
-        tela_armadura_taxa = ttk.Frame(tela_forca_cortante)
-        tela_armadura_taxa.pack(expand=True, fill="both")
-        area_bitola = ((self.bitola_sapata /10 / 2) ** 2) * pi
-        rho_1A = max(aprox_valor(self.barras_A * area_bitola / (100 * self.d)),0.02)
-        rho_1B = max(aprox_valor(self.barras_B * area_bitola / (100 * self.d)),0.02)
-        texto_armadura_taxa_0 = ttk.Label(tela_armadura_taxa, text="Taxa de armadura")
-        texto_armadura_taxa_0.grid(row=0, column=0, sticky="w")
-        if self.A >= 5*self.d:
-            texto_armadura_taxa_1 = ttk.Label(tela_armadura_taxa, text="ρ_1A = nº barras A * π * (⌀ / 2)^ 2 / (100 * d) ≤ 0.02")
-            texto_armadura_taxa_1.grid(row=1, column=0, sticky="w")
-            texto_armadura_taxa_2 = ttk.Label(tela_armadura_taxa, text=f"ρ_1A = {self.barras_A} * π * ({self.bitola_sapata / 10} / 2)^ 2 / (100 * {self.d}) ≤ 0.02")
-            texto_armadura_taxa_2.grid(row=2, column=0, sticky="w")
-            texto_armadura_taxa_3 = ttk.Label(tela_armadura_taxa, text=f"ρ_1A = {rho_1A}")
-            texto_armadura_taxa_3.grid(row=3, column=0, sticky="w")
-        if self.B >= 5*self.d and self.A >= 5*self.d:
-            texto_armadura_taxa_4 = ttk.Label(tela_armadura_taxa, text="ρ_1B = nº barras B * π * (⌀ / 2)^ 2 / (100 * d) ≤ 0.02")
-            texto_armadura_taxa_4.grid(row=1, column=1, sticky="w")
-            texto_armadura_taxa_5 = ttk.Label(tela_armadura_taxa, text=f"ρ_1B = {self.barras_B} * π * ({self.bitola_sapata / 10} / 2)^ 2 / (100 * {self.d}) ≤ 0.02")
-            texto_armadura_taxa_5.grid(row=2, column=1, sticky="w")
-            texto_armadura_taxa_6 = ttk.Label(tela_armadura_taxa, text=f"ρ_1B = {rho_1B}")
-            texto_armadura_taxa_6.grid(row=3, column=1, sticky="w")
-        elif self.B >= 5*self.d > self.A:
-            texto_armadura_taxa_4 = ttk.Label(tela_armadura_taxa, text="ρ_1B = nº barras B * π * (⌀ / 2)^ 2 / (100 * d) ≤ 0.02")
-            texto_armadura_taxa_4.grid(row=1, column=0, sticky="w")
-            texto_armadura_taxa_5 = ttk.Label(tela_armadura_taxa, text=f"ρ_1B = {self.barras_B} * π * ({self.bitola_sapata / 10} / 2)^ 2 / (100 * {self.d}) ≤ 0.02")
-            texto_armadura_taxa_5.grid(row=2, column=0, sticky="w")
-            texto_armadura_taxa_6 = ttk.Label(tela_armadura_taxa, text=f"ρ_1B = {rho_1B}")
-            texto_armadura_taxa_6.grid(row=3, column=0, sticky="w")
-
-        separador_3 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_3.pack(expand=True, fill="x")
-
-        #tensão inicial no concreto
-        tela_tensao_i = ttk.Frame(tela_forca_cortante)
-        tela_tensao_i.pack(expand=True, fill="both")
-        texto_tensao_i_1 = ttk.Label(tela_tensao_i, text=f"Tensão inicial no concreto")
-        texto_tensao_i_1.grid(row=0, column=0, sticky="w")
-        texto_tensao_i_2 = ttk.Label(tela_tensao_i, text=f"N_Sd = 0 ⇒ σ_cp = 0")
-        texto_tensao_i_2.grid(row=1, column=0, sticky="w")
-
-        separador_4 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_4.pack(expand=True, fill="x")
-
-        #Resistência de projeto ao cisalhamento
-        tela_resist = ttk.Frame(tela_forca_cortante)
-        tela_resist.pack(expand=True, fill="both")
-        V_rd1A = aprox_valor((tau_Rd * k *(1.2 + 40 * rho_1A) + 0.15 * 0) * 100 * self.d)
-        V_rd1B = aprox_valor((tau_Rd * k *(1.2 + 40 * rho_1B) + 0.15 * 0) * 100 * self.d)
-        texto_resist_1 = ttk.Label(tela_resist, text=f"Resistência de projeto ao cisalhamento")
-        texto_resist_1.grid(row=0, column=0, sticky="w")
-        if self.A >= 5*self.d:
-            texto_resist_2 = ttk.Label(tela_resist, text=f"V_Rd1A = [τ_Rd * k *(1.2 + 40 * ρ_1A) + 0.15 * σ_cp] * b_w * d")
-            texto_resist_2.grid(row=1, column=0, sticky="w")
-            texto_resist_3 = ttk.Label(tela_resist, text=f"V_Rd1A = [{tau_Rd} * {k} *(1.2 + 40 * {rho_1A}) + 0.15 * 0] * 100 * {self.d}")
-            texto_resist_3.grid(row=2, column=0, sticky="w")
-            texto_resist_4 = ttk.Label(tela_resist, text=f"V_Rd1A = {V_rd1A} {self.unidades["carga"]}")
-            texto_resist_4.grid(row=3, column=0, sticky="w")
-        if self.B >= 5*self.d and self.A >= 5*self.d:
-            texto_resist_5 = ttk.Label(tela_resist, text=f"V_Rd1B = [τ_Rd * k *(1.2 + 40 * ρ_1B) + 0.15 * σ_cp] * b_w * d")
-            texto_resist_5.grid(row=1, column=1, sticky="w")
-            texto_resist_6 = ttk.Label(tela_resist, text=f"V_Rd1B = [{tau_Rd} * {k} *(1.2 + 40 * {rho_1B}) + 0.15 * 0] * 100 * {self.d}")
-            texto_resist_6.grid(row=2, column=1, sticky="w")
-            texto_resist_7 = ttk.Label(tela_resist, text=f"V_Rd1B = {V_rd1B} {self.unidades["carga"]}")
-            texto_resist_7.grid(row=3, column=1, sticky="w")
-        elif self.B >= 5*self.d > self.A:
-            texto_resist_5 = ttk.Label(tela_resist, text=f"V_Rd1B = [τ_Rd * k *(1.2 + 40 * ρ_1B) + 0.15 * σ_cp] * b_w * d")
-            texto_resist_5.grid(row=1, column=0, sticky="w")
-            texto_resist_6 = ttk.Label(tela_resist, text=f"V_Rd1B = [{tau_Rd} * {k} *(1.2 + 40 * {rho_1B}) + 0.15 * 0] * 100 * {self.d}")
-            texto_resist_6.grid(row=2, column=0, sticky="w")
-            texto_resist_7 = ttk.Label(tela_resist, text=f"V_Rd1B = {V_rd1B} {self.unidades["carga"]}")
-            texto_resist_7.grid(row=3, column=0, sticky="w")
-
-        separador_5 = ttk.Separator(tela_forca_cortante, orient="horizontal")
-        separador_5.pack(expand=True, fill="x")
-
-        #Verificação da dispensa da armadura de cisalhamento
-        tela_verif = ttk.Frame(tela_forca_cortante)
-        tela_verif.pack(expand=True, fill="both")
-        texto_verif_1 = ttk.Label(tela_verif, text=f"Verificação")
-        texto_verif_1.grid(row=0, column=0, sticky="w")
-        if self.A >= 5*self.d:
-            texto_verif_2 = ttk.Label(tela_verif, text=f"V_Ad ≤ V_Rd1A")
-            texto_verif_2.grid(row=1, column=0, sticky="w")
-            texto_verif_3 = ttk.Label(tela_verif, text=f"{self.V_Ad} {self.unidades["carga"]} ≤ {V_rd1B} {self.unidades["carga"]}")
-            texto_verif_3.grid(row=2, column=0, sticky="w")
-        if self.B >= 5*self.d and self.A >= 5*self.d:
-            texto_verif_4 = ttk.Label(tela_verif, text=f"V_Bd ≤ V_Rd1B")
-            texto_verif_4.grid(row=1, column=1, sticky="w")
-            texto_verif_5 = ttk.Label(tela_verif, text=f"{self.V_Bd} {self.unidades["carga"]} ≤ {V_rd1B} {self.unidades["carga"]}")
-            texto_verif_5.grid(row=2, column=1, sticky="w")
-        elif self.B >= 5*self.d > self.A:
-            texto_verif_4 = ttk.Label(tela_verif, text=f"V_Bd ≤ V_Rd1B")
-            texto_verif_4.grid(row=1, column=0, sticky="w")
-            texto_verif_5 = ttk.Label(tela_verif, text=f"{self.V_Bd} {self.unidades["carga"]} ≤ {V_rd1B} {self.unidades["carga"]}")
-            texto_verif_5.grid(row=2, column=0, sticky="w")
-
-        if self.A >= 5*self.d and self.V_Ad <= V_rd1A:
-            texto_verif_6 = ttk.Label(tela_verif, text=f"OK! Não é necessário a armadura de cisalhamento.")
-            texto_verif_6.grid(row=3, column=0, sticky="w")
+        elif self.unidades["comprimento"] == "cm":
+            altura = self.d / 100
+            k = 1.6 - self.d / 100
         else:
-            texto_verif_6 = ttk.Label(tela_verif, text=f"Não OK! Será necessário a armadura de cisalhamento.")
-            texto_verif_6.grid(row=3, column=0, sticky="w")
+            altura = self.d / 1000
+            k = 1.6 - self.d / 1000
+        k = abs(k)
+        k = max(k, 1)
 
-        if self.B >= 5*self.d and self.A >= 5*self.d and self.V_Bd <= V_rd1B:
-            texto_verif_7 = ttk.Label(tela_verif, text=f"OK! Não é necessário a armadura de cisalhamento.")
-            texto_verif_7.grid(row=3, column=1, sticky="w")
-        elif self.B >= 5*self.d and self.A >= 5*self.d and self.V_Bd > V_rd1B:
-            texto_verif_7 = ttk.Label(tela_verif, text=f"Não OK! Será necessário a armadura de cisalhamento.")
-            texto_verif_7.grid(row=3, column=1, sticky="w")
-        elif self.B >= 5*self.d > self.A and self.V_Bd <= V_rd1B:
-            texto_verif_7 = ttk.Label(tela_verif, text=f"OK! Não é necessário a armadura de cisalhamento.")
-            texto_verif_7.grid(row=3, column=0, sticky="w")
-        elif self.B >= 5*self.d > self.A and self.V_Bd > V_rd1B:
-            texto_verif_7 = ttk.Label(tela_verif, text=f"Não OK! Será necessário a armadura de cisalhamento.")
-            texto_verif_7.grid(row=3, column=0, sticky="w")
+        area_bitola = ((self.bitola_sapata / 10 / 2) ** 2) * pi
+        rho_1A = max(aprox_valor(self.barras_A * area_bitola / (100 * self.d)), 0.02)
+        rho_1B = max(aprox_valor(self.barras_B * area_bitola / (100 * self.d)), 0.02)
+        V_rd1A = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1A)) * 100 * self.d)
+        V_rd1B = aprox_valor((tau_Rd * k * (1.2 + 40 * rho_1B)) * 100 * self.d)
+
+        # region força cortante
+        self.quadro_forca_cortante = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_forca_cortante.pack(expand=True,fill="both",anchor="n")
+        self.quadro_forca_cortante.columnconfigure(0, weight=1)
+        self.quadro_forca_cortante.columnconfigure(1, weight=1)
+
+        self.texto_titulo_forca_cortante = ttk.Label(self.quadro_forca_cortante)
+        self.texto_titulo_forca_cortante.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        if self.A >= 5 * self.d:
+            latex_forca_cortante_A: list = [
+                r"V_{SdA} = \gamma_f \cdot V_{Ad}",
+                rf"V_{{SdA}} = {self.gama_f} \cdot {self.V_Ad}",
+                rf"V_{{SdA}} = {V_SdA} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_forca_cortante_A = Imagem_Latex.criar_imagem(latex_forca_cortante_A)
+            self.texto_forca_cortante_A = ttk.Label(self.quadro_forca_cortante,image=imagem_forca_cortante_A)
+            self.texto_forca_cortante_A.image = imagem_forca_cortante_A
+            self.texto_forca_cortante_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        if self.B >= 5 * self.d:
+            coluna_B = 1 if self.A >= 5 * self.d else 0
+            latex_forca_cortante_B: list = [
+                r"V_{SdB} = \gamma_f \cdot V_{Bd}",
+                rf"V_{{SdB}} = {self.gama_f} \cdot {self.V_Bd}",
+                rf"V_{{SdB}} = {V_SdB} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_forca_cortante_B = Imagem_Latex.criar_imagem(latex_forca_cortante_B)
+            self.texto_forca_cortante_B = ttk.Label(self.quadro_forca_cortante,image=imagem_forca_cortante_B)
+            self.texto_forca_cortante_B.image = imagem_forca_cortante_B
+            self.texto_forca_cortante_B.grid(column=coluna_B,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_1 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_1.pack(fill="x")
+
+        # region tensão resistente
+        self.quadro_tensao_resistente = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_tensao_resistente.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_tensao_resistente = ttk.Label(self.quadro_tensao_resistente)
+        self.texto_titulo_tensao_resistente.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_tau_rd: list = [
+            r"\tau_{Rd} = 0.25 \cdot f_{ctd}",
+            rf"\tau_{{Rd}} = 0.25 \cdot {self.f_ctd}",
+            rf"\tau_{{Rd}} = {tau_Rd} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_tau_rd = Imagem_Latex.criar_imagem(latex_tau_rd)
+        self.texto_tau_rd = ttk.Label(self.quadro_tensao_resistente,image=imagem_tau_rd)
+        self.texto_tau_rd.image = imagem_tau_rd
+        self.texto_tau_rd.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_2 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_2.pack(fill="x")
+
+        # region coeficiente k
+        self.quadro_coeficiente_k = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_coeficiente_k.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_coeficiente_k = ttk.Label(self.quadro_coeficiente_k)
+        self.texto_titulo_coeficiente_k.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_coeficiente_k: list = [
+            r"k = \left| 1.6 - d \right|",
+            rf"k = \left| 1.6 - {altura} \right|",
+            rf"k = {k}"
+        ]
+        imagem_coeficiente_k = Imagem_Latex.criar_imagem(latex_coeficiente_k)
+        self.texto_coeficiente_k = ttk.Label(self.quadro_coeficiente_k,image=imagem_coeficiente_k)
+        self.texto_coeficiente_k.image = imagem_coeficiente_k
+        self.texto_coeficiente_k.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_3 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_3.pack(fill="x")
+
+        # region taxa de armadura
+        self.quadro_taxa_armadura = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_taxa_armadura.pack(expand=True,fill="both",anchor="n")
+        self.quadro_taxa_armadura.columnconfigure(0, weight=1)
+        self.quadro_taxa_armadura.columnconfigure(1, weight=1)
+
+        self.texto_titulo_taxa_armadura = ttk.Label(self.quadro_taxa_armadura)
+        self.texto_titulo_taxa_armadura.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        if self.A >= 5 * self.d:
+            latex_taxa_armadura_A: list = [
+                r"\rho_{1A} = \dfrac{n_A \cdot \pi \cdot \left(\dfrac{\phi}{2}\right)^2}{100 \cdot d} \leq 0.02",
+                rf"\rho_{{1A}} = \dfrac{{{self.barras_A} \cdot \pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}{{100 \cdot {self.d}}} \leq 0.02",
+                rf"\rho_{{1A}} = {rho_1A}"
+            ]
+            imagem_taxa_armadura_A = Imagem_Latex.criar_imagem(latex_taxa_armadura_A)
+            self.texto_taxa_armadura_A = ttk.Label(self.quadro_taxa_armadura,image=imagem_taxa_armadura_A)
+            self.texto_taxa_armadura_A.image = imagem_taxa_armadura_A
+            self.texto_taxa_armadura_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+
+        if self.B >= 5 * self.d:
+            coluna_B = 1 if self.A >= 5 * self.d else 0
+            latex_taxa_armadura_B: list = [
+                r"\rho_{1B} = \dfrac{n_B \cdot \pi \cdot \left(\dfrac{\phi}{2}\right)^2}{100 \cdot d} \leq 0.02",
+                rf"\rho_{{1B}} = \dfrac{{{self.barras_B} \cdot \pi \cdot \left(\dfrac{{{self.bitola_sapata / 10}}}{{2}}\right)^2}}{{100 \cdot {self.d}}} \leq 0.02",
+                rf"\rho_{{1B}} = {rho_1B}"
+            ]
+            imagem_taxa_armadura_B = Imagem_Latex.criar_imagem(latex_taxa_armadura_B)
+            self.texto_taxa_armadura_B = ttk.Label(self.quadro_taxa_armadura,image=imagem_taxa_armadura_B)
+            self.texto_taxa_armadura_B.image = imagem_taxa_armadura_B
+            self.texto_taxa_armadura_B.grid(column=coluna_B,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_4 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_4.pack(fill="x")
+
+        # region tensão inicial no concreto
+        self.quadro_tensao_inicial = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_tensao_inicial.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_tensao_inicial = ttk.Label(self.quadro_tensao_inicial)
+        self.texto_titulo_tensao_inicial.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_tensao_inicial: list = [
+            r"N_{Sd} = 0 \Rightarrow \sigma_{cp} = 0"
+        ]
+        imagem_tensao_inicial = Imagem_Latex.criar_imagem(latex_tensao_inicial)
+        self.texto_tensao_inicial = ttk.Label(self.quadro_tensao_inicial,image=imagem_tensao_inicial)
+        self.texto_tensao_inicial.image = imagem_tensao_inicial
+        self.texto_tensao_inicial.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_5 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_5.pack(fill="x")
+
+        # region resistência ao cisalhamento
+        self.quadro_resistencia_cisalhamento = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_resistencia_cisalhamento.pack(expand=True,fill="both",anchor="n")
+        self.quadro_resistencia_cisalhamento.columnconfigure(0, weight=1)
+        self.quadro_resistencia_cisalhamento.columnconfigure(1, weight=1)
+        self.texto_titulo_resistencia_cisalhamento = ttk.Label(self.quadro_resistencia_cisalhamento)
+        self.texto_titulo_resistencia_cisalhamento.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        if self.A >= 5 * self.d:
+            latex_resistencia_A: list = [
+                r"V_{Rd1A} = [\tau_{Rd} \cdot k \cdot (1.2 + 40 \cdot \rho_{1A}) + 0.15 \cdot \sigma_{cp}] \cdot b_w \cdot d",
+                rf"V_{{Rd1A}} = [{tau_Rd} \cdot {k} \cdot (1.2 + 40 \cdot {rho_1A}) + 0.15 \cdot 0] \cdot 100 \cdot {self.d}",
+                rf"V_{{Rd1A}} = {V_rd1A} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_resistencia_A = Imagem_Latex.criar_imagem(latex_resistencia_A)
+            self.texto_resistencia_A = ttk.Label(self.quadro_resistencia_cisalhamento,image=imagem_resistencia_A)
+            self.texto_resistencia_A.image = imagem_resistencia_A
+            self.texto_resistencia_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        if self.B >= 5 * self.d:
+            coluna_B = 1 if self.A >= 5 * self.d else 0
+            latex_resistencia_B: list = [
+                r"V_{Rd1B} = [\tau_{Rd} \cdot k \cdot (1.2 + 40 \cdot \rho_{1B}) + 0.15 \cdot \sigma_{cp}] \cdot b_w \cdot d",
+                rf"V_{{Rd1B}} = [{tau_Rd} \cdot {k} \cdot (1.2 + 40 \cdot {rho_1B}) + 0.15 \cdot 0] \cdot 100 \cdot {self.d}",
+                rf"V_{{Rd1B}} = {V_rd1B} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_resistencia_B = Imagem_Latex.criar_imagem(latex_resistencia_B)
+            self.texto_resistencia_B = ttk.Label(self.quadro_resistencia_cisalhamento,image=imagem_resistencia_B)
+            self.texto_resistencia_B.image = imagem_resistencia_B
+            self.texto_resistencia_B.grid(column=coluna_B,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        self.separador_forca_cortante_6 = ttk.Separator(self.tela_forca_cortante,orient="horizontal")
+        self.separador_forca_cortante_6.pack(fill="x")
+
+        # region verificação
+        self.quadro_verificacao_cisalhamento = ttk.Frame(self.tela_forca_cortante,padding=5)
+        self.quadro_verificacao_cisalhamento.pack(expand=True,fill="both",anchor="n")
+        self.quadro_verificacao_cisalhamento.columnconfigure(0, weight=1)
+        self.quadro_verificacao_cisalhamento.columnconfigure(1, weight=1)
+        self.texto_titulo_verificacao_cisalhamento = ttk.Label(self.quadro_verificacao_cisalhamento)
+        self.texto_titulo_verificacao_cisalhamento.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        if self.A >= 5 * self.d:
+            latex_verificacao_A: list = [
+                r"V_{Ad} \leq V_{Rd1A}",
+                rf"{self.V_Ad} \ \mathrm{{{self.unidades["carga"]}}} \leq {V_rd1A} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_verificacao_A = Imagem_Latex.criar_imagem(latex_verificacao_A)
+            self.texto_verificacao_A = ttk.Label(self.quadro_verificacao_cisalhamento,image=imagem_verificacao_A)
+            self.texto_verificacao_A.image = imagem_verificacao_A
+            self.texto_verificacao_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+            self.texto_resultado_verificacao_A = ttk.Label(self.quadro_verificacao_cisalhamento)
+            self.texto_resultado_verificacao_A.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+
+        if self.B >= 5 * self.d:
+            coluna_B = 1 if self.A >= 5 * self.d else 0
+            latex_verificacao_B: list = [
+                r"V_{Bd} \leq V_{Rd1B}",
+                rf"{self.V_Bd} \ \mathrm{{{self.unidades["carga"]}}} \leq {V_rd1B} \ \mathrm{{{self.unidades["carga"]}}}"
+            ]
+            imagem_verificacao_B = Imagem_Latex.criar_imagem(latex_verificacao_B)
+            self.texto_verificacao_B = ttk.Label(self.quadro_verificacao_cisalhamento,image=imagem_verificacao_B)
+            self.texto_verificacao_B.image = imagem_verificacao_B
+            self.texto_verificacao_B.grid(column=coluna_B,row=1,sticky="w",padx=padx,pady=pady)
+            self.texto_resultado_verificacao_B = ttk.Label(self.quadro_verificacao_cisalhamento)
+            self.texto_resultado_verificacao_B.grid(column=coluna_B,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
     def ancoragem(self, bitola):
         # tipo de aco
