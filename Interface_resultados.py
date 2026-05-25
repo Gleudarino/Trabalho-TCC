@@ -38,13 +38,11 @@ class Mostrar_resultados:
         self.tradutor.registrar(self.atualizar_texto)
         self.dados_originais = dados
         self.dados = copy.deepcopy(self.dados_originais)     # dados com unidades convertidas
-        self.unidades = {"comprimento": "cm", "carga": "kN", "momento": "kN.cm", "tensão": "kN/cm²",
-                    "área": "cm²", "bitola": "mm", "casas decimais": 4}
+        self.unidades = {"comprimento": "cm", "carga": "kN", "momento": "kN.cm", "tensão": "kN/cm²", "área": "cm²", "bitola": "mm", "casas decimais": 4}
         self.indice_aba = indice_aba
         self.indice_sapata = self.indice_aba + 1
         self.classe_notebook = classe_notebook
         self.converter_dados()
-
 
         # geral
         self.tela_resultados = None
@@ -125,7 +123,6 @@ class Mostrar_resultados:
         self.texto_base_abas_sapata_equacao_2 = None
         self.separador_base_5 = None
 
-        self.tela_base = None
         self.N_sk = 0
         self.S_est = 0
         self.S_sap = 0
@@ -136,8 +133,40 @@ class Mostrar_resultados:
         self.c_b = 0
         # endregion
 
-        #altura
+        # region altura
         self.tela_resultados_altura = None
+        self.quadro_altura_limite_rigidez = None
+        self.texto_titulo_altura_limite_rigidez = None
+        self.texto_altura_limite_rigidez_1 = None
+        self.texto_altura_limite_rigidez_2 = None
+        self.texto_altura_limite_rigidez = None
+        self.separador_altura_1 = None
+        self.quadro_altura_tipo_sapata = None
+        self.texto_titulo_altura_tipo_sapata = None
+        self.texto_altura_tipo_sapata = None
+        self.separador_altura_2 = None
+        self.quadro_altura_ancoragem = None
+        self.texto_titulo_altura_ancoragem = None
+        self.texto_altura_ancoragem_equacao = None
+        self.separador_altura_3 = None
+        self.quadro_altura_altura = None
+        self.texto_titulo_altura_altura = None
+        self.separador_altura_4 = None
+        self.quadro_altura_altura_util = None
+        self.texto_titulo_altura_altura_util = None
+        self.texto_altura_altura_equacao = None
+        self.texto_altura_altura_util_equacao = None
+        self.separador_altura_5 = None
+        self.quadro_altura_face_vert = None
+        self.texto_titulo_altura_face_vert = None
+        self.texto_altura_face_vert_equacao = None
+        self.separador_altura_6 = None
+        self.quadro_altura_angulo_alfa = None
+        self.texto_titulo_altura_angulo_alfa = None
+        self.texto_altura_angulo_alfa_equacao_1 = None
+        self.texto_altura_angulo_alfa_equacao_2 = None
+        self.texto_altura_angulo_alfa = None
+
         self.H = None
         self.H1 = None
         self.H2 = None
@@ -147,14 +176,17 @@ class Mostrar_resultados:
         self.h_0 = None
         self.alfa_inca = None
         self.alfa_incb = None
+        # endregion
 
-        #momentos_internos
+        # region momentos_internos
         self.tela_resultados_momentos_internos = None
+
         self.p_d = None
         self.x_A = None
         self.x_B = None
         self.M_1Ad = None
         self.M_1Bd = None
+        # endregion
 
         #momentos internos 1 excentricidade
         self.tela_resultados_momentos_uma_excentricidade = None
@@ -537,7 +569,50 @@ class Mostrar_resultados:
         # endregion
 
         # region diagonal comprimida
-
+        # superfície C'
+        self.tela_diagonal_comprimida.configure(text=traduzir("tela_resultados.diagonal"))
+        self.tela_C_linha.configure(text=traduzir("tela_resultados.diagonal_crit_c'"))
+        self.texto_titulo_distancia_a.configure(text=traduzir("tela_resultados.diagonal_dist_a'"))
+        self.texto_titulo_area_C_linha.configure(text=traduzir("tela_resultados.diagonal_area_c'"))
+        self.texto_titulo_forca_reduzida.configure(text=traduzir("tela_resultados.diagonal_forca_reduzida"))
+        self.texto_titulo_perimetro_C_linha.configure(text=traduzir("tela_resultados.diagonal_perimetro_c'"))
+        self.texto_titulo_altura_util_C_linha.configure(text=traduzir("tela_resultados.diagonal_altura_util"))
+        if self.M_a == 0 and self.M_b == 0:
+            self.texto_titulo_tensao_atuante_C_linha.configure(text=traduzir("tela_resultados.diagonal_tensao_cisa"))
+        if self.M_a != 0:
+            self.texto_titulo_tensao_atuante_A.configure(text=traduzir("tela_resultados.diagonal_tensao_cisa_ma"))
+        if self.M_b != 0:
+            self.texto_titulo_tensao_atuante_B.configure(text=traduzir("tela_resultados.diagonal_tensao_cisa_mb"))
+        self.texto_titulo_taxa_geometrica.configure(text=traduzir("tela_resultados.diagonal_taxa_geo"))
+        self.texto_titulo_coeficiente_escala.configure(text=traduzir("tela_resultados.diagonal_coef_escala"))
+        self.texto_titulo_resistencia_concreto.configure(text=traduzir("tela_resultados.diagonal_resist_conc"))
+        self.texto_titulo_tensao_resistente.configure(text=traduzir("tela_resultados.diagonal_tensao_resist"))
+        self.texto_titulo_verificacao_C_linha.configure(text=traduzir("tela_resultados.diagonal_ver"))
+        if self.M_a == 0 and self.M_b == 0:
+            if self.tau_Sd1 <= self.tau_Rd1:
+                self.texto_resultado_verificacao_sem_momento.configure(text=traduzir("tela_resultados.diagonal_ver_ok"))
+            else:
+                self.texto_resultado_verificacao_sem_momento.configure(text=traduzir("tela_resultados.diagonal_ver_nao_ok"))
+        if self.M_a != 0:
+            if self.tau_Sd1A <= self.tau_Rd1:
+                self.texto_resultado_verificacao_Ma.configure(text=traduzir("tela_resultados.diagonal_ver_ok"))
+            else:
+                self.texto_resultado_verificacao_Ma.configure(text=traduzir("tela_resultados.diagonal_ver_nao_ok"))
+        if self.M_b != 0:
+            if self.tau_Sd1B <= self.tau_Rd1:
+                self.texto_resultado_verificacao_Mb.configure(text=traduzir("tela_resultados.diagonal_ver_ok"))
+            else:
+                self.texto_resultado_verificacao_Mb.configure(text=traduzir("tela_resultados.diagonal_ver_nao_ok"))
+        # superficie C
+        self.tela_superficie_C.configure(text=traduzir("tela_resultados.diagonal_crit_c"))
+        self.texto_titulo_perimetro_C.configure(text=traduzir("tela_resultados.diagonal_perimetro_c"))
+        self.texto_titulo_tensao_atuante_C.configure(text=traduzir("tela_resultados.diagonal_tensao_cisa"))
+        self.texto_titulo_tensao_resistente_C.configure(text=traduzir("tela_resultados.diagonal_tensao_resist"))
+        self.texto_titulo_verificacao_superficie_C.configure(text=traduzir("tela_resultados.diagonal_ver"))
+        if self.tau_Sd <= self.tau_Rd2:
+            self.texto_resultado_superficie_C.configure(text=traduzir("tela_resultados.diagonal_ver_c_ok"))
+        else:
+            self.texto_resultado_superficie_C.configure(text=traduzir("tela_resultados.diagonal_ver_c_nao_ok"))
         # endregion
 
         # region força cortante
@@ -997,7 +1072,7 @@ class Mostrar_resultados:
             try:
                 if mudanca_tipo == 0:
                     self.texto_altura_tipo_sapata.configure(text=traduzir("tela_resultados.tipo_sapata_rigida"))
-            except:
+            except KeyError:
                 pass
 
             latex_altura_altura: list = [
@@ -1107,7 +1182,6 @@ class Mostrar_resultados:
             self.tela_resultados_momentos_internos.destroy()
         self.tela_resultados_momentos_internos = ttk.Labelframe(self.tela_lateral_scroll.inner, padding=5)
         self.tela_resultados_momentos_internos.pack(expand=True, fill="both", anchor="n")
-
         # configurações
         padx, pady = 5, 3
 
@@ -1212,79 +1286,84 @@ class Mostrar_resultados:
                 self.texto_momentos_internos_momento_referencia_2_equacao.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
             elif not self.rigidez:
-
                 self.p_d = aprox_valor(self.gama_f * self.N_k / self.S_sap)
                 self.N_d = aprox_valor(self.gama_f * self.N_k)
                 lado = self.A
                 lado_pilar = self.a_p
                 outro_lado = self.B
                 outro_pilar = self.b_p
-                #área por trapézios
-                self.M_1Ad = self.N_d / 4 * (((lado - lado_pilar)/6) * ((2 * outro_lado + outro_pilar)/(outro_lado + outro_pilar)) + lado_pilar/6)
-                self.M_1Bd = self.N_d / 4 * (((outro_lado - outro_pilar)/6) * ((2 * lado + lado_pilar)/(lado + lado_pilar)) + outro_pilar/6)
-
-                self.M_1Bd = aprox_valor(self.M_1Bd)
+                # área por trapézios
+                self.M_1Ad = self.N_d / 4 * ((((lado - lado_pilar) / 6)* ((2 * outro_lado + outro_pilar) / (outro_lado + outro_pilar))) + lado_pilar / 6)
+                self.M_1Bd = self.N_d / 4 * ((((outro_lado - outro_pilar) / 6) * ((2 * lado + lado_pilar) / (lado + lado_pilar))) + outro_pilar / 6)
                 self.M_1Ad = aprox_valor(self.M_1Ad)
+                self.M_1Bd = aprox_valor(self.M_1Bd)
                 self.V_Ad = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
                 self.V_Bd = aprox_valor(self.N_d / 4 * (1 - self.b_p / self.B) * (1 - self.a_p / self.A))
 
-                tela_pressao = ttk.Frame(self.tela_momento_uma_excentricidade)
-                tela_pressao.pack(expand=True, fill="both")
+                # region força normal
+                self.quadro_forca_normal = ttk.Frame(self.tela_resultados_momentos_internos,padding=5)
+                self.quadro_forca_normal.pack(expand=True,fill="both",anchor="n")
+                self.texto_titulo_forca_normal = ttk.Label(self.quadro_forca_normal,text="Força normal de cálculo")
+                self.texto_titulo_forca_normal.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_forca_normal: list = [
+                    r"N_d = \gamma_f \cdot N_k",
+                    rf"N_d = {self.gama_f} \cdot {self.N_k}",
+                    rf"N_d = {self.N_d} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_forca_normal = Imagem_Latex.criar_imagem(latex_forca_normal)
+                self.texto_forca_normal = ttk.Label(self.quadro_forca_normal,image=imagem_forca_normal)
+                self.texto_forca_normal.image = imagem_forca_normal
+                self.texto_forca_normal.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                separador_8 = ttk.Separator(self.tela_momento_uma_excentricidade, orient="horizontal")
-                separador_8.pack(expand=True, fill="x")
+                self.separador_momentos_8 = ttk.Separator(self.tela_resultados_momentos_internos,orient="horizontal")
+                self.separador_momentos_8.pack(fill="x")
 
-                tela_forca = ttk.Frame(self.tela_momento_uma_excentricidade)
-                tela_forca.pack(expand=True, fill="both")
+                # region momentos fletores
+                self.quadro_momentos_fletores = ttk.Frame(self.tela_resultados_momentos_internos,padding=5)
+                self.quadro_momentos_fletores.pack(expand=True,fill="both",anchor="n")
+                self.quadro_momentos_fletores.columnconfigure(0, weight=1)
+                self.quadro_momentos_fletores.columnconfigure(1, weight=1)
+                self.texto_titulo_momentos_fletores = ttk.Label(self.quadro_momentos_fletores,text="Cálculo dos momentos fletores máximos")
+                self.texto_titulo_momentos_fletores.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_momento_A: list = [
+                    r"M_{1Ad} = \dfrac{N_d}{4} \cdot \left( \left(\dfrac{A - a_p}{6}\right) \cdot \left(\dfrac{2 \cdot B + b_p}{B + b_p}\right) + \dfrac{a_p}{6} \right)",
+                    rf"M_{{1Ad}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left( \left(\dfrac{{{lado} - {lado_pilar}}}{{6}}\right) \cdot \left(\dfrac{{2 \cdot {outro_lado} + {outro_pilar}}}{{{outro_lado} + {outro_pilar}}}\right) + \dfrac{{{lado_pilar}}}{{6}} \right)",
+                    rf"M_{{1Ad}} = {self.M_1Ad} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                imagem_momento_A = Imagem_Latex.criar_imagem(latex_momento_A)
+                self.texto_momento_A = ttk.Label(self.quadro_momentos_fletores,image=imagem_momento_A)
+                self.texto_momento_A.image = imagem_momento_A
+                self.texto_momento_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                latex_momento_B: list = [
+                    r"M_{1Bd} = \dfrac{N_d}{4} \cdot \left( \left(\dfrac{B - b_p}{6}\right) \cdot \left(\dfrac{2 \cdot A + a_p}{A + a_p}\right) + \dfrac{b_p}{6} \right)",
+                    rf"M_{{1Bd}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left( \left(\dfrac{{{outro_lado} - {outro_pilar}}}{{6}}\right) \cdot \left(\dfrac{{2 \cdot {lado} + {lado_pilar}}}{{{lado} + {lado_pilar}}}\right) + \dfrac{{{outro_pilar}}}{{6}} \right)",
+                    rf"M_{{1Bd}} = {self.M_1Bd} \ \mathrm{{{self.unidades["momento"]}}}"
+                ]
+                imagem_momento_B = Imagem_Latex.criar_imagem(latex_momento_B)
+                self.texto_momento_B = ttk.Label(self.quadro_momentos_fletores,image=imagem_momento_B)
+                self.texto_momento_B.image = imagem_momento_B
+                self.texto_momento_B.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
-                separador_9 = ttk.Separator(self.tela_momento_uma_excentricidade, orient="horizontal")
-                separador_9.pack(expand=True, fill="x")
+                self.separador_momentos_9 = ttk.Separator(self.tela_resultados_momentos_internos,orient="horizontal")
+                self.separador_momentos_9.pack(fill="x")
 
-                tela_momento = ttk.Frame(self.tela_momento_uma_excentricidade)
-                tela_momento.pack(expand=True, fill="both")
-
-                separador_10 = ttk.Separator(self.tela_momento_uma_excentricidade, orient="horizontal")
-                separador_10.pack(expand=True, fill="x")
-
-                tela_cortante = ttk.Frame(self.tela_momento_uma_excentricidade)
-                tela_cortante.pack(expand=True, fill="both")
-
-
-                texto_forca_1 = ttk.Label(tela_forca, text="Força normal de cálculo")
-                texto_forca_1.grid(row=0, column=0, sticky="w")
-                texto_forca_2 = ttk.Label(tela_forca, text="N_d = γf * N_k")
-                texto_forca_2.grid(row=1, column=0, sticky="w")
-                texto_forca_3 = ttk.Label(tela_forca, text=f"N_d = {self.gama_f} * {self.N_k}")
-                texto_forca_3.grid(row=2, column=0, sticky="w")
-                texto_forca_4 = ttk.Label(tela_forca, text=f"N_d = {self.N_d} {self.unidades["carga"]}")
-                texto_forca_4.grid(row=3, column=0, sticky="w")
-
-
-                texto_momento_1 = ttk.Label(tela_momento, text="Cálculo dos momentos fletores máximos")
-                texto_momento_1.grid(row=0, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = N_d / 4 * (((A - a_p) / 6) * ((2 * B + b_p) / (B + b_p)) + a_p / 6)")
-                texto_momento_1.grid(row=1, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.N_d} / 4 * ((({lado} - {lado_pilar}) / 6) * ((2 * {outro_lado} + {outro_pilar}) / ({outro_lado} + {outro_pilar})) + {lado_pilar} / 6)")
-                texto_momento_1.grid(row=2, column=0, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Ad = {self.M_1Ad} {self.unidades["momento"]}")
-                texto_momento_1.grid(row=3, column=0, sticky="w")
-
-                texto_momento_1 = ttk.Label(tela_momento, text="M_1Bd = N_d / 4 * (((B - b_p) / 6) * ((2 * A + a_p) / (A + a_p)) + b_p / 6)")
-                texto_momento_1.grid(row=1, column=1, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.N_d} / 4 * ((({outro_lado} - {outro_pilar}) / 6) * ((2 * {lado} + {lado_pilar}) / ({lado} + {lado_pilar})) + {outro_pilar} / 6)")
-                texto_momento_1.grid(row=2, column=1, sticky="w")
-                texto_momento_1 = ttk.Label(tela_momento, text=f"M_1Bd = {self.M_1Bd} {self.unidades["momento"]}")
-                texto_momento_1.grid(row=3, column=1, sticky="w")
-
-
-                texto_cortante_1 = ttk.Label(tela_cortante, text="Cálculo dos momentos fletores máximos")
-                texto_cortante_1.grid(row=0, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = N_d / 4 * (1 - b_p / B) * (1 - a_p / A)")
-                texto_cortante_2.grid(row=1, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.N_d} / 4 * (1 - {self.b_p} / {self.B}) * (1 - {self.a_p} / {self.A})")
-                texto_cortante_2.grid(row=2, column=0, sticky="w")
-                texto_cortante_2 = ttk.Label(tela_cortante, text=f"V_Ad = V_Bd = {self.V_Ad} {self.unidades["carga"]}")
-                texto_cortante_2.grid(row=3, column=0, sticky="w")
+                # region esforço cortante
+                self.quadro_esforco_cortante = ttk.Frame(self.tela_resultados_momentos_internos,padding=5)
+                self.quadro_esforco_cortante.pack(expand=True,fill="both",anchor="n")
+                self.texto_titulo_esforco_cortante = ttk.Label(self.quadro_esforco_cortante,text="Cálculo dos esforços cortantes")
+                self.texto_titulo_esforco_cortante.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+                latex_esforco_cortante: list = [
+                    r"V_{Ad} = V_{Bd} = \dfrac{N_d}{4} \cdot \left(1 - \dfrac{b_p}{B}\right) \cdot \left(1 - \dfrac{a_p}{A}\right)",
+                    rf"V_{{Ad}} = V_{{Bd}} = \dfrac{{{self.N_d}}}{{4}} \cdot \left(1 - \dfrac{{{self.b_p}}}{{{self.B}}}\right) \cdot \left(1 - \dfrac{{{self.a_p}}}{{{self.A}}}\right)",
+                    rf"V_{{Ad}} = V_{{Bd}} = {self.V_Ad} \ \mathrm{{{self.unidades["carga"]}}}"
+                ]
+                imagem_esforco_cortante = Imagem_Latex.criar_imagem(latex_esforco_cortante)
+                self.texto_esforco_cortante = ttk.Label(self.quadro_esforco_cortante,image=imagem_esforco_cortante)
+                self.texto_esforco_cortante.image = imagem_esforco_cortante
+                self.texto_esforco_cortante.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+                # endregion
 
         elif 0.5 > self.c_a / self.h:
             self.tentativa_area += 1
@@ -2554,514 +2633,603 @@ class Mostrar_resultados:
         # endregion
 
     def detalhamento(self):
-        if True:
-            # tela detalhamento
-            if self.tela_detalhamento:
-                self.tela_detalhamento.destroy()
-            self.tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
-            self.tela_detalhamento.pack(expand=True,fill="both",anchor="n")
+        # tela detalhamento
+        if self.tela_detalhamento:
+            self.tela_detalhamento.destroy()
+        self.tela_detalhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_detalhamento.pack(expand=True,fill="both",anchor="n")
 
-            # configurações
-            largura_canvas = self.A + 100
-            altura_canvas = self.B + 100
+        # configurações
+        largura_canvas = self.A + 100
+        altura_canvas = self.B + 100
 
-            # region desenho
-            self.canvas_detalhamento = tkinter.Canvas(self.tela_detalhamento,width=largura_canvas,height=altura_canvas)
-            self.canvas_detalhamento.pack(expand=True,fill="both",anchor="center")
+        # region desenho
+        self.canvas_detalhamento = tkinter.Canvas(self.tela_detalhamento,width=largura_canvas,height=altura_canvas)
+        self.canvas_detalhamento.pack(expand=True,fill="both",anchor="center")
 
-            # coordenadas base
-            x0 = 20
-            y0 = 20
-            x1 = x0 + self.A
-            y1 = y0 + self.B
-            xp0 = x0 + self.A / 2 - self.a_p / 2
-            yp0 = y0 + self.B / 2 - self.b_p / 2
-            xp1 = x0 + self.A / 2 + self.a_p / 2
-            yp1 = y0 + self.B / 2 + self.b_p / 2
+        # coordenadas base
+        x0 = 20
+        y0 = 20
+        x1 = x0 + self.A
+        y1 = y0 + self.B
+        xp0 = x0 + self.A / 2 - self.a_p / 2
+        yp0 = y0 + self.B / 2 - self.b_p / 2
+        xp1 = x0 + self.A / 2 + self.a_p / 2
+        yp1 = y0 + self.B / 2 + self.b_p / 2
 
-            # sapata
-            self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=2)
-            # pilar
-            self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2)
-            # diagonais
-            self.canvas_detalhamento.create_line(x0,y0,xp0,yp0)
-            self.canvas_detalhamento.create_line(x0,y1,xp0,yp1)
-            self.canvas_detalhamento.create_line(x1,y0,xp1,yp0)
-            self.canvas_detalhamento.create_line(x1,y1,xp1,yp1)
-            # textos das dimensões
-            self.canvas_detalhamento.create_text(x0 + self.A / 2,y0,anchor="s",text=f"{self.A}")
-            self.canvas_detalhamento.create_text(x0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.B}")
-            self.canvas_detalhamento.create_text(x0 + self.A / 2,yp0,anchor="s",text=f"{self.a_p}")
-            self.canvas_detalhamento.create_text(xp0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.b_p}")
-            # setas armaduras
-            self.canvas_detalhamento.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
-            self.canvas_detalhamento.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
-            self.canvas_detalhamento.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
-            self.canvas_detalhamento.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
-            # endregion
+        # sapata
+        self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=2)
+        # pilar
+        self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2)
+        # diagonais
+        self.canvas_detalhamento.create_line(x0,y0,xp0,yp0)
+        self.canvas_detalhamento.create_line(x0,y1,xp0,yp1)
+        self.canvas_detalhamento.create_line(x1,y0,xp1,yp0)
+        self.canvas_detalhamento.create_line(x1,y1,xp1,yp1)
+        # textos das dimensões
+        self.canvas_detalhamento.create_text(x0 + self.A / 2,y0,anchor="s",text=f"{self.A}")
+        self.canvas_detalhamento.create_text(x0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.B}")
+        self.canvas_detalhamento.create_text(x0 + self.A / 2,yp0,anchor="s",text=f"{self.a_p}")
+        self.canvas_detalhamento.create_text(xp0,y0 + self.B / 2,angle=90,anchor="s",text=f"{self.b_p}")
+        # setas armaduras
+        self.canvas_detalhamento.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
+        self.canvas_detalhamento.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
+        self.canvas_detalhamento.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
+        self.canvas_detalhamento.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
+        # endregion
 
-            # region barra A
-            x1_barraA = (x0+ self.cobrimento+ self.gancho_incl * cos(radians(self.alfa_inca)))
-            y1_barraA = (70+ self.B- self.cobrimento- self.gancho_vert- self.gancho_incl * sin(radians(self.alfa_inca)))
-            x2_barraA = x0 + self.cobrimento
-            y2_barraA = 70 + self.B - self.cobrimento - self.gancho_vert
-            x3_barraA = x0 + self.cobrimento
-            y3_barraA = 70 + self.B - self.cobrimento
-            x4_barraA = x0 + self.A - self.cobrimento
-            y4_barraA = y3_barraA
-            x5_barraA = x0 + self.A - self.cobrimento
-            y5_barraA = y2_barraA
-            x6_barraA = (x0+ self.A- self.cobrimento- self.gancho_incl * cos(radians(self.alfa_inca)))
-            y6_barraA = y1_barraA
-            C_A = (self.A- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
+        # region barra A
+        x1_barraA = (x0+ self.cobrimento+ self.gancho_incl * cos(radians(self.alfa_inca)))
+        y1_barraA = (70+ self.B- self.cobrimento- self.gancho_vert- self.gancho_incl * sin(radians(self.alfa_inca)))
+        x2_barraA = x0 + self.cobrimento
+        y2_barraA = 70 + self.B - self.cobrimento - self.gancho_vert
+        x3_barraA = x0 + self.cobrimento
+        y3_barraA = 70 + self.B - self.cobrimento
+        x4_barraA = x0 + self.A - self.cobrimento
+        y4_barraA = y3_barraA
+        x5_barraA = x0 + self.A - self.cobrimento
+        y5_barraA = y2_barraA
+        x6_barraA = (x0+ self.A- self.cobrimento- self.gancho_incl * cos(radians(self.alfa_inca)))
+        y6_barraA = y1_barraA
+        C_A = (self.A- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
 
-            self.canvas_detalhamento.create_line((x1_barraA, y1_barraA),(x2_barraA, y2_barraA),(x3_barraA, y3_barraA),(x4_barraA, y4_barraA),(x5_barraA, y5_barraA),(x6_barraA, y6_barraA),width=2)
-            self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="n",text=(f"{self.barras_A} N1 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_A} "f"C = {C_A}"))
-            self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="s",text=f"{self.A - self.cobrimento * 2}")
-            self.canvas_detalhamento.create_text(x2_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
-            self.canvas_detalhamento.create_text(x4_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
-            self.canvas_detalhamento.create_text(x2_barraA+ self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
-            self.canvas_detalhamento.create_text(x4_barraA- self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
-            # endregion
+        self.canvas_detalhamento.create_line((x1_barraA, y1_barraA),(x2_barraA, y2_barraA),(x3_barraA, y3_barraA),(x4_barraA, y4_barraA),(x5_barraA, y5_barraA),(x6_barraA, y6_barraA),width=2)
+        self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="n",text=(f"{self.barras_A} N1 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_A} "f"C = {C_A}"))
+        self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="s",text=f"{self.A - self.cobrimento * 2}")
+        self.canvas_detalhamento.create_text(x2_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x4_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x2_barraA+ self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
+        self.canvas_detalhamento.create_text(x4_barraA- self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
+        # endregion
 
-            # region barra B
-            x1_barraB = (70+ self.A- self.cobrimento- self.gancho_vert- self.gancho_incl * cos(radians(90 - self.alfa_incb)))
-            y1_barraB = (y0+ self.cobrimento+ self.gancho_incl * sin(radians(90 - self.alfa_incb)))
-            x2_barraB = (70+ self.A- self.cobrimento- self.gancho_vert)
-            y2_barraB = y0 + self.cobrimento
-            x3_barraB = (70+ self.A- self.cobrimento)
-            y3_barraB = y0 + self.cobrimento
-            x4_barraB = x3_barraB
-            y4_barraB = y0 + self.B - self.cobrimento
-            x5_barraB = x2_barraB
-            y5_barraB = y0 + self.B - self.cobrimento
-            x6_barraB = x1_barraB
-            y6_barraB = (y0+ self.B- self.cobrimento- self.gancho_incl * sin(radians(90 - self.alfa_incb)))
-            C_B = (self.B- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
+        # region barra B
+        x1_barraB = (70+ self.A- self.cobrimento- self.gancho_vert- self.gancho_incl * cos(radians(90 - self.alfa_incb)))
+        y1_barraB = (y0+ self.cobrimento+ self.gancho_incl * sin(radians(90 - self.alfa_incb)))
+        x2_barraB = (70+ self.A- self.cobrimento- self.gancho_vert)
+        y2_barraB = y0 + self.cobrimento
+        x3_barraB = (70+ self.A- self.cobrimento)
+        y3_barraB = y0 + self.cobrimento
+        x4_barraB = x3_barraB
+        y4_barraB = y0 + self.B - self.cobrimento
+        x5_barraB = x2_barraB
+        y5_barraB = y0 + self.B - self.cobrimento
+        x6_barraB = x1_barraB
+        y6_barraB = (y0+ self.B- self.cobrimento- self.gancho_incl * sin(radians(90 - self.alfa_incb)))
+        C_B = (self.B- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
 
-            self.canvas_detalhamento.create_line((x1_barraB, y1_barraB),(x2_barraB, y2_barraB),(x3_barraB, y3_barraB),(x4_barraB, y4_barraB),(x5_barraB, y5_barraB),(x6_barraB, y6_barraB),width=2)
-            self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="n",angle=90,text=(f"{self.barras_B} N2 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_B} "f"C = {C_B}"))
-            self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
-            self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y2_barraB,anchor="s",text=f"{self.gancho_vert}")
-            self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y4_barraB,anchor="s",angle=180,text=f"{self.gancho_vert}")
-            self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y2_barraB+ self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
-            self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y4_barraB- self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
-            # endregion
+        self.canvas_detalhamento.create_line((x1_barraB, y1_barraB),(x2_barraB, y2_barraB),(x3_barraB, y3_barraB),(x4_barraB, y4_barraB),(x5_barraB, y5_barraB),(x6_barraB, y6_barraB),width=2)
+        self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="n",angle=90,text=(f"{self.barras_B} N2 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_B} "f"C = {C_B}"))
+        self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
+        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y2_barraB,anchor="s",text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y4_barraB,anchor="s",angle=180,text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y2_barraB+ self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
+        self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y4_barraB- self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
+        # endregion
 
     def diagonal_comprimida(self):
-        # tela diagonal comprimida
-        tela_diagonal_comprimida = ttk.Labelframe(self.tela_lateral_scroll.inner, text=f"Verificação da punção", padding=5)
-        tela_diagonal_comprimida.pack(expand=True, fill="both")
+        # define a tela diagonal comprimida
+        if self.tela_diagonal_comprimida:
+            self.tela_diagonal_comprimida.destroy()
+        self.tela_diagonal_comprimida = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_diagonal_comprimida.pack(expand=True,fill="both",anchor="n")
+        # configurações
+        padx, pady = 5, 3
 
-        # superfície crítica C'
-        tela_C_linha = ttk.Labelframe(tela_diagonal_comprimida, text=f"Verificação da superfície crítica C'", padding=5)
-        tela_C_linha.pack(expand=True, fill="both")
-        tela_C_linha.columnconfigure(2, weight=1)
+        # region superfície crítica C'
+        self.tela_C_linha = ttk.Labelframe(self.tela_diagonal_comprimida,padding=5)
+        self.tela_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.tela_C_linha.columnconfigure(0, weight=1)
+        self.tela_C_linha.columnconfigure(1, weight=1)
 
-        #distância a*
-        texto_dist_a_1 = ttk.Label(tela_C_linha, text=f"Distância a'")
-        texto_dist_a_1.grid(row=0, column=0, columnspan=3, sticky="w")
-
+        # region distância a'
         a_ast = 2 * self.d
         if a_ast > self.c_a:
             a_ast = self.c_a
         if a_ast > self.c_b:
             a_ast = self.c_b
 
-        texto_dist_a_2 = ttk.Label(tela_C_linha, text=f"a' = c_a ≤ 2 * d")
-        texto_dist_a_2.grid(row=1, column=0, sticky="w")
-        texto_dist_a_3 = ttk.Label(tela_C_linha, text=f"a' = {self.c_a} ≤ 2 * {self.d}")
-        texto_dist_a_3.grid(row=2, column=0, sticky="w")
+        self.quadro_distancia_a = ttk.Frame(self.tela_C_linha, padding=5)
+        self.quadro_distancia_a.pack(expand=True,fill="both",anchor="n")
+        self.quadro_distancia_a.columnconfigure(0, weight=1)
+        self.quadro_distancia_a.columnconfigure(1, weight=1)
+        self.texto_titulo_distancia_a = ttk.Label(self.quadro_distancia_a)
+        self.texto_titulo_distancia_a.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_distancia_a_ca: list = [
+            r"a' = c_a \leq 2 \cdot d",
+            rf"a' = {self.c_a} \leq 2 \cdot {self.d}"
+        ]
+        latex_distancia_a_cb: list = [
+            r"a' = c_b \leq 2 \cdot d",
+            rf"a' = {self.c_b} \leq 2 \cdot {self.d}"
+        ]
+        latex_distancia_a: list = [
+            rf"a' = {a_ast} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_distancia_a_ca = Imagem_Latex.criar_imagem(latex_distancia_a_ca)
+        self.texto_distancia_a_ca = ttk.Label(self.quadro_distancia_a,image=imagem_distancia_a_ca)
+        self.texto_distancia_a_ca.image = imagem_distancia_a_ca
+        self.texto_distancia_a_ca.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_distancia_a_cb = Imagem_Latex.criar_imagem(latex_distancia_a_cb)
+        self.texto_distancia_a_cb = ttk.Label(self.quadro_distancia_a,image=imagem_distancia_a_cb)
+        self.texto_distancia_a_cb.image = imagem_distancia_a_cb
+        self.texto_distancia_a_cb.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+        imagem_distancia_a = Imagem_Latex.criar_imagem(latex_distancia_a)
+        self.texto_distancia_a = ttk.Label(self.quadro_distancia_a,image=imagem_distancia_a)
+        self.texto_distancia_a.image = imagem_distancia_a
+        self.texto_distancia_a.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_dist_a_4 = ttk.Label(tela_C_linha, text=f"a' = c_b ≤ 2 * d")
-        texto_dist_a_4.grid(row=1, column=1, sticky="w")
-        texto_dist_a_5 = ttk.Label(tela_C_linha, text=f"a' = {self.c_b} ≤ 2 * {self.d}")
-        texto_dist_a_5.grid(row=2, column=1, sticky="w")
+        self.separador_C_linha_1 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_1.pack(fill="x")
 
-        texto_dist_a_7 = ttk.Label(tela_C_linha, text=f"a' = {a_ast} {self.unidades["comprimento"]}")
-        texto_dist_a_7.grid(row=4, column=0, sticky="w")
+        # region área limitada pelo contorno C'
+        A_Clinha = aprox_valor(self.a_p * self.b_p+ 2 * self.a_p * a_ast+ 2 * self.b_p * a_ast+ pi * a_ast ** 2)
 
-        separador_1 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_1.grid(row=5, column=0, columnspan=3, sticky="ew")
+        self.quadro_area_C_linha = ttk.Frame(self.tela_C_linha, padding=5)
+        self.quadro_area_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_area_C_linha = ttk.Label(self.quadro_area_C_linha)
+        self.texto_titulo_area_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_area_C_linha: list = [
+            r"A_{cont} = a_p \cdot b_p + 2 \cdot a_p \cdot a' + 2 \cdot b_p \cdot a' + \pi \cdot (a')^2",
+            rf"A_{{cont}} = {self.a_p} \cdot {self.b_p} + 2 \cdot {self.a_p} \cdot {a_ast} + 2 \cdot {self.b_p} \cdot {a_ast} + \pi \cdot ({a_ast})^2",
+            rf"A_{{cont}} = {A_Clinha} \ \mathrm{{{self.unidades["área"]}}}"
+        ]
+        imagem_area_C_linha = Imagem_Latex.criar_imagem(latex_area_C_linha)
+        self.texto_area_C_linha = ttk.Label(self.quadro_area_C_linha,image=imagem_area_C_linha)
+        self.texto_area_C_linha.image = imagem_area_C_linha
+        self.texto_area_C_linha.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
+        self.separador_C_linha_2 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_2.pack(fill="x")
 
-        #Área limitada pelo contorno C’
-        texto_area_lim_1 = ttk.Label(tela_C_linha, text=f"Área limitada pelo contorno C'")
-        texto_area_lim_1.grid(row=6, column=0, columnspan=3, sticky="w")
-
-        A_Clinha = aprox_valor(self.a_p * self.b_p + 2 * self.a_p * a_ast + 2 * self.b_p * a_ast + pi * a_ast ** 2)
-
-        texto_area_lim_2 = ttk.Label(tela_C_linha, text=f"A_cont = a_p * b_p + 2 * a_p * a' + 2 * b_p * a' + pi * (a')^ 2")
-        texto_area_lim_2.grid(row=7, column=0, columnspan=3, sticky="w")
-        texto_area_lim_3 = ttk.Label(tela_C_linha, text=f"A_cont = {self.a_p} * {self.b_p} + 2 * {self.a_p} * {a_ast} + 2 * {self.b_p} * {a_ast} + pi * ({a_ast})^ 2")
-        texto_area_lim_3.grid(row=8, column=0, columnspan=3, sticky="w")
-        texto_area_lim_4 = ttk.Label(tela_C_linha, text=f"A_cont = {A_Clinha} {self.unidades["área"]}")
-        texto_area_lim_4.grid(row=9, column=0, columnspan=3, sticky="w")
-
-        separador_2 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_2.grid(row=10, column=0, columnspan=3, sticky="ew")
-
-
-        #Força sobre a sapata reduzida da reação do solo
-        texto_forca_red_1 = ttk.Label(tela_C_linha, text=f"Força de punção reduzida da reação do solo")
-        texto_forca_red_1.grid(row=11, column=0, columnspan=3, sticky="w")
-
+        # region força reduzida
         delta_F_Sd = aprox_valor(self.p_d * A_Clinha)
         self.F_Sd = aprox_valor(self.gama_f * self.N_k)
         F_Sd_red = aprox_valor(self.F_Sd - delta_F_Sd)
 
-        texto_forca_red_2 = ttk.Label(tela_C_linha, text=f"F_Sd,red = γf * N_k - p_d * A_cont")
-        texto_forca_red_2.grid(row=12, column=0, columnspan=3, sticky="w")
-        texto_forca_red_3 = ttk.Label(tela_C_linha, text=f"F_Sd,red = {self.gama_f} * {self.N_k} - {self.p_d} * {A_Clinha}")
-        texto_forca_red_3.grid(row=13, column=0, columnspan=3, sticky="w")
-        texto_forca_red_4 = ttk.Label(tela_C_linha, text=f"F_Sd,red = {F_Sd_red} {self.unidades["carga"]}")
-        texto_forca_red_4.grid(row=14, column=0, columnspan=3, sticky="w")
+        self.quadro_forca_reduzida = ttk.Frame(self.tela_C_linha, padding=5)
+        self.quadro_forca_reduzida.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_forca_reduzida = ttk.Label(self.quadro_forca_reduzida)
+        self.texto_titulo_forca_reduzida.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_forca_reduzida: list = [
+            r"F_{Sd,red} = \gamma_f \cdot N_k - p_d \cdot A_{cont}",
+            rf"F_{{Sd,red}} = {self.gama_f} \cdot {self.N_k} - {self.p_d} \cdot {A_Clinha}",
+            rf"F_{{Sd,red}} = {F_Sd_red} \ \mathrm{{{self.unidades["carga"]}}}"
+        ]
+        imagem_forca_reduzida = Imagem_Latex.criar_imagem(latex_forca_reduzida)
+        self.texto_forca_reduzida = ttk.Label(self.quadro_forca_reduzida,image=imagem_forca_reduzida)
+        self.texto_forca_reduzida.image = imagem_forca_reduzida
+        self.texto_forca_reduzida.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_3 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_3.grid(row=15, column=0, columnspan=3, sticky="ew")
+        self.separador_C_linha_3 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_3.pack(fill="x")
 
+        # region perímetro do contorno C'
+        self.u = aprox_valor(2 * (self.a_p + self.b_p)+ 2 * pi * a_ast)
 
-        #perimetro e altura útil
-        texto_perimetro_1 = ttk.Label(tela_C_linha, text=f"Perímetro do contorno C’")
-        texto_perimetro_1.grid(row=16, column=0, columnspan=3, sticky="w")
+        self.quadro_perimetro_C_linha = ttk.Frame(self.tela_C_linha, padding=5)
+        self.quadro_perimetro_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_perimetro_C_linha = ttk.Label(self.quadro_perimetro_C_linha)
+        self.texto_titulo_perimetro_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_perimetro_C_linha: list = [
+            r"u' = 2 \cdot a_p + 2 \cdot b_p + 2 \cdot \pi \cdot a'",
+            rf"u' = 2 \cdot {self.a_p} + 2 \cdot {self.b_p} + 2 \cdot \pi \cdot {a_ast}",
+            rf"u' = {self.u} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_perimetro_C_linha = Imagem_Latex.criar_imagem(latex_perimetro_C_linha)
+        self.texto_perimetro_C_linha = ttk.Label(self.quadro_perimetro_C_linha,image=imagem_perimetro_C_linha)
+        self.texto_perimetro_C_linha.image = imagem_perimetro_C_linha
+        self.texto_perimetro_C_linha.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        self.u = aprox_valor(2 * (self.a_p + self.b_p) + 2 * pi * a_ast)
+        self.separador_C_linha_4 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_4.pack(fill="x")
 
-        texto_perimetro_2 = ttk.Label(tela_C_linha, text=f"u' = 2 * a_p + 2 * b_p + 2 * π * a'")
-        texto_perimetro_2.grid(row=17, column=0, columnspan=3, sticky="w")
-        texto_perimetro_3 = ttk.Label(tela_C_linha, text=f"u' = 2 * {self.a_p} + 2 * {self.b_p} + 2 * π * {a_ast}")
-        texto_perimetro_3.grid(row=18, column=0, columnspan=3, sticky="w")
-        texto_perimetro_4 = ttk.Label(tela_C_linha, text=f"u' = {self.u} {self.unidades["comprimento"]}")
-        texto_perimetro_4.grid(row=19, column=0, columnspan=3, sticky="w")
+        # region altura útil
+        d_C = aprox_valor(((self.d- (self.h - self.h_0) * a_ast / self.c_a)+ (self.d- (self.h - self.h_0) * a_ast / self.c_b)) / 2)
 
-        separador_4 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_4.grid(row=20, column=0, columnspan=3, sticky="ew")
+        self.quadro_altura_util_C_linha = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_altura_util_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_altura_util_C_linha = ttk.Label(self.quadro_altura_util_C_linha)
+        self.texto_titulo_altura_util_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_altura_util_C_linha: list = [
+            r"d' = \dfrac{d_a + d_b}{2}",
+            r"d' = \dfrac{(d - (h - h_0)\cdot a'/c_a) + (d - (h - h_0)\cdot a'/c_b)}{2}",
+            rf"d' = \dfrac{{({self.d} - ({self.h} - {self.h_0}) \cdot {a_ast} / {self.c_a}) + ({self.d} - ({self.h} - {self.h_0}) \cdot {a_ast} / {self.c_b})}}{{2}}",
+            rf"d' = {d_C} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_altura_util_C_linha = Imagem_Latex.criar_imagem(latex_altura_util_C_linha)
+        self.texto_altura_util_C_linha = ttk.Label(self.quadro_altura_util_C_linha,image=imagem_altura_util_C_linha)
+        self.texto_altura_util_C_linha.image = imagem_altura_util_C_linha
+        self.texto_altura_util_C_linha.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_altura_util_1 = ttk.Label(tela_C_linha, text=f"Altura útil ao longo do contorno C’")
-        texto_altura_util_1.grid(row=21, column=0, columnspan=3, sticky="w")
+        self.separador_C_linha_5 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_5.pack(fill="x")
 
-        d_C = aprox_valor(((self.d - (self.h - self.h_0) * a_ast / self.c_a) + (self.d - (self.h - self.h_0) * a_ast / self.c_b)) / 2)
+        # region tensão de cisalhamento atuante
+        self.quadro_tensao_atuante_C_linha = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_tensao_atuante_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.quadro_tensao_atuante_C_linha.columnconfigure(0, weight=1)
+        self.quadro_tensao_atuante_C_linha.columnconfigure(1, weight=1)
 
-        texto_altura_util_2 = ttk.Label(tela_C_linha, text=f"d' = (d_a + d_b) / 2")
-        texto_altura_util_2.grid(row=22, column=0, columnspan=3, sticky="w")
-        texto_altura_util_3 = ttk.Label(tela_C_linha, text=f"d' = ((d - (h - h_0) * a' / c_a) + (d - (h - h_0) * a' / c_b)) / 2")
-        texto_altura_util_3.grid(row=23, column=0, columnspan=3, sticky="w")
-        texto_altura_util_4 = ttk.Label(tela_C_linha, text=f"d' = (({self.d} - ({self.h} - {self.h_0}) * {a_ast} / {self.c_a}) + ({self.d} - ({self.h} - {self.h_0}) * {a_ast} / {self.c_b})) / 2")
-        texto_altura_util_4.grid(row=24, column=0, columnspan=3, sticky="w")
-        texto_altura_util_5 = ttk.Label(tela_C_linha, text=f"d' = {d_C} {self.unidades["comprimento"]}")
-        texto_altura_util_5.grid(row=25, column=0, columnspan=3, sticky="w")
-
-        separador_5 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_5.grid(row=26, column=0, columnspan=3, sticky="ew")
-
-
-        #Tensão de cisalhamento atuante
         if self.M_a == 0 and self.M_b == 0:
             self.tau_Sd1 = aprox_valor(F_Sd_red / (self.u * d_C))
-            texto_tensao_atuante_1 = ttk.Label(tela_C_linha, text=f"Tensão de cisalhamento atuante")
-            texto_tensao_atuante_1.grid(row=27, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_2 = ttk.Label(tela_C_linha, text=f"τ_Sd = F_Sd,red / (u' * d')")
-            texto_tensao_atuante_2.grid(row=28, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_3 = ttk.Label(tela_C_linha, text=f"τ_Sd = {F_Sd_red} / ({self.u} * {d_C})")
-            texto_tensao_atuante_3.grid(row=29, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_4 = ttk.Label(tela_C_linha, text=f"τ_Sd = {self.tau_Sd1} {self.unidades["tensão"]}")
-            texto_tensao_atuante_4.grid(row=30, column=0, columnspan=3, sticky="w")
+            self.texto_titulo_tensao_atuante_C_linha = ttk.Label(self.quadro_tensao_atuante_C_linha)
+            self.texto_titulo_tensao_atuante_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+            latex_tensao_atuante: list = [
+                r"\tau_{Sd} = \dfrac{F_{Sd,red}}{u' \cdot d'}",
+                rf"\tau_{{Sd}} = \dfrac{{{F_Sd_red}}}{{{self.u} \cdot {d_C}}}",
+                rf"\tau_{{Sd}} = {self.tau_Sd1} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_tensao_atuante = Imagem_Latex.criar_imagem(latex_tensao_atuante)
+            self.texto_tensao_atuante = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_tensao_atuante)
+            self.texto_tensao_atuante.image = imagem_tensao_atuante
+            self.texto_tensao_atuante.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
 
         if self.M_a != 0:
             C_1 = self.a_p
             C_2 = self.b_p
-            if C_1/C_2 <= 0.5:
+            if C_1 / C_2 <= 0.5:
                 KA = 0.45
-            elif C_1/C_2 <= 1.0:
+            elif C_1 / C_2 <= 1.0:
                 KA = 0.6
-            elif C_1/C_2 <= 2.0:
+            elif C_1 / C_2 <= 2.0:
                 KA = 0.7
             else:
                 KA = 0.8
-            W_p = aprox_valor((C_1**2) / 2 + C_1*C_2 + 4*C_2*d_C + 16*(d_C**2) + 2*pi*d_C*C_1)
-            self.tau_Sd1A = aprox_valor(F_Sd_red / (self.u * d_C) + KA * self.gama_f * self.M_a / (W_p * d_C))
+            W_p = aprox_valor((C_1 ** 2) / 2+ C_1 * C_2+ 4 * C_2 * d_C+ 16 * (d_C ** 2)+ 2 * pi * d_C * C_1)
+            self.tau_Sd1A = aprox_valor(F_Sd_red / (self.u * d_C)+ KA * self.gama_f * self.M_a / (W_p * d_C))
 
-            texto_tensao_atuante_1 = ttk.Label(tela_C_linha, text=f"Tensão de cisalhamento atuante c/ momento fletor M_a")
-            texto_tensao_atuante_1.grid(row=27, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_2 = ttk.Label(tela_C_linha, text=f"C1 = a_p")
-            texto_tensao_atuante_2.grid(row=28, column=0, sticky="w")
-            texto_tensao_atuante_3 = ttk.Label(tela_C_linha, text=f"C1 = {self.a_p} {self.unidades["comprimento"]}")
-            texto_tensao_atuante_3.grid(row=29, column=0,  sticky="w")
-
-            texto_tensao_atuante_4 = ttk.Label(tela_C_linha, text=f"C2 = b_p")
-            texto_tensao_atuante_4.grid(row=28, column=1, sticky="w")
-            texto_tensao_atuante_5 = ttk.Label(tela_C_linha, text=f"C2 = {self.b_p} {self.unidades["comprimento"]}")
-            texto_tensao_atuante_5.grid(row=29, column=1, sticky="w")
-
-            texto_tensao_atuante_6 = ttk.Label(tela_C_linha, text=f"C1 / C2 = {C_1} / {C_2}")
-            texto_tensao_atuante_6.grid(row=30, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_7 = ttk.Label(tela_C_linha, text=f"C1 / C2 = {aprox_valor(C_1/C_2)} → K = {KA}")
-            texto_tensao_atuante_7.grid(row=31, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_8 = ttk.Label(tela_C_linha, text=f"")
-            texto_tensao_atuante_8.grid(row=32, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_9 = ttk.Label(tela_C_linha, text=f"W_p = (C1)^ 2 / 2 + C1 * C2 + 4 * C2 * d' + 16 * (d')^ 2 + 2 * π * d' * C1")
-            texto_tensao_atuante_9.grid(row=33, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_10 = ttk.Label(tela_C_linha, text=f"W_p = ({C_1})^ 2) / 2 + {C_1} * {C_2} + 4 * {C_2} * {d_C} + 16 * ({d_C}^ 2) + 2 * π * {d_C} * {C_1}")
-            texto_tensao_atuante_10.grid(row=34, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_11 = ttk.Label(tela_C_linha, text=f"W_p = {W_p} {self.unidades["área"]}")
-            texto_tensao_atuante_11.grid(row=35, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_12 = ttk.Label(tela_C_linha, text=f"")
-            texto_tensao_atuante_12.grid(row=36, column=0, columnspan=3, sticky="w")
-
-            texto_tensao_atuante_13 = ttk.Label(tela_C_linha, text=f"τ_SdA = F_Sd,red / (u' * d') + K * γf * M_a / (W_p * d')")
-            texto_tensao_atuante_13.grid(row=37, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_14 = ttk.Label(tela_C_linha, text=f"τ_SdA = {F_Sd_red} / ({self.u} * {d_C}) + {KA} * {self.gama_f} * {self.M_a} / ({W_p} * {d_C})")
-            texto_tensao_atuante_14.grid(row=38, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_15 = ttk.Label(tela_C_linha, text=f"τ_SdA = {self.tau_Sd1A} {self.unidades["tensão"]}")
-            texto_tensao_atuante_15.grid(row=39, column=0, columnspan=3, sticky="w")
+            self.texto_titulo_tensao_atuante_A = ttk.Label(self.quadro_tensao_atuante_C_linha)
+            self.texto_titulo_tensao_atuante_A.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+            latex_C1_A: list = [
+                r"C_1 = a_p",
+                rf"C_1 = {self.a_p} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            latex_C2_A: list = [
+                r"C_2 = b_p",
+                rf"C_2 = {self.b_p} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            latex_KA: list = [
+                rf"\dfrac{{C_1}}{{C_2}} = \dfrac{{{C_1}}}{{{C_2}}}",
+                rf"\dfrac{{C_1}}{{C_2}} = {aprox_valor(C_1 / C_2)} \rightarrow K = {KA}"
+            ]
+            latex_Wp_A: list = [
+                r"W_p = \dfrac{(C_1)^2}{2} + C_1 \cdot C_2 + 4 \cdot C_2 \cdot d' + 16 \cdot (d')^2 + 2 \cdot \pi \cdot d' \cdot C_1",
+                rf"W_p = \dfrac{{({C_1})^2}}{{2}} + {C_1} \cdot {C_2} + 4 \cdot {C_2} \cdot {d_C} + 16 \cdot ({d_C})^2 + 2 \cdot \pi \cdot {d_C} \cdot {C_1}",
+                rf"W_p = {W_p} \ \mathrm{{{self.unidades["área"]}}}"
+            ]
+            latex_tau_SdA: list = [
+                r"\tau_{SdA} = \dfrac{F_{Sd,red}}{u' \cdot d'} + \dfrac{K \cdot \gamma_f \cdot M_a}{W_p \cdot d'}",
+                rf"\tau_{{SdA}} = \dfrac{{{F_Sd_red}}}{{{self.u} \cdot {d_C}}} + \dfrac{{{KA} \cdot {self.gama_f} \cdot {self.M_a}}}{{{W_p} \cdot {d_C}}}",
+                rf"\tau_{{SdA}} = {self.tau_Sd1A} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_C1_A = Imagem_Latex.criar_imagem(latex_C1_A)
+            self.texto_C1_A = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_C1_A)
+            self.texto_C1_A.image = imagem_C1_A
+            self.texto_C1_A.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+            imagem_C2_A = Imagem_Latex.criar_imagem(latex_C2_A)
+            self.texto_C2_A = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_C2_A)
+            self.texto_C2_A.image = imagem_C2_A
+            self.texto_C2_A.grid(column=1,row=1,sticky="w",padx=padx,pady=pady)
+            imagem_KA = Imagem_Latex.criar_imagem(latex_KA)
+            self.texto_KA = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_KA)
+            self.texto_KA.image = imagem_KA
+            self.texto_KA.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+            imagem_Wp_A = Imagem_Latex.criar_imagem(latex_Wp_A)
+            self.texto_Wp_A = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_Wp_A)
+            self.texto_Wp_A.image = imagem_Wp_A
+            self.texto_Wp_A.grid(column=0,row=3,columnspan=2,sticky="w",padx=padx,pady=pady)
+            imagem_tau_SdA = Imagem_Latex.criar_imagem(latex_tau_SdA)
+            self.texto_tau_SdA = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_tau_SdA)
+            self.texto_tau_SdA.image = imagem_tau_SdA
+            self.texto_tau_SdA.grid(column=0,row=4,columnspan=2,sticky="w",padx=padx,pady=pady)
 
         if self.M_b != 0:
             C_1 = self.b_p
             C_2 = self.a_p
-            if C_1/C_2 <= 0.5:
+            if C_1 / C_2 <= 0.5:
                 KB = 0.45
-            elif C_1/C_2 <= 1.0:
+            elif C_1 / C_2 <= 1.0:
                 KB = 0.6
-            elif C_1/C_2 <= 2.0:
+            elif C_1 / C_2 <= 2.0:
                 KB = 0.7
             else:
                 KB = 0.8
-            W_p = aprox_valor((C_1**2) / 2 + C_1*C_2 + 4*C_2*d_C + 16*(d_C**2) + 2*pi*d_C*C_1)
-            self.tau_Sd1B = aprox_valor(F_Sd_red / (self.u * d_C) + KB * self.gama_f * self.M_b / (W_p * d_C))
+            W_p = aprox_valor((C_1 ** 2) / 2+ C_1 * C_2+ 4 * C_2 * d_C+ 16 * (d_C ** 2)+ 2 * pi * d_C * C_1)
+            self.tau_Sd1B = aprox_valor(F_Sd_red / (self.u * d_C)+ KB * self.gama_f * self.M_b / (W_p * d_C))
 
-            texto_tensao_atuante_16 = ttk.Label(tela_C_linha, text=f"Tensão de cisalhamento atuante c/ momento fletor M_b")
-            texto_tensao_atuante_16.grid(row=27, column=0, columnspan=3, sticky="w")
+            self.texto_titulo_tensao_atuante_B = ttk.Label(self.quadro_tensao_atuante_C_linha)
+            self.texto_titulo_tensao_atuante_B.grid(column=0,row=5,sticky="w",padx=padx,pady=pady)
+            latex_C1_B: list = [
+                r"C_1 = b_p",
+                rf"C_1 = {self.b_p} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            latex_C2_B: list = [
+                r"C_2 = a_p",
+                rf"C_2 = {self.a_p} \ \mathrm{{{self.unidades["comprimento"]}}}"
+            ]
+            latex_KB: list = [
+                r"\dfrac{C_1}{C_2}",
+                rf"\dfrac{{C_1}}{{C_2}} = \dfrac{{{C_1}}}{{{C_2}}}",
+                rf"\dfrac{{C_1}}{{C_2}} = {aprox_valor(C_1 / C_2)} \rightarrow K = {KB}"
+            ]
+            latex_Wp_B: list = [
+                r"W_p = \dfrac{(C_1)^2}{2} + C_1 \cdot C_2 + 4 \cdot C_2 \cdot d' + 16 \cdot (d')^2 + 2 \cdot \pi \cdot d' \cdot C_1",
+                rf"W_p = \dfrac{{({C_1})^2}}{{2}} + {C_1} \cdot {C_2} + 4 \cdot {C_2} \cdot {d_C} + 16 \cdot ({d_C})^2 + 2 \cdot \pi \cdot {d_C} \cdot {C_1}",
+                rf"W_p = {W_p} \ \mathrm{{{self.unidades["área"]}}}"
+            ]
+            latex_tau_SdB: list = [
+                r"\tau_{SdB} = \dfrac{F_{Sd,red}}{u' \cdot d'} + \dfrac{K \cdot \gamma_f \cdot M_b}{W_p \cdot d'}",
+                rf"\tau_{{SdB}} = \dfrac{{{F_Sd_red}}}{{{self.u} \cdot {d_C}}} + \dfrac{{{KB} \cdot {self.gama_f} \cdot {self.M_b}}}{{{W_p} \cdot {d_C}}}",
+                rf"\tau_{{SdB}} = {self.tau_Sd1B} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_C1_B = Imagem_Latex.criar_imagem(latex_C1_B)
+            self.texto_C1_B = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_C1_B)
+            self.texto_C1_B.image = imagem_C1_B
+            self.texto_C1_B.grid(column=0,row=6,sticky="w",padx=padx,pady=pady)
+            imagem_C2_B = Imagem_Latex.criar_imagem(latex_C2_B)
+            self.texto_C2_B = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_C2_B)
+            self.texto_C2_B.image = imagem_C2_B
+            self.texto_C2_B.grid(column=1,row=6,sticky="w",padx=padx,pady=pady)
+            imagem_KB = Imagem_Latex.criar_imagem(latex_KB)
+            self.texto_KB = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_KB)
+            self.texto_KB.image = imagem_KB
+            self.texto_KB.grid(column=0,row=7,sticky="w",padx=padx,pady=pady)
+            imagem_Wp_B = Imagem_Latex.criar_imagem(latex_Wp_B)
+            self.texto_Wp_B = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_Wp_B)
+            self.texto_Wp_B.image = imagem_Wp_B
+            self.texto_Wp_B.grid(column=0,row=8,columnspan=2,sticky="w",padx=padx,pady=pady)
+            imagem_tau_SdB = Imagem_Latex.criar_imagem(latex_tau_SdB)
+            self.texto_tau_SdB = ttk.Label(self.quadro_tensao_atuante_C_linha,image=imagem_tau_SdB)
+            self.texto_tau_SdB.image = imagem_tau_SdB
+            self.texto_tau_SdB.grid(column=0,row=9,columnspan=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-            texto_tensao_atuante_17 = ttk.Label(tela_C_linha, text=f"C1 = b_p")
-            texto_tensao_atuante_17.grid(row=28, column=0, sticky="w")
-            texto_tensao_atuante_18 = ttk.Label(tela_C_linha, text=f"C1 = {self.b_p} {self.unidades["comprimento"]}")
-            texto_tensao_atuante_18.grid(row=29, column=0, sticky="w")
+        self.separador_C_linha_6 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_6.pack(fill="x")
 
-            texto_tensao_atuante_19 = ttk.Label(tela_C_linha, text=f"C2 = a_p")
-            texto_tensao_atuante_19.grid(row=28, column=1, sticky="w")
-            texto_tensao_atuante_20 = ttk.Label(tela_C_linha, text=f"C2 = {self.a_p} {self.unidades["comprimento"]}")
-            texto_tensao_atuante_20.grid(row=29, column=1, sticky="w")
+        # region taxa geométrica
+        rho = min(aprox_valor((self.rho_A * self.rho_B) ** 0.5),0.02)
 
-            texto_tensao_atuante_21 = ttk.Label(tela_C_linha, text=f"C1 / C2 = {C_1} / {C_2}")
-            texto_tensao_atuante_21.grid(row=30, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_22 = ttk.Label(tela_C_linha, text=f"C1 / C2 = {aprox_valor(C_1/C_2)} → K = {KB}")
-            texto_tensao_atuante_22.grid(row=31, column=0, columnspan=3, sticky="w")
+        self.quadro_taxa_geometrica = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_taxa_geometrica.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_taxa_geometrica = ttk.Label(self.quadro_taxa_geometrica)
+        self.texto_titulo_taxa_geometrica.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_taxa_geometrica: list = [
+            r"\rho = \sqrt{\rho_A \cdot \rho_B} \leq 0.02",
+            rf"\rho = \sqrt{{{self.rho_A} \cdot {self.rho_B}}} \leq 0.02",
+            rf"\rho = {rho}"
+        ]
+        imagem_taxa_geometrica = Imagem_Latex.criar_imagem(latex_taxa_geometrica)
+        self.texto_taxa_geometrica = ttk.Label(self.quadro_taxa_geometrica,image=imagem_taxa_geometrica)
+        self.texto_taxa_geometrica.image = imagem_taxa_geometrica
+        self.texto_taxa_geometrica.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-            texto_tensao_atuante_23 = ttk.Label(tela_C_linha, text=f"")
-            texto_tensao_atuante_23.grid(row=32, column=0, columnspan=3, sticky="w")
+        self.separador_C_linha_7 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_7.pack(fill="x")
 
-            texto_tensao_atuante_24 = ttk.Label(tela_C_linha, text=f"W_p = (C1)^ 2 / 2 + C1 * C2 + 4 * C2 * d' + 16 * (d')^ 2 + 2 * π * d' * C1")
-            texto_tensao_atuante_24.grid(row=33, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_25 = ttk.Label(tela_C_linha, text=f"W_p = ({C_1})^ 2) / 2 + {C_1} * {C_2} + 4 * {C_2} * {d_C} + 16 * ({d_C}^ 2) + 2 * π * {d_C} * {C_1}")
-            texto_tensao_atuante_25.grid(row=34, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_26 = ttk.Label(tela_C_linha, text=f"W_p = {W_p} {self.unidades["área"]}")
-            texto_tensao_atuante_26.grid(row=35, column=0, columnspan=3, sticky="w")
+        # region coeficiente de escala
+        k_e = min(aprox_valor(1 + (20 / d_C) ** 0.5),2)
 
-            texto_tensao_atuante_27 = ttk.Label(tela_C_linha, text=f"")
-            texto_tensao_atuante_27.grid(row=36, column=0, columnspan=3, sticky="w")
+        self.quadro_coeficiente_escala = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_coeficiente_escala.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_coeficiente_escala = ttk.Label(self.quadro_coeficiente_escala)
+        self.texto_titulo_coeficiente_escala.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_coeficiente_escala: list = [
+            r"k_e = 1 + \sqrt{\dfrac{20}{d'}} \leq 2",
+            rf"k_e = 1 + \sqrt{{\dfrac{{20}}{{{d_C}}}}} \leq 2",
+            rf"k_e = {k_e}"
+        ]
+        imagem_coeficiente_escala = Imagem_Latex.criar_imagem(latex_coeficiente_escala)
+        self.texto_coeficiente_escala = ttk.Label(self.quadro_coeficiente_escala,image=imagem_coeficiente_escala)
+        self.texto_coeficiente_escala.image = imagem_coeficiente_escala
+        self.texto_coeficiente_escala.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-            texto_tensao_atuante_28 = ttk.Label(tela_C_linha, text=f"τ_SdA = F_Sd,red / (u' * d') + K * γf * M_b / (W_p * d')")
-            texto_tensao_atuante_28.grid(row=37, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_29 = ttk.Label(tela_C_linha, text=f"τ_SdA = {F_Sd_red} / ({self.u} * {d_C}) + {KB} * {self.gama_f} * {self.M_b} / ({W_p} * {d_C})")
-            texto_tensao_atuante_29.grid(row=38, column=0, columnspan=3, sticky="w")
-            texto_tensao_atuante_30 = ttk.Label(tela_C_linha, text=f"τ_SdA = {self.tau_Sd1A} {self.unidades["tensão"]}")
-            texto_tensao_atuante_30.grid(row=39, column=0, columnspan=3, sticky="w")
+        self.separador_C_linha_8 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_8.pack(fill="x")
 
-        separador_6 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_6.grid(row=40, column=0, columnspan=3, sticky="ew")
+        # region resistência do concreto
+        f_cd2 = aprox_valor(0.6* (1 - self.concreto / 250)* self.concreto/ (10 * self.gama_c))
 
+        self.quadro_resistencia_concreto = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_resistencia_concreto.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_resistencia_concreto = ttk.Label(self.quadro_resistencia_concreto)
+        self.texto_titulo_resistencia_concreto.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_resistencia_concreto: list = [
+            r"f_{cd2} = 0.6 \cdot \left(1 - \dfrac{f_{ck}}{250}\right) \cdot \dfrac{f_{ck}}{10 \cdot \gamma_c}",
+            rf"f_{{cd2}} = 0.6 \cdot \left(1 - \dfrac{{{self.concreto}}}{{250}}\right) \cdot \dfrac{{{self.concreto}}}{{10 \cdot {self.gama_c}}}",
+            rf"f_{{cd2}} = {f_cd2} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_resistencia_concreto = Imagem_Latex.criar_imagem(latex_resistencia_concreto)
+        self.texto_resistencia_concreto = ttk.Label(self.quadro_resistencia_concreto,image=imagem_resistencia_concreto)
+        self.texto_resistencia_concreto.image = imagem_resistencia_concreto
+        self.texto_resistencia_concreto.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        #Tensão de cisalhamento resistente
-        #taxa geométrica de armadura de flexão aderente
-        rho = min(aprox_valor((self.rho_A * self.rho_B)**0.5), 0.02)
+        self.separador_C_linha_9 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_9.pack(fill="x")
 
-        texto_taxa_1 = ttk.Label(tela_C_linha, text=f"Taxa geométrica de armadura de flexão aderente")
-        texto_taxa_1.grid(row=41, column=0, columnspan=3, sticky="w")
-
-        texto_taxa_2 = ttk.Label(tela_C_linha, text=f"ρ = (ρ_A * ρ_B)^ 0.5 ≤ 0.02")
-        texto_taxa_2.grid(row=42, column=0, columnspan=3, sticky="w")
-        texto_taxa_3 = ttk.Label(tela_C_linha, text=f"ρ = ({self.rho_A} * {self.rho_B})^ 0.5 ≤ 0.02")
-        texto_taxa_3.grid(row=43, column=0, columnspan=3, sticky="w")
-        texto_taxa_4 = ttk.Label(tela_C_linha, text=f"ρ = {rho}")
-        texto_taxa_4.grid(row=44, column=0, columnspan=3, sticky="w")
-
-        separador_7 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_7.grid(row=45, column=0, columnspan=3, sticky="ew")
-
-
-        #coeficiente de escala para punção
-        k_e = min(aprox_valor(1 + (20/d_C)**0.5), 2)
-
-        texto_escala_puncao_1 = ttk.Label(tela_C_linha, text=f"Coeficiente de escala para punção")
-        texto_escala_puncao_1.grid(row=46, column=0, columnspan=3, sticky="w")
-
-        texto_escala_puncao_2 = ttk.Label(tela_C_linha, text=f"k_e = 1 + (20 / d')^ 0.5 ≤ 2.0")
-        texto_escala_puncao_2.grid(row=47, column=0, columnspan=3, sticky="w")
-        texto_escala_puncao_3 = ttk.Label(tela_C_linha, text=f"k_e = 1 + (20 / {d_C})^ 0.5 ≤ 2.0")
-        texto_escala_puncao_3.grid(row=48, column=0, columnspan=3, sticky="w")
-        texto_escala_puncao_4 = ttk.Label(tela_C_linha, text=f"k_e = {k_e}")
-        texto_escala_puncao_4.grid(row=49, column=0, columnspan=3, sticky="w")
-
-        separador_8 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_8.grid(row=50, column=0, columnspan=3, sticky="ew")
-
-        #resistencia de cálculo do concreto à compressão para regiões não fissuradas
-        f_cd2 = aprox_valor(0.6 * (1 - self.concreto / 250) * self.concreto / (10 * self.gama_c))
-
-        texto_tensao_compressao_1 = ttk.Label(tela_C_linha, text=f"Resistência de cálculo do concreto à compressão para regiões não fissuradas")
-        texto_tensao_compressao_1.grid(row=51, column=0, columnspan=3, sticky="w")
-
-        texto_tensao_compressao_2 = ttk.Label(tela_C_linha, text=f"f_cd2 = 0.6 * (1 - f_ck / 250) * f_ck / (10 * γc)")
-        texto_tensao_compressao_2.grid(row=52, column=0, columnspan=3, sticky="w")
-        texto_tensao_compressao_3 = ttk.Label(tela_C_linha, text=f"f_cd2 = 0.6 * (1 - {self.concreto} / 250) * {self.concreto} / (10 * {self.gama_c})")
-        texto_tensao_compressao_3.grid(row=53, column=0, columnspan=3, sticky="w")
-        texto_tensao_compressao_4 = ttk.Label(tela_C_linha, text=f"f_cd2 = {f_cd2} {self.unidades["tensão"]}")
-        texto_tensao_compressao_4.grid(row=54, column=0, columnspan=3, sticky="w")
-
-        separador_9 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_9.grid(row=55, column=0, columnspan=3, sticky="ew")
-
-        #tensão de cisalhamento resistente (τRd1) na superfície C’
-        self.tau_Rd1 = 0.13 * k_e * ((100 * rho * self.concreto)**(1/3)) * 2 * d_C / a_ast
+        # region tensão resistente
+        self.tau_Rd1 = 0.13 * k_e * ((100 * rho * self.concreto) ** (1 / 3)) * 2 * d_C / a_ast
         self.tau_Rd1 = aprox_valor(min(self.tau_Rd1, 0.5 * f_cd2))
 
-        texto_tensao_resistente_1 = ttk.Label(tela_C_linha, text=f"Tensão de cisalhamento resistente")
-        texto_tensao_resistente_1.grid(row=56, column=0, columnspan=3, sticky="w")
+        self.quadro_tensao_resistente = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_tensao_resistente.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_tensao_resistente = ttk.Label(self.quadro_tensao_resistente)
+        self.texto_titulo_tensao_resistente.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_tensao_resistente: list = [
+            r"\tau_{Rd1} = 0.13 \cdot k_e \cdot (100 \cdot \rho \cdot f_{ck})^{1/3} \cdot \dfrac{2 \cdot d'}{a'} \leq 0.5 \cdot f_{cd2}",
+            rf"\tau_{{Rd1}} = 0.13 \cdot {k_e} \cdot (100 \cdot {rho} \cdot {self.concreto})^{{1/3}} \cdot \dfrac{{2 \cdot {d_C}}}{{{a_ast}}} \leq {aprox_valor(0.5 * f_cd2)}",
+            rf"\tau_{{Rd1}} = {self.tau_Rd1} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_tensao_resistente = Imagem_Latex.criar_imagem(latex_tensao_resistente)
+        self.texto_tensao_resistente = ttk.Label(self.quadro_tensao_resistente,image=imagem_tensao_resistente)
+        self.texto_tensao_resistente.image = imagem_tensao_resistente
+        self.texto_tensao_resistente.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_tensao_resistente_2 = ttk.Label(tela_C_linha, text=f"τ_Rd1 = 0.13 * k_e * (100 * ρ * f_ck)^ (1/3) * 2 * d' / a' ≤ 0.5 * f_cd2")
-        texto_tensao_resistente_2.grid(row=57, column=0, columnspan=3, sticky="w")
-        texto_tensao_resistente_3 = ttk.Label(tela_C_linha, text=f"τ_Rd1 = 0.13 * {k_e} * (100 * {rho} * {self.concreto})^ (1/3) * 2 * {d_C} / {a_ast} ≤ {aprox_valor(0.5 * f_cd2)}")
-        texto_tensao_resistente_3.grid(row=58, column=0, columnspan=3, sticky="w")
-        texto_tensao_resistente_4 = ttk.Label(tela_C_linha, text=f"τ_Rd1 = {self.tau_Rd1} {self.unidades["tensão"]}")
-        texto_tensao_resistente_4.grid(row=59, column=0, columnspan=3, sticky="w")
+        self.separador_C_linha_10 = ttk.Separator(self.tela_C_linha,orient="horizontal")
+        self.separador_C_linha_10.pack(fill="x")
 
-        separador_10 = ttk.Separator(tela_C_linha, orient="horizontal")
-        separador_10.grid(row=60, column=0, columnspan=3, sticky="ew")
-
-
-        # verificação
-        texto_verificacao_1 = ttk.Label(tela_C_linha, text=f"Verificação")
-        texto_verificacao_1.grid(row=61, column=0, columnspan=3, sticky="w")
+        # region verificação superfície C'
+        self.quadro_verificacao_C_linha = ttk.Frame(self.tela_C_linha,padding=5)
+        self.quadro_verificacao_C_linha.pack(expand=True,fill="both",anchor="n")
+        self.quadro_verificacao_C_linha.columnconfigure(0, weight=1)
+        self.quadro_verificacao_C_linha.columnconfigure(1, weight=1)
+        self.texto_titulo_verificacao_C_linha = ttk.Label(self.quadro_verificacao_C_linha)
+        self.texto_titulo_verificacao_C_linha.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
 
         if self.M_a == 0 and self.M_b == 0:
-            texto_verificacao_2 = ttk.Label(tela_C_linha, text=f"τ_Sd1 ≤ τ_Rd1")
-            texto_verificacao_2.grid(row=62, column=0, sticky="w")
-            texto_verificacao_3 = ttk.Label(tela_C_linha, text=f"{self.tau_Sd1} {self.unidades["tensão"]} ≤ {self.tau_Rd1} {self.unidades["tensão"]}")
-            texto_verificacao_3.grid(row=63, column=0, sticky="w")
-            if self.tau_Sd1 <= self.tau_Rd1:
-                texto_verificacao_4 = ttk.Label(tela_C_linha, text="OK! Não é necessário colocar armadura para punção.")
-                texto_verificacao_4.grid(row=64, column=0, sticky="w")
-            else:
-                texto_verificacao_4 = ttk.Label(tela_C_linha, text="Não OK! Recomenda-se aumentar a altura da sapata.")
-                texto_verificacao_4.grid(row=64, column=0, sticky="w")
-
+            latex_verificacao_sem_momento: list = [
+                r"\tau_{Sd} \leq \tau_{Rd1}",
+                rf"{self.tau_Sd1} \ \mathrm{{{self.unidades["tensão"]}}} \leq {self.tau_Rd1} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_verificacao_sem_momento = Imagem_Latex.criar_imagem(latex_verificacao_sem_momento)
+            self.texto_verificacao_sem_momento = ttk.Label(self.quadro_verificacao_C_linha,image=imagem_verificacao_sem_momento)
+            self.texto_verificacao_sem_momento.image = imagem_verificacao_sem_momento
+            self.texto_verificacao_sem_momento.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+            self.texto_resultado_verificacao_sem_momento = ttk.Label(self.quadro_verificacao_C_linha)
+            self.texto_resultado_verificacao_sem_momento.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
         if self.M_a != 0:
-            texto_verificacao_2 = ttk.Label(tela_C_linha, text=f"τ_SdA ≤ τ_Rd1")
-            texto_verificacao_2.grid(row=65, column=0, sticky="w")
-            texto_verificacao_3 = ttk.Label(tela_C_linha, text=f"{self.tau_Sd1A} {self.unidades["tensão"]} ≤ {self.tau_Rd1} {self.unidades["tensão"]}")
-            texto_verificacao_3.grid(row=66, column=0, sticky="w")
-            if self.tau_Sd1A <= self.tau_Rd1:
-                texto_verificacao_5 = ttk.Label(tela_C_linha, text="OK! Não é necessário colocar armadura para punção.")
-                texto_verificacao_5.grid(row=67, column=0, sticky="w")
-            else:
-                texto_verificacao_5 = ttk.Label(tela_C_linha, text="Não OK! Recomenda-se aumentar a altura da sapata.")
-                texto_verificacao_5.grid(row=67, column=0, sticky="w")
-
+            latex_verificacao_Ma: list = [
+                r"\tau_{SdA} \leq \tau_{Rd1}",
+                rf"{self.tau_Sd1A} \ \mathrm{{{self.unidades["tensão"]}}} \leq {self.tau_Rd1} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_verificacao_Ma = Imagem_Latex.criar_imagem(latex_verificacao_Ma)
+            self.texto_verificacao_Ma = ttk.Label(self.quadro_verificacao_C_linha,image=imagem_verificacao_Ma)
+            self.texto_verificacao_Ma.image = imagem_verificacao_Ma
+            self.texto_verificacao_Ma.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+            self.texto_resultado_verificacao_Ma = ttk.Label(self.quadro_verificacao_C_linha)
+            self.texto_resultado_verificacao_Ma.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
         if self.M_b != 0:
-            if self.M_a == 0:
-                texto_verificacao_2 = ttk.Label(tela_C_linha, text=f"τ_SdB ≤ τ_Rd1")
-                texto_verificacao_2.grid(row=65, column=0, sticky="w")
-                texto_verificacao_3 = ttk.Label(tela_C_linha, text=f"{self.tau_Sd1B} {self.unidades["tensão"]} ≤ {self.tau_Rd1} {self.unidades["tensão"]}")
-                texto_verificacao_3.grid(row=66, column=0, sticky="w")
-                if self.tau_Sd1B <= self.tau_Rd1:
-                    texto_verificacao_6 = ttk.Label(tela_C_linha, text="OK! Não é necessário colocar armadura para punção.")
-                    texto_verificacao_6.grid(row=67, column=0, sticky="w")
-                else:
-                    texto_verificacao_6 = ttk.Label(tela_C_linha, text="Não OK! Recomenda-se aumentar a altura da sapata.")
-                    texto_verificacao_6.grid(row=67, column=0, sticky="w")
-            else:
-                texto_verificacao_2 = ttk.Label(tela_C_linha, text=f"τ_SdB ≤ τ_Rd1")
-                texto_verificacao_2.grid(row=65, column=1, sticky="w")
-                texto_verificacao_3 = ttk.Label(tela_C_linha, text=f"{self.tau_Sd1B} {self.unidades["tensão"]} ≤ {self.tau_Rd1} {self.unidades["tensão"]}")
-                texto_verificacao_3.grid(row=66, column=1, sticky="w")
-                if self.tau_Sd1B <= self.tau_Rd1:
-                    texto_verificacao_6 = ttk.Label(tela_C_linha, text="OK! Não é necessário colocar armadura para punção.")
-                    texto_verificacao_6.grid(row=67, column=1, sticky="w")
-                else:
-                    texto_verificacao_6 = ttk.Label(tela_C_linha, text="Não OK! Recomenda-se aumentar a altura da sapata.")
-                    texto_verificacao_6.grid(row=67, column=1, sticky="w")
+            latex_verificacao_Mb: list = [
+                r"\tau_{SdB} \leq \tau_{Rd1}",
+                rf"{self.tau_Sd1B} \ \mathrm{{{self.unidades["tensão"]}}} \leq {self.tau_Rd1} \ \mathrm{{{self.unidades["tensão"]}}}"
+            ]
+            imagem_verificacao_Mb = Imagem_Latex.criar_imagem(latex_verificacao_Mb)
+            self.texto_verificacao_Mb = ttk.Label(self.quadro_verificacao_C_linha,image=imagem_verificacao_Mb)
+            self.texto_verificacao_Mb.image = imagem_verificacao_Mb
+            coluna_Mb = 1 if self.M_a != 0 else 0
+            self.texto_verificacao_Mb.grid(column=coluna_Mb,row=1,sticky="w",padx=padx,pady=pady)
+            self.texto_resultado_verificacao_Mb = ttk.Label(self.quadro_verificacao_C_linha)
+            self.texto_resultado_verificacao_Mb.grid(column=coluna_Mb,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
+        # endregion superfície crítica C'
 
+        #####################################################################################################################################################################################################################
+        # region superfície crítica C
+        self.tela_superficie_C = ttk.Labelframe(self.tela_diagonal_comprimida,padding=5)
+        self.tela_superficie_C.pack(expand=True,fill="both",anchor="n")
+        self.tela_superficie_C.columnconfigure(0, weight=1)
 
-        ###########################################################################################################################################################################
-        # superfície crítica C
-        tela_superficie_C = ttk.Labelframe(tela_diagonal_comprimida, text="Verificação da superfície crítica C", padding=5)
-        tela_superficie_C.pack(expand=True, fill="both")
-        tela_superficie_C.columnconfigure(2, weight=1)
-
-        # perímetro da superfície crítica C e força
+        # region perímetro da superfície crítica
         self.u_0 = aprox_valor(2 * (self.a_p + self.b_p))
         self.F_Sd = self.gama_f * self.N_k
 
-        texto_superficie_C_2 = ttk.Label(tela_superficie_C, text="Perímetro da superfície crítica C")
-        texto_superficie_C_2.grid(row=0, column=0, sticky="w")
-        texto_superficie_C_3 = ttk.Label(tela_superficie_C, text="u_0 = 2 * (a_p + b_p)")
-        texto_superficie_C_3.grid(row=1, column=0, sticky="w")
-        texto_superficie_C_4 = ttk.Label(tela_superficie_C, text=f"u_0 = 2 * ({self.a_p} + {self.b_p})")
-        texto_superficie_C_4.grid(row=2, column=0, sticky="w")
-        texto_superficie_C_5 = ttk.Label(tela_superficie_C, text=f"u_0 = {self.u_0} {self.unidades["comprimento"]}")
-        texto_superficie_C_5.grid(row=3, column=0, sticky="w")
+        self.quadro_perimetro_C = ttk.Frame(self.tela_superficie_C,padding=5)
+        self.quadro_perimetro_C.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_perimetro_C = ttk.Label(self.quadro_perimetro_C)
+        self.texto_titulo_perimetro_C.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_perimetro_C: list = [
+            r"u_0 = 2 \cdot (a_p + b_p)",
+            rf"u_0 = 2 \cdot ({self.a_p} + {self.b_p})",
+            rf"u_0 = {self.u_0} \ \mathrm{{{self.unidades["comprimento"]}}}"
+        ]
+        imagem_perimetro_C = Imagem_Latex.criar_imagem(latex_perimetro_C)
+        self.texto_perimetro_C = ttk.Label(self.quadro_perimetro_C,image=imagem_perimetro_C)
+        self.texto_perimetro_C.image = imagem_perimetro_C
+        self.texto_perimetro_C.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_1 = ttk.Separator(tela_superficie_C, orient="horizontal")
-        separador_1.grid(row=4, column=0, columnspan=3, sticky="ew")
+        self.separador_superficie_C_1 = ttk.Separator(self.tela_superficie_C,orient="horizontal")
+        self.separador_superficie_C_1.pack(fill="x")
 
-        # tensão de cisalhamento atuante
+        # region tensão atuante
         self.tau_Sd = aprox_valor(self.F_Sd / (self.u_0 * self.d))
 
-        texto_superficie_C_6 = ttk.Label(tela_superficie_C, text="Tensão de cisalhamento atuante")
-        texto_superficie_C_6.grid(row=5, column=0, sticky="w")
-        texto_superficie_C_7 = ttk.Label(tela_superficie_C, text="τ_Sd = γ_f * N_k / (u_0 * d)")
-        texto_superficie_C_7.grid(row=6, column=0, sticky="w")
-        texto_superficie_C_8 = ttk.Label(tela_superficie_C, text=f"τ_Sd = {self.gama_f} * {self.N_k} / ({self.u_0} * {self.d})")
-        texto_superficie_C_8.grid(row=7, column=0, sticky="w")
-        texto_superficie_C_9 = ttk.Label(tela_superficie_C, text=f"τ_Sd = {self.tau_Sd} {self.unidades["tensão"]}")
-        texto_superficie_C_9.grid(row=8, column=0, sticky="w")
+        self.quadro_tensao_atuante_C = ttk.Frame(self.tela_superficie_C,padding=5)
+        self.quadro_tensao_atuante_C.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_tensao_atuante_C = ttk.Label(self.quadro_tensao_atuante_C)
+        self.texto_titulo_tensao_atuante_C.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_tensao_atuante_C: list = [
+            r"\tau_{Sd} = \dfrac{\gamma_f \cdot N_k}{u_0 \cdot d}",
+            rf"\tau_{{Sd}} = \dfrac{{{self.gama_f} \cdot {self.N_k}}}{{{self.u_0} \cdot {self.d}}}",
+            rf"\tau_{{Sd}} = {self.tau_Sd} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_tensao_atuante_C = Imagem_Latex.criar_imagem(latex_tensao_atuante_C)
+        self.texto_tensao_atuante_C = ttk.Label(self.quadro_tensao_atuante_C,image=imagem_tensao_atuante_C)
+        self.texto_tensao_atuante_C.image = imagem_tensao_atuante_C
+        self.texto_tensao_atuante_C.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_2 = ttk.Separator(tela_superficie_C, orient="horizontal")
-        separador_2.grid(row=9, column=0, columnspan=3, sticky="ew")
+        self.separador_superficie_C_2 = ttk.Separator(self.tela_superficie_C,orient="horizontal")
+        self.separador_superficie_C_2.pack(fill="x")
 
-        # tensão de cisalhamento resistente
-        self.tau_Rd2 = aprox_valor(0.27 * (1 - self.concreto / 250) * self.concreto / (10 * self.gama_c))
+        # region tensão resistente
+        self.tau_Rd2 = aprox_valor(0.27* (1 - self.concreto / 250)* self.concreto/ (10 * self.gama_c))
 
-        texto_superficie_C_10 = ttk.Label(tela_superficie_C, text="Tensão de cisalhamento resistente")
-        texto_superficie_C_10.grid(row=10, column=0, sticky="w")
-        texto_superficie_C_11 = ttk.Label(tela_superficie_C, text="τ_Rd2 = 0.27 * (1 - f_ck / 250) * f_ck / (10 * γ_c)")
-        texto_superficie_C_11.grid(row=11, column=0, sticky="w")
-        texto_superficie_C_12 = ttk.Label(tela_superficie_C, text=f"τ_Rd2 = 0.27 * (1 - {self.concreto} / 250) * {self.concreto} / (10 * {self.gama_c})")
-        texto_superficie_C_12.grid(row=12, column=0, sticky="w")
-        texto_superficie_C_13 = ttk.Label(tela_superficie_C, text=f"τ_Rd2 = {self.tau_Rd2} {self.unidades["tensão"]}")
-        texto_superficie_C_13.grid(row=13, column=0, sticky="w")
+        self.quadro_tensao_resistente_C = ttk.Frame(self.tela_superficie_C,padding=5)
+        self.quadro_tensao_resistente_C.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_tensao_resistente_C = ttk.Label(self.quadro_tensao_resistente_C)
+        self.texto_titulo_tensao_resistente_C.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_tensao_resistente_C: list = [
+            r"\tau_{Rd2} = 0.27 \cdot \left(1 - \dfrac{f_{ck}}{250}\right) \cdot \dfrac{f_{ck}}{10 \cdot \gamma_c}",
+            rf"\tau_{{Rd2}} = 0.27 \cdot \left(1 - \dfrac{{{self.concreto}}}{{250}}\right) \cdot \dfrac{{{self.concreto}}}{{10 \cdot {self.gama_c}}}",
+            rf"\tau_{{Rd2}} = {self.tau_Rd2} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_tensao_resistente_C = Imagem_Latex.criar_imagem(latex_tensao_resistente_C)
+        self.texto_tensao_resistente_C = ttk.Label(self.quadro_tensao_resistente_C,image=imagem_tensao_resistente_C)
+        self.texto_tensao_resistente_C.image = imagem_tensao_resistente_C
+        self.texto_tensao_resistente_C.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        separador_3 = ttk.Separator(tela_superficie_C, orient="horizontal")
-        separador_3.grid(row=14, column=0, columnspan=3, sticky="ew")
+        self.separador_superficie_C_3 = ttk.Separator(self.tela_superficie_C,orient="horizontal")
+        self.separador_superficie_C_3.pack(fill="x")
 
-        texto_superficie_C_14 = ttk.Label(tela_superficie_C, text="Verificação")
-        texto_superficie_C_14.grid(row=15, column=0, sticky="w")
-        texto_superficie_C_14 = ttk.Label(tela_superficie_C, text=f"τ_Sd <= τ_Rd2")
-        texto_superficie_C_14.grid(row=16, column=0, sticky="w")
-        texto_superficie_C_14 = ttk.Label(tela_superficie_C, text=f"{self.tau_Sd} {self.unidades["tensão"]} <= {self.tau_Rd2} {self.unidades["tensão"]}")
-        texto_superficie_C_14.grid(row=16, column=0, sticky="w")
-        # verificação
-        if self.tau_Sd <= self.tau_Rd2:
-            texto_superficie_C_14 = ttk.Label(tela_superficie_C, text="OK! Não irá ocorrer o esmagamento do concreto na diagonal comprimida.")
-            texto_superficie_C_14.grid(row=17, column=0, columnspan=3, sticky="w")
-        else:
-            texto_superficie_C_14 = ttk.Label(tela_superficie_C, text="Não OK! Recomenda-se aumentar a seção transversal do pilar.")
-            texto_superficie_C_14.grid(row=17, column=0, columnspan=3, sticky="w")
+        # region verificação superfície C
+        self.quadro_verificacao_superficie_C = ttk.Frame(self.tela_superficie_C,padding=5)
+        self.quadro_verificacao_superficie_C.pack(expand=True,fill="both",anchor="n")
+        self.texto_titulo_verificacao_superficie_C = ttk.Label(self.quadro_verificacao_superficie_C)
+        self.texto_titulo_verificacao_superficie_C.grid(column=0,row=0,sticky="w",padx=padx,pady=pady)
+        latex_verificacao_superficie_C: list = [
+            r"\tau_{Sd} \leq \tau_{Rd2}",
+            rf"{self.tau_Sd} \ \mathrm{{{self.unidades["tensão"]}}} \leq {self.tau_Rd2} \ \mathrm{{{self.unidades["tensão"]}}}"
+        ]
+        imagem_verificacao_superficie_C = Imagem_Latex.criar_imagem(latex_verificacao_superficie_C)
+        self.texto_verificacao_superficie_C = ttk.Label(self.quadro_verificacao_superficie_C,image=imagem_verificacao_superficie_C)
+        self.texto_verificacao_superficie_C.image = imagem_verificacao_superficie_C
+        self.texto_verificacao_superficie_C.grid(column=0,row=1,sticky="w",padx=padx,pady=pady)
+        self.texto_resultado_superficie_C = ttk.Label(self.quadro_verificacao_superficie_C)
+        self.texto_resultado_superficie_C.grid(column=0,row=2,sticky="w",padx=padx,pady=pady)
+        # endregion
+
+        # endregion superfície crítica C
 
     def forca_cortante(self):
         if self.A < 5 * self.d and self.B < 5 * self.d or self.rigidez:
@@ -3520,15 +3688,7 @@ class Mostrar_resultados:
 class Imagem_Latex:
     @staticmethod
     def criar_imagem(latex, tamanho=3):
-        """ Cria imagens a partir de equações em Latex.
-
-        Exemplo de múltiplas linhas
-        latex_imagem = [
-            r"\sigma = \frac{P}{A}",
-            r"\ \ = \frac{150}{3}",
-            r"\ \ = 50\ \mathrm{kPa}"
-        ]
-        """
+        """ Cria imagens a partir de equações em Latex."""
 
         largura = max(4.0, len(latex) * 0.12)
         altura = len(latex) * 0.15
