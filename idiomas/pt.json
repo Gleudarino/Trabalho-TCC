@@ -165,6 +165,32 @@
 		"escorregamento": "Verificação do escorregamento",
 		"escorregamento_ver": "A verificação não é realizada por não possuir dados do solo."
 	},
+	"tela_menu": {
+		"novo": "Novo",
+		"abrir": "Abrir",
+		"salvar": "Salvar",
+		"sair": "Sair",
+		"arquivo": "Arquivo",
+		"estilos": "Estilos",
+		"editar": "Editar",
+		"idioma": "Idioma",
+		"ajuda": "Ajuda",
+		"glossario": "Glossário",
+		"sobre": "Sobre"
+	},
+	"tela_sobre": {
+		"sobre": "Sobre",
+		"versao": "SapCalc - v 2.0",
+		"descricao": "Dimensionamento de sapatas de forma simples.",
+		"autor": "Desenvolvido por: Gustavo Batista Pimentel",
+		"fechar": "Fechar"
+	},
+	"tela_glossario": {
+		"glossario": "Glossário"
+	},
+	"tela_ajuda": {
+		"ajuda": "Ajuda"
+	},
 	"grego": {
 		"alpha": "α",
 		"beta": "β",

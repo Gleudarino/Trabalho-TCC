@@ -7,7 +7,6 @@ from math import pi, atan, degrees, radians, sin, cos, tan, isclose
 import matplotlib.pyplot as plt
 from PIL import Image, ImageTk
 
-
 # arquivos do programa
 import Sistema_barra_rolagem
 import Equacoes_Bastos
@@ -3692,9 +3691,6 @@ class Mostrar_resultados:
         self.quadro_escorregamento.columnconfigure(0, weight=1)
         self.texto_escorregamento = ttk.Label(self.quadro_escorregamento)
         self.texto_escorregamento.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
-
-
-
 
 
 # classe que cria imagens de equações

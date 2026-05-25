@@ -1,12 +1,6 @@
 # geral
 import ttkthemes, os, sys
 from PIL import Image, ImageTk
-"""
-import tkinter as tk
-from tkinter import ttk, font, filedialog, messagebox
-from ttkthemes import ThemedTk
-import json
-"""
 
 # arquivos do programa
 import Interface_inicial, Sistema_menu, Sistema_traducao
@@ -25,7 +19,7 @@ def principal() -> None:
     # criar janela
     root = ttkthemes.ThemedTk()
     root.title("SapCalc")
-    root.geometry("1080x720+10+10")
+    root.geometry("1080x720+50+50")
     root.resizable(False, False)
 
     # definir o ícone do app
