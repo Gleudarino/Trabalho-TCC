@@ -3,10 +3,10 @@ from tkinter import *
 from tkinter import ttk
 from typing import Any
 
-import Interface_barra_lateral
-import Interface_inicial
-import Interface_notebook
+import Interface_ajuda
+import Interface_barra_lateral, Interface_inicial, Interface_notebook
 import Sistema_salvar_carregar
+import Interface_sobre, Interface_glossario, Interface_ajuda
 
 #Fontes globais
 tradutor: Any
@@ -38,8 +38,26 @@ class Sinal_salvar:
 # centro de menus
 def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
     global tradutor, dados_salvar, sinal_clicou
+
+    def atualizar_menu():
+        menu_arquivo.entryconfigure(0, label=traduzir("tela_menu.novo"))
+        menu_arquivo.entryconfigure(1, label=traduzir("tela_menu.abrir"))
+        menu_arquivo.entryconfigure(2, label=traduzir("tela_menu.salvar"))
+        menu_arquivo.entryconfigure(4, label=traduzir("tela_menu.sair"))
+        barra_menu.entryconfigure(1, label=traduzir("tela_menu.arquivo"))
+
+        menu_editar.entryconfigure(0, label=traduzir("tela_menu.estilos"))
+        menu_editar.entryconfigure(1, label=traduzir("tela_menu.idioma"))
+        barra_menu.entryconfigure(2, label=traduzir("tela_menu.editar"))
+
+        menu_ajuda.entryconfigure(0, label=traduzir("tela_menu.ajuda"))
+        menu_ajuda.entryconfigure(1, label=traduzir("tela_menu.glossario"))
+        menu_ajuda.entryconfigure(3, label=traduzir("tela_menu.sobre"))
+        barra_menu.entryconfigure(3, label=traduzir("tela_menu.ajuda"))
+
     tradutor = traducao
-    # definir atalhos e configurações
+    tradutor.registrar(atualizar_menu)
+    traduzir = tradutor.traduzir
 
     # criar a barra de menu
     barra_menu = tkinter.Menu(root)
@@ -47,33 +65,30 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
 
     # criar os menus
     menu_arquivo = tkinter.Menu(barra_menu, tearoff=0)
-    menu_arquivo.add_command(label='Novo', accelerator="Ctrl+N", command=lambda: reiniciar(root))
-    menu_arquivo.add_command(label='Abrir', accelerator="Ctrl+A", command=lambda: carregar(root))
-    menu_arquivo.add_command(label='Salvar', accelerator="Ctrl+S", command=lambda: salvar())
-    # menu_arquivo.add_command(label='Salvar como...')
+    menu_arquivo.add_command(label=traduzir("tela_menu.novo"), accelerator="Ctrl+N", command=lambda: reiniciar(root))
+    menu_arquivo.add_command(label=traduzir("tela_menu.abrir"), accelerator="Ctrl+A", command=lambda: carregar(root))
+    menu_arquivo.add_command(label=traduzir("tela_menu.salvar"), accelerator="Ctrl+S", command=lambda: salvar())
     menu_arquivo.add_separator()
-    menu_arquivo.add_command(label='Sair', command=root.quit)
-    barra_menu.add_cascade(label='Arquivo', menu=menu_arquivo)
+    menu_arquivo.add_command(label=traduzir("tela_menu.sair"), command=root.quit)
+    barra_menu.add_cascade(label=traduzir("tela_menu.arquivo"), menu=menu_arquivo)
 
     menu_editar = tkinter.Menu(barra_menu, tearoff=0)
-    menu_editar.add_command(label='Unidades', command=lambda: unidades(root))
-    menu_editar.add_command(label='Estilos', command=lambda: estilos(root))
-    barra_menu.add_cascade(label='Editar', menu=menu_editar)
-
+    menu_editar.add_command(label=traduzir("tela_menu.estilos"), command=lambda: estilos(root))
     menu_idioma = tkinter.Menu(menu_editar, tearoff=0)
     menu_idioma.add_command(label="Português", command=lambda: tradutor.mudar_idioma("pt"))
     menu_idioma.add_command(label="English", command=lambda: tradutor.mudar_idioma("en"))
-    menu_editar.add_cascade(label='Idioma', menu=menu_idioma)
+    menu_editar.add_cascade(label=traduzir("tela_menu.idioma"), menu=menu_idioma)
+    barra_menu.add_cascade(label=traduzir("tela_menu.editar"), menu=menu_editar)
 
     menu_ajuda = tkinter.Menu(barra_menu, tearoff=0)
-    menu_ajuda.add_command(label='Ajuda', command=lambda: assistencia(root))
-    menu_ajuda.add_command(label='Glossário', command=lambda: glossario(root))
+    menu_ajuda.add_command(label=traduzir("tela_menu.ajuda"), command=lambda: Interface_ajuda.ajuda(root, tradutor))
+    menu_ajuda.add_command(label=traduzir("tela_menu.glossario"), command=lambda: Interface_glossario.glossario(root, tradutor))
     menu_ajuda.add_separator()
-    menu_ajuda.add_command(label='Sobre', command=lambda: sobre(root))
-    barra_menu.add_cascade(label='Ajuda', menu=menu_ajuda)
+    menu_ajuda.add_command(label=traduzir("tela_menu.sobre"), command=lambda: Interface_sobre.sobre(root, tradutor))
+    barra_menu.add_cascade(label=traduzir("tela_menu.ajuda"), menu=menu_ajuda)
 
 
-#define posição e ícones para janelas
+#define posição para janelas
 def posicao(root, janela, largura: int, altura: int) -> None:
     root.update_idletasks()
 
@@ -87,19 +102,6 @@ def posicao(root, janela, largura: int, altura: int) -> None:
 
     janela.geometry(f"{largura}x{altura}+{x}+{y}")
 
-def icone(janela) -> None:
-    """
-    from PIL import Image, ImageTk
-    import os
-
-    caminho_base = os.path.abspath(os.path.dirname(__file__))
-    caminho_icone = os.path.join(caminho_base, "Imagens", "Icone.png")
-    imagem = Image.open(caminho_icone)
-    icon_app = ImageTk.PhotoImage(imagem)
-    janela.iconphoto(True, icon_app)
-    """
-    janela.iconbitmap("icone.png")
-
 
 # itens do menu arquivo
 def reiniciar(root) -> None:
@@ -111,7 +113,6 @@ def reiniciar(root) -> None:
 
     Interface_inicial.Tela_de_inicio(root, tradutor)
 
-
 def salvar() -> None:
     Interface_notebook.salvar_dados_notebook()
     Interface_barra_lateral.salvar_dados_lateral()
@@ -119,7 +120,6 @@ def salvar() -> None:
 
     salvar_infos = Sistema_salvar_carregar
     salvar_infos.salvar_arquivo()
-
 
 def carregar(root) -> None:
     # abrir notebook, gerar widgets e passar dados
@@ -129,38 +129,6 @@ def carregar(root) -> None:
         reiniciar(root)
         Interface_inicial.avancar_carregado(carregar_infos.dados_salvos)
     pass
-
-
-# itens do menu ajuda
-def glossario(root) -> None:
-    janela = Toplevel(root)
-    janela.title("Glossário")
-    posicao(root, janela, 400, 300)
-    icone(janela)
-
-    ttk.Label(janela, text="Glossário atualmente indisponível.").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
-
-def assistencia(root) -> None:
-    janela = Toplevel(root)
-    janela.title("Ajuda")
-    posicao(root, janela, 400, 300)
-    icone(janela)
-
-    ttk.Label(janela, text="Ajuda atualmente indisponível.").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
-
-def sobre(root) -> None:
-    janela = Toplevel(root)
-    janela.title("Ajuda")
-    posicao(root, janela, 400, 300)
-    icone(janela)
-
-    ttk.Label(janela, text="Sobre atualmente indisponível.").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
-    ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
 
 
 # itens do menu editar
@@ -181,7 +149,6 @@ def unidades(root: Any, inicializando: bool = False) -> None | list[str | int]:
         janela = Toplevel(root)
         janela.title("Ajuda")
         posicao(root, janela, 400, 300)
-        icone(janela)
 
         ttk.Label(janela, text="Unidades atualmente indisponível.").pack(anchor="w", padx=10, pady=5)
         ttk.Label(janela, text="").pack(anchor="w", padx=10, pady=5)
@@ -236,8 +203,9 @@ def estilos(root, inicializando: bool = False) -> None:
         janela = Toplevel(root)
         janela.title("Estilos")
         posicao(root, janela, 480, 360)
-        icone(janela)
         janela.resizable(False, False)
+        janela.transient(root)
+        janela.grab_set()
 
         # estrutura da janela
         frame0 = ttk.Frame(janela)

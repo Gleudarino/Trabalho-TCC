@@ -165,6 +165,32 @@
 		"escorregamento": "Sliding verification",
 		"escorregamento_ver": "The verification is not performed due to lack of soil data."
 	},
+	"tela_menu": {
+		"novo": "New",
+		"abrir": "Open",
+		"salvar": "Save",
+		"sair": "Exit",
+		"arquivo": "File",
+		"estilos": "Styles",
+		"editar": "Edit",
+		"idioma": "Language",
+		"ajuda": "Help",
+		"glossario": "Glossary",
+		"sobre": "About"
+	},
+	"tela_sobre": {
+		"sobre": "About",
+		"versao": "SapCalc - v 2.0",
+		"descricao": "Simple footing design.",
+		"autor": "Developed by: Gustavo Batista Pimentel",
+		"fechar": "Close"
+	},
+	"tela_glossario": {
+		"glossario": "Glossary"
+	},
+	"tela_ajuda": {
+		"ajuda": "Help"
+	},
 	"grego": {
 		"alpha": "α",
 		"beta": "β",
