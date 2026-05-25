@@ -424,83 +424,6 @@ class Mostrar_resultados:
         self.tela_resultados.configure(text=traduzir("tela_resultados.titulo_tela_resultados"))
         self.botao_voltar.configure(text=traduzir("tela_resultados.botao_voltar"))
 
-
-        if self.rigidez:                # sapata rígida
-            # para sapata centrada
-            if self.M_a == 0 and self.M_b == 0:
-                self.base()
-                self.altura()
-                self.momentos_internos()
-                self.armadura()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # para sapata com dois momentos
-            elif self.M_a != 0 and self.M_b != 0:
-                self.base()
-                self.tensoes_na_base()
-                self.altura()
-                self.momentos_internos_2_excentricidade()
-                self.armadura()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # para sapata com um momento
-            elif self.M_a != 0 or self.M_b != 0:
-                self.base()
-                self.altura()
-                self.momentos_internos_1_excentricidade()
-                self.armadura()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # fendilhamento em plano horizontal
-            if self.bitola_sapata >= 25:
-                self.fendilhamento()
-            self.detalhamento()
-
-        elif not self.rigidez:          # sapata flexível
-            # para sapata centrada
-            if self.M_a == 0 and self.M_b == 0:
-                self.base()
-                self.altura()
-                self.momentos_internos()
-                self.armadura()
-                self.forca_cortante()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # para sapata com dois momentos
-            elif self.M_a != 0 and self.M_b != 0:
-                self.base()
-                self.tensoes_na_base()
-                self.altura()
-                self.momentos_internos_2_excentricidade()
-                self.armadura()
-                self.forca_cortante()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # para sapata com um momento
-            elif self.M_a != 0 or self.M_b != 0:
-                self.base()
-                self.altura()
-                self.momentos_internos_1_excentricidade()
-                self.armadura()
-                self.forca_cortante()
-                self.diagonal_comprimida()
-                self.tombamento()
-                self.escorregamento()
-            # fendilhamento em plano horizontal
-            if self.bitola_sapata >= 25:
-                self.fendilhamento()
-            self.detalhamento()
-
-
-
-
-
-
         # region widgets da base da sapata
         self.tela_resultados_base.configure(text=traduzir("tela_resultados.base_sapata"))
         self.texto_titulo_base_carga_vertical.configure(text=traduzir("tela_resultados.carga_vertical"))
@@ -623,11 +546,45 @@ class Mostrar_resultados:
 
         if self.bitola_sapata >= 25:
             # region fendilhamento
-            pass
+            self.tela_fendilhamento.configure(text=traduzir("tela_resultados.fendilhamento"))
+            self.texto_titulo_fendilhamento_forca.configure(text=traduzir("tela_resultados.fendilhamento_forca"))
+            self.texto_titulo_fendilhamento_resistencia.configure(text=traduzir("tela_resultados.fendilhamento_resist"))
+            self.texto_titulo_fendilhamento_verificacao.configure(text=traduzir("tela_resultados.fendilhamento_verif"))
+
+            if self.M_a == 0 and self.M_b == 0:
+                tensao_max = self.p_d
+            else:
+                tensao_max = self.sigma1
+            # region força de fendilhamento
+            N_sd = aprox_valor(self.gama_f * self.S_sap * tensao_max)
+            F_rd_teorico = self.a_p * self.b_p * self.f_cd * (self.S_sap / (self.a_p * self.b_p)) ** 0.5
+            F_rd_limite = 3.3 * self.f_cd * self.a_p * self.b_p
+            F_rd = F_rd_teorico if F_rd_teorico <= F_rd_limite else F_rd_limite
+            F_rd = aprox_valor(F_rd)
+            verificacao_fendilhamento = N_sd <= F_rd
+            if verificacao_fendilhamento:
+                self.texto_resultado_fendilhamento.configure(text=traduzir("tela_resultados.fendilhamento_ok"))
+            else:
+                self.texto_resultado_fendilhamento.configure(text=traduzir("tela_resultados.fendilhamento_recomendacao"))
             # endregion
 
         # region tombamento
-
+        self.tela_tombamento.configure(text=traduzir("tela_resultados.tombamento"))
+        self.texto_titulo_tombamento_momento.configure(text=traduzir("tela_resultados.tombamento_momento"))
+        self.texto_titulo_tombamento_estabilizador.configure(text=traduzir("tela_resultados.tombamento_estab"))
+        self.texto_titulo_tombamento_verificacao.configure(text=traduzir("tela_resultados.tombamento_verif"))
+        verificacao_A = self.M_tomb1 * 1.5 <= self.M_estab1
+        verificacao_B = self.M_tomb2 * 1.5 <= self.M_estab2
+        if verificacao_A:
+            self.texto_tombamento_resultado_verificacao_A.configure(text=traduzir("tela_resultados.tombamento_ok"))
+        elif not verificacao_A:
+            self.texto_tombamento_resultado_verificacao_A.configure(text=traduzir("tela_resultados.tombamento_nao_ok"))
+        if verificacao_B:
+            self.texto_tombamento_resultado_verificacao_B.configure(text=traduzir("tela_resultados.tombamento_ok"))
+        if not verificacao_B:
+            self.texto_tombamento_resultado_verificacao_B.configure(text=traduzir("tela_resultados.tombamento_nao_ok"))
+        if not verificacao_A or not verificacao_B:
+            self.texto_recomendacao_tombamento.configure(text=traduzir("tela_resultados.tombamento_recomendacao"))
         # endregion
 
         # region escorregamento
@@ -3291,137 +3248,192 @@ class Mostrar_resultados:
 
     def fendilhamento(self):
         # tela fendilhamento
-        tela_fendilhamento = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Verificação do fendilhamento", padding=5)
-        tela_fendilhamento.pack(expand=True, fill="both")
-        tela_fendilhamento.columnconfigure(2, weight=1)
+        if self.tela_fendilhamento:
+            self.tela_fendilhamento.destroy()
+        self.tela_fendilhamento = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_fendilhamento.pack(expand=True,fill="both",anchor="n")
+        # configurações
+        padx, pady = 5, 3
 
+        # tensão máxima
         if self.M_a == 0 and self.M_b == 0:
             tensao_max = self.p_d
-        elif self.M_a != 0 or self.M_b != 0:
+        else:
             tensao_max = self.sigma1
-        #força de fendilhamento
+        # region força de fendilhamento
         N_sd = aprox_valor(self.gama_f * self.S_sap * tensao_max)
 
-        texto_normal_1 = ttk.Label(tela_fendilhamento, text="Força de fendilhamento")
-        texto_normal_1.grid(row=0, column=0, columnspan=3, sticky="w")
-        texto_normal_2 = ttk.Label(tela_fendilhamento, text="N_sd = γf * S_sap * σ_max")
-        texto_normal_2.grid(row=1, column=0, sticky="w")
-        texto_normal_3 = ttk.Label(tela_fendilhamento, text=f"N_sd = {self.gama_f} * {self.S_sap} * {tensao_max}")
-        texto_normal_3.grid(row=2, column=0, sticky="w")
-        texto_normal_4 = ttk.Label(tela_fendilhamento, text=f"N_sd = {N_sd} * {self.unidades["carga"]}")
-        texto_normal_4.grid(row=3, column=0, sticky="w")
+        self.quadro_fendilhamento_forca = ttk.Frame(self.tela_fendilhamento,padding=5)
+        self.quadro_fendilhamento_forca.pack(expand=True,fill="both",anchor="n")
+        self.quadro_fendilhamento_forca.columnconfigure(0, weight=1)
+        self.texto_titulo_fendilhamento_forca = ttk.Label(self.quadro_fendilhamento_forca)
+        self.texto_titulo_fendilhamento_forca.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
+        latex_fendilhamento_forca: list = [
+            r"N_{sd} = \gamma_f \cdot S_{sap} \cdot \sigma_{max}",
+            rf"N_{{sd}} = {self.gama_f} \cdot {self.S_sap} \cdot {tensao_max}",
+            rf"N_{{sd}} = {N_sd} \ \mathrm{{{self.unidades['carga']}}}"
+        ]
+        imagem_fendilhamento_forca = Imagem_Latex.criar_imagem(latex_fendilhamento_forca)
+        self.texto_fendilhamento_forca = ttk.Label(self.quadro_fendilhamento_forca,image=imagem_fendilhamento_forca)
+        self.texto_fendilhamento_forca.image = imagem_fendilhamento_forca
+        self.texto_fendilhamento_forca.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_separacao_1 = ttk.Separator(tela_fendilhamento, orient="horizontal")
-        texto_separacao_1.grid(row=4, columnspan=3, sticky="ew")
+        self.separador_fendilhamento_1 = ttk.Separator(self.tela_fendilhamento,orient="horizontal")
+        self.separador_fendilhamento_1.pack(fill="x")
 
-        #força resistente
-        F_rd = self.a_p * self.b_p * self.f_cd * ((self.S_sap / (self.a_p * self.b_p))**0.5)
-        F_rd = F_rd if F_rd <= 3.3 * self.f_cd * self.a_p * self.b_p else 3.3 * self.f_cd * self.a_p * self.b_p
+        # region força resistente
+        F_rd_teorico = self.a_p * self.b_p * self.f_cd * (self.S_sap / (self.a_p * self.b_p)) ** 0.5
+        F_rd_limite = 3.3 * self.f_cd * self.a_p * self.b_p
+        F_rd = F_rd_teorico if F_rd_teorico <= F_rd_limite else F_rd_limite
         F_rd = aprox_valor(F_rd)
 
-        texto_forca_1 = ttk.Label(tela_fendilhamento, text="Força resistente de fendilhamento")
-        texto_forca_1.grid(row=5, column=0, columnspan=3, sticky="w")
-        texto_forca_2 = ttk.Label(tela_fendilhamento, text="F_rd = a_p * b_p * f_cd * (S_sap / (a_p * b_p)) ^ 5 ≤ 3.3 * f_cd * a_p * b_p")
-        texto_forca_2.grid(row=6, column=0, sticky="w")
-        texto_forca_3 = ttk.Label(tela_fendilhamento, text=f"F_rd = {self.a_p} * {self.b_p} * {self.f_cd} * ({self.S_sap} / ({self.a_p} * {self.b_p})) ^ 5 ≤ 3.3 * {self.f_cd} * {self.a_p} * {self.b_p}")
-        texto_forca_3.grid(row=7, column=0, sticky="w")
-        texto_forca_4 = ttk.Label(tela_fendilhamento, text=f"F_rd = {aprox_valor(self.a_p * self.b_p * self.f_cd * ((self.S_sap / (self.a_p * self.b_p))**0.5))} ≤ {aprox_valor(3.3 * self.f_cd * self.a_p * self.b_p)}")
-        texto_forca_4.grid(row=8, column=0, sticky="w")
-        texto_forca_5 = ttk.Label(tela_fendilhamento, text=f"F_rd = {F_rd}")
-        texto_forca_5.grid(row=9, column=0, sticky="w")
+        self.quadro_fendilhamento_resistencia = ttk.Frame(self.tela_fendilhamento,padding=5)
+        self.quadro_fendilhamento_resistencia.pack(expand=True,fill="both",anchor="n")
+        self.quadro_fendilhamento_resistencia.columnconfigure(0, weight=1)
+        self.texto_titulo_fendilhamento_resistencia = ttk.Label(self.quadro_fendilhamento_resistencia)
+        self.texto_titulo_fendilhamento_resistencia.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
+        latex_fendilhamento_resistencia: list = [
+            r"F_{rd} = a_p \cdot b_p \cdot f_{cd} \cdot \sqrt{\dfrac{S_{sap}}{a_p \cdot b_p}} \leq 3.3 \cdot f_{cd} \cdot a_p \cdot b_p",
+            rf"F_{{rd}} = {self.a_p} \cdot {self.b_p} \cdot {self.f_cd} \cdot \sqrt{{\dfrac{{{self.S_sap}}}{{{self.a_p} \cdot {self.b_p}}}}} \leq 3.3 \cdot {self.f_cd} \cdot {self.a_p} \cdot {self.b_p}",
+            rf"F_{{rd}} = {aprox_valor(F_rd_teorico)} \leq {aprox_valor(F_rd_limite)}",
+            rf"F_{{rd}} = {F_rd} \ \mathrm{{{self.unidades['carga']}}}"
+        ]
+        imagem_fendilhamento_resistencia = Imagem_Latex.criar_imagem(latex_fendilhamento_resistencia)
+        self.texto_fendilhamento_resistencia = ttk.Label(self.quadro_fendilhamento_resistencia,image=imagem_fendilhamento_resistencia)
+        self.texto_fendilhamento_resistencia.image = imagem_fendilhamento_resistencia
+        self.texto_fendilhamento_resistencia.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_separacao_2 = ttk.Separator(tela_fendilhamento, orient="horizontal")
-        texto_separacao_2.grid(row=10, columnspan=3, sticky="ew")
+        self.separador_fendilhamento_2 = ttk.Separator(self.tela_fendilhamento,orient="horizontal")
+        self.separador_fendilhamento_2.pack(fill="x")
 
-        texto_verificacao_1 = ttk.Label(tela_fendilhamento, text="Verificação")
-        texto_verificacao_1.grid(row=11, column=0, columnspan=3, sticky="w")
-        texto_verificacao_2 = ttk.Label(tela_fendilhamento, text="N_sd ≤ F_rd")
-        texto_verificacao_2.grid(row=12, column=0, sticky="w")
-        texto_verificacao_3 = ttk.Label(tela_fendilhamento, text=f"{N_sd} ≤ {F_rd}")
-        texto_verificacao_3.grid(row=13, column=0, sticky="w")
-
-        if N_sd <= F_rd:
-            texto_verificacao_4 = ttk.Label(tela_fendilhamento, text="OK!")
-            texto_verificacao_4.grid(row=14, column=0, sticky="w")
-        else:
-            texto_verificacao_4 = ttk.Label(tela_fendilhamento, text="Não OK! Aconselha-se aumentar a seção do pilar")
-            texto_verificacao_4.grid(row=14, column=0, columnspan=3, sticky="w")
+        # region verificação
+        self.quadro_fendilhamento_verificacao = ttk.Frame(self.tela_fendilhamento,padding=5)
+        self.quadro_fendilhamento_verificacao.pack(expand=True,fill="both",anchor="n")
+        self.quadro_fendilhamento_verificacao.columnconfigure(0, weight=1)
+        self.texto_titulo_fendilhamento_verificacao = ttk.Label(self.quadro_fendilhamento_verificacao)
+        self.texto_titulo_fendilhamento_verificacao.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
+        latex_fendilhamento_verificacao: list = [
+            r"N_{sd} \leq F_{rd}",
+            rf"{N_sd} \leq {F_rd}"
+        ]
+        imagem_fendilhamento_verificacao = Imagem_Latex.criar_imagem(latex_fendilhamento_verificacao)
+        self.texto_fendilhamento_verificacao = ttk.Label(self.quadro_fendilhamento_verificacao,image=imagem_fendilhamento_verificacao)
+        self.texto_fendilhamento_verificacao.image = imagem_fendilhamento_verificacao
+        self.texto_fendilhamento_verificacao.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        verificacao_fendilhamento = N_sd <= F_rd
+        self.texto_resultado_fendilhamento = ttk.Label(self.quadro_fendilhamento_verificacao)
+        self.texto_resultado_fendilhamento.grid(row=2,column=0,sticky="w",padx=padx,pady=pady)
+        # endregion
 
     def tombamento(self):
         # tela tombamento
-        tela_tombamento = ttk.Labelframe(self.tela_lateral_scroll.inner, text="Verificação do tombamento", padding=5)
-        tela_tombamento.pack(expand=True, fill="both")
-        tela_tombamento.columnconfigure(2, weight=1)
+        if self.tela_tombamento:
+            self.tela_tombamento.destroy()
+        self.tela_tombamento = ttk.Labelframe(self.tela_lateral_scroll.inner,padding=5)
+        self.tela_tombamento.pack(expand=True,fill="both",anchor="n")
+        # configurações
+        padx, pady = 5, 3
 
-        # momento de tombamento
+        # region momento de tombamento
         self.M_tomb1 = self.M_a
         self.M_tomb2 = self.M_b
+        self.quadro_tombamento_momento = ttk.Frame(self.tela_tombamento,padding=5)
+        self.quadro_tombamento_momento.pack(expand=True,fill="both",anchor="n")
+        self.quadro_tombamento_momento.columnconfigure(0, weight=1)
+        self.quadro_tombamento_momento.columnconfigure(1, weight=1)
 
-        texto_tombamento_1 = ttk.Label(tela_tombamento, text="Momento de tombamento")
-        texto_tombamento_1.grid(row=0, column=0, columnspan=3, sticky="w")
-        texto_tombamento_2 = ttk.Label(tela_tombamento, text=f"M_tombA = {self.M_a}")
-        texto_tombamento_2.grid(row=1, column=0, sticky="w")
-        texto_tombamento_3 = ttk.Label(tela_tombamento, text=f"M_tombB = {self.M_b}")
-        texto_tombamento_3.grid(row=1, column=1, sticky="w")
+        self.texto_titulo_tombamento_momento = ttk.Label(self.quadro_tombamento_momento)
+        self.texto_titulo_tombamento_momento.grid(row=0,column=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_tombamento_A: list = [
+            rf"M_{{tombA}} = {self.M_tomb1} \ \mathrm{{{self.unidades['momento']}}}"
+        ]
+        latex_tombamento_B: list = [
+            rf"M_{{tombB}} = {self.M_tomb2} \ \mathrm{{{self.unidades['momento']}}}"
+        ]
+        imagem_tombamento_A = Imagem_Latex.criar_imagem(latex_tombamento_A)
+        self.texto_tombamento_A = ttk.Label(self.quadro_tombamento_momento,image=imagem_tombamento_A)
+        self.texto_tombamento_A.image = imagem_tombamento_A
+        self.texto_tombamento_A.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        imagem_tombamento_B = Imagem_Latex.criar_imagem(latex_tombamento_B)
+        self.texto_tombamento_B = ttk.Label(self.quadro_tombamento_momento,image=imagem_tombamento_B)
+        self.texto_tombamento_B.image = imagem_tombamento_B
+        self.texto_tombamento_B.grid(row=1,column=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_separador_1 = ttk.Separator(tela_tombamento, orient="horizontal")
-        texto_separador_1.grid(row=2, columnspan=3, sticky="ew")
+        self.separador_tombamento_1 = ttk.Separator(self.tela_tombamento,orient="horizontal")
+        self.separador_tombamento_1.pack(fill="x")
 
-        # momento estabilizador
+        # region momento estabilizador
         self.M_estab1 = aprox_valor((self.N_k * self.k_maj) * self.A / 2)
         self.M_estab2 = aprox_valor((self.N_k * self.k_maj) * self.B / 2)
+        self.quadro_tombamento_estabilizador = ttk.Frame(self.tela_tombamento,padding=5)
+        self.quadro_tombamento_estabilizador.pack(expand=True,fill="both",anchor="n")
+        self.quadro_tombamento_estabilizador.columnconfigure(0, weight=1)
+        self.quadro_tombamento_estabilizador.columnconfigure(1, weight=1)
 
-        texto_estabilizador_1 = ttk.Label(tela_tombamento, text="Momento estabilizador")
-        texto_estabilizador_1.grid(row=3, column=0, columnspan=3, sticky="w")
-        texto_estabilizador_2 = ttk.Label(tela_tombamento, text=f"M_estabA = ({self.N_k} * {self.k_maj}) * {self.A} / 2")
-        texto_estabilizador_2.grid(row=4, column=0, sticky="w")
-        texto_estabilizador_3 = ttk.Label(tela_tombamento, text=f"M_estabA = {self.M_estab1}")
-        texto_estabilizador_3.grid(row=5, column=0, sticky="w")
-        texto_estabilizador_4 = ttk.Label(tela_tombamento, text=f"M_estabB = ({self.N_k} * {self.k_maj}) * {self.B} / 2")
-        texto_estabilizador_4.grid(row=4, column=1, sticky="w")
-        texto_estabilizador_5 = ttk.Label(tela_tombamento, text=f"M_estabB = {self.M_estab2}")
-        texto_estabilizador_5.grid(row=5, column=1, sticky="w")
+        self.texto_titulo_tombamento_estabilizador = ttk.Label(self.quadro_tombamento_estabilizador)
+        self.texto_titulo_tombamento_estabilizador.grid(row=0,column=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_estabilizador_A: list = [
+            r"M_{estabA} = (N_k \cdot k_{maj}) \cdot \dfrac{A}{2}",
+            rf"M_{{estabA}} = ({self.N_k} \cdot {self.k_maj}) \cdot \dfrac{{{self.A}}}{{2}}",
+            rf"M_{{estabA}} = {self.M_estab1} \ \mathrm{{{self.unidades['momento']}}}"
+        ]
+        latex_estabilizador_B: list = [
+            r"M_{estabB} = (N_k \cdot k_{maj}) \cdot \dfrac{B}{2}",
+            rf"M_{{estabB}} = ({self.N_k} \cdot {self.k_maj}) \cdot \dfrac{{{self.B}}}{{2}}",
+            rf"M_{{estabB}} = {self.M_estab2} \ \mathrm{{{self.unidades['momento']}}}"
+        ]
+        imagem_estabilizador_A = Imagem_Latex.criar_imagem(latex_estabilizador_A)
+        self.texto_estabilizador_A = ttk.Label(self.quadro_tombamento_estabilizador,image=imagem_estabilizador_A)
+        self.texto_estabilizador_A.image = imagem_estabilizador_A
+        self.texto_estabilizador_A.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        imagem_estabilizador_B = Imagem_Latex.criar_imagem(latex_estabilizador_B)
+        self.texto_estabilizador_B = ttk.Label(self.quadro_tombamento_estabilizador,image=imagem_estabilizador_B)
+        self.texto_estabilizador_B.image = imagem_estabilizador_B
+        self.texto_estabilizador_B.grid(row=1,column=1,sticky="w",padx=padx,pady=pady)
+        # endregion
 
-        texto_separador_2 = ttk.Separator(tela_tombamento, orient="horizontal")
-        texto_separador_2.grid(row=6, columnspan=3, sticky="ew")
+        self.separador_tombamento_2 = ttk.Separator(self.tela_tombamento,orient="horizontal")
+        self.separador_tombamento_2.pack(fill="x")
 
-        texto_verificacao_1 = ttk.Label(tela_tombamento, text="Verificação")
-        texto_verificacao_1.grid(row=7, column=0, columnspan=3, sticky="w")
-        texto_verificacao_2 = ttk.Label(tela_tombamento, text=f"1.5 * M_tombA ≤ M_estabA")
-        texto_verificacao_2.grid(row=8, column=0, sticky="w")
-        texto_verificacao_3 = ttk.Label(tela_tombamento, text=f"{self.M_tomb1} ≤ {self.M_estab1}")
-        texto_verificacao_3.grid(row=9, column=0, sticky="w")
-        texto_verificacao_4 = ttk.Label(tela_tombamento, text=f"1.5 * M_tombB ≤ M_estabB")
-        texto_verificacao_4.grid(row=8, column=1, sticky="w")
-        texto_verificacao_5 = ttk.Label(tela_tombamento, text=f"{self.M_tomb2} ≤ {self.M_estab2}")
-        texto_verificacao_5.grid(row=9, column=1, sticky="w")
+        # region verificação
+        self.quadro_tombamento_verificacao = ttk.Frame(self.tela_tombamento,padding=5)
+        self.quadro_tombamento_verificacao.pack(expand=True,fill="both",anchor="n")
+        self.quadro_tombamento_verificacao.columnconfigure(0, weight=1)
+        self.quadro_tombamento_verificacao.columnconfigure(1, weight=1)
 
-        if self.M_tomb1 * 1.5 > self.M_estab1 and self.M_tomb2 * 1.5 <= self.M_estab2:
-            texto_verificacao_6 = ttk.Label(tela_tombamento, text=f"Não OK!")
-            texto_verificacao_6.grid(row=10, column=0, sticky="w")
-            texto_verificacao_7 = ttk.Label(tela_tombamento, text=f"OK!")
-            texto_verificacao_7.grid(row=10, column=1, sticky="w")
-            texto_verificacao_8 = ttk.Label(tela_tombamento, text=f"Recomenta-se aumentar a área ou o k_maj(aumentar a profundidade).")
-            texto_verificacao_8.grid(row=11, column=0, columnspan=3, sticky="w")
-        elif self.M_tomb1 * 1.5 <= self.M_estab1 and self.M_tomb2 * 1.5 > self.M_estab2:
-            texto_verificacao_6 = ttk.Label(tela_tombamento, text=f"OK!")
-            texto_verificacao_6.grid(row=10, column=0, sticky="w")
-            texto_verificacao_7 = ttk.Label(tela_tombamento, text=f"Não OK!")
-            texto_verificacao_7.grid(row=10, column=1, sticky="w")
-            texto_verificacao_8 = ttk.Label(tela_tombamento, text=f"Recomenta-se aumentar a área ou o k_maj(aumentar a profundidade).")
-            texto_verificacao_8.grid(row=11, column=0, columnspan=3, sticky="w")
-        elif self.M_tomb1 * 1.5 > self.M_estab1 and self.M_tomb2 * 1.5 > self.M_estab2:
-            texto_verificacao_6 = ttk.Label(tela_tombamento, text=f"Não OK!")
-            texto_verificacao_6.grid(row=10, column=0, sticky="w")
-            texto_verificacao_7 = ttk.Label(tela_tombamento, text=f"Não OK!")
-            texto_verificacao_7.grid(row=10, column=1, sticky="w")
-            texto_verificacao_8 = ttk.Label(tela_tombamento, text=f"Recomenta-se aumentar a área ou o k_maj(aumentar a profundidade).")
-            texto_verificacao_8.grid(row=11, column=0, columnspan=3, sticky="w")
-        else:
-            texto_verificacao_6 = ttk.Label(tela_tombamento, text=f"OK!")
-            texto_verificacao_6.grid(row=10, column=0, sticky="w")
-            texto_verificacao_7 = ttk.Label(tela_tombamento, text=f"OK!")
-            texto_verificacao_7.grid(row=10, column=1, sticky="w")
+        self.texto_titulo_tombamento_verificacao = ttk.Label(self.quadro_tombamento_verificacao)
+        self.texto_titulo_tombamento_verificacao.grid(row=0,column=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        latex_verificacao_A: list = [
+            r"1.5 \cdot M_{tombA} \leq M_{estabA}",
+            rf"1.5 \cdot {self.M_tomb1} \leq {self.M_estab1}"
+        ]
+        latex_verificacao_B: list = [
+            r"1.5 \cdot M_{tombB} \leq M_{estabB}",
+            rf"1.5 \cdot {self.M_tomb2} \leq {self.M_estab2}"
+        ]
+        imagem_verificacao_A = Imagem_Latex.criar_imagem(latex_verificacao_A)
+        self.texto_verificacao_A = ttk.Label(self.quadro_tombamento_verificacao,image=imagem_verificacao_A)
+        self.texto_verificacao_A.image = imagem_verificacao_A
+        self.texto_verificacao_A.grid(row=1,column=0,sticky="w",padx=padx,pady=pady)
+        imagem_verificacao_B = Imagem_Latex.criar_imagem(latex_verificacao_B)
+        self.texto_verificacao_B = ttk.Label(self.quadro_tombamento_verificacao,image=imagem_verificacao_B)
+        self.texto_verificacao_B.image = imagem_verificacao_B
+        self.texto_verificacao_B.grid(row=1,column=1,sticky="w",padx=padx,pady=pady)
+
+        verificacao_A = self.M_tomb1 * 1.5 <= self.M_estab1
+        verificacao_B = self.M_tomb2 * 1.5 <= self.M_estab2
+
+        self.texto_tombamento_resultado_verificacao_A = ttk.Label(self.quadro_tombamento_verificacao)
+        self.texto_tombamento_resultado_verificacao_A.grid(row=2,column=0,sticky="w",padx=padx,pady=pady)
+        self.texto_tombamento_resultado_verificacao_B = ttk.Label(self.quadro_tombamento_verificacao)
+        self.texto_tombamento_resultado_verificacao_B.grid(row=2,column=1,sticky="w",padx=padx,pady=pady)
+        if not verificacao_A or not verificacao_B:
+            self.texto_recomendacao_tombamento = ttk.Label(self.quadro_tombamento_verificacao)
+            self.texto_recomendacao_tombamento.grid(row=3,column=0,columnspan=2,sticky="w",padx=padx,pady=pady)
+        # endregion
 
     def escorregamento(self):
         # tela escorregamento

@@ -113,8 +113,20 @@
 
 		"detalhamento": "Detalhamento da sapata",
 
+		"fendilhamento": "Verificação do fendilhamento",
+		"fendilhamento_forca": "Força de fendilhamento",
+		"fendilhamento_resist": "Força resistente de fendilhamento",
+		"fendilhamento_verif": "Verificação",
+		"fendilhamento_ok": "OK!",
+		"fendilhamento_recomendacao": "Não OK! Aconselha-se aumentar a seção do pilar",
 
-
+		"tombamento": "Verificação do tombamento",
+		"tombamento_momento": "Momento de tombamento",
+		"tombamento_estab": "Momento estabilizador",
+		"tombamento_verif": "Verificação",
+		"tombamento_nao_ok": "Não OK!",
+		"tombamento_ok": "OK!",
+		"tombamento_recomendacao": "Recomenta-se aumentar a área ou o k_maj(aumentar a profundidade).",
 
 		"escorregamento": "Verificação do escorregamento",
 		"escorregamento_ver": "A verificação não é realizada por não possuir dados do solo."
