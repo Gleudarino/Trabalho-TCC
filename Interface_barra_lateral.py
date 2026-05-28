@@ -1,6 +1,8 @@
 # geral
 import tkinter, ttkthemes
-from tkinter import ttk
+from tkinter import ttk, messagebox
+
+import _tkinter
 
 # arquivos do programa
 import Sistema_validacao, Sistema_barra_rolagem, Sistema_menu, Sistema_salvar_carregar
@@ -68,7 +70,6 @@ class Barra_lateral:
         self.carregar_lateral()
         self.salvar_lateral()
 
-
     def atualizar_texto(self) -> None:
         traduzir = self.tradutor.traduzir                       # .configure(text=traduzir("tela_lateral."))
 
@@ -108,7 +109,6 @@ class Barra_lateral:
         except KeyError as erro:
             pass
 
-
     def barra_lateral(self) -> None:
         # define a tela
         self.tela_lateral = tkinter.ttk.Frame(self.root, width=360, padding=5)
@@ -128,7 +128,6 @@ class Barra_lateral:
         # define os widgets de informações
         self.info_geral()
         self.info_sapatas()
-
 
     def info_geral(self) -> None:
         # define os widgets de informações gerais
@@ -182,7 +181,6 @@ class Barra_lateral:
         self.texto_titulo_geral_coeficiente_gama_s.grid(column=2, row=3, sticky="w", padx=padx, pady=pady)
         self.entrada_geral_coeficiente_gama_s = ttk.Entry(self.quadro_info_gerais, textvariable=self.doublevar_geral_coeficiente_gama_s, validate="key", validatecommand=(self.numero_para_validar, "%P"), width=8)
         self.entrada_geral_coeficiente_gama_s.grid(column=3, row=3, sticky="w", padx=padx, pady=pady)
-
 
     def info_sapatas(self):
         # define os widgets de informações das sapatas
@@ -300,7 +298,7 @@ class Barra_lateral:
         doublevar_geral_coeficiente_gama_c = self.doublevar_geral_coeficiente_gama_c
         doublevar_geral_coeficiente_gama_s = self.doublevar_geral_coeficiente_gama_s
         lista_variaveis_bitola_sapata = self.lista_variaveis_bitola_sapata
-        
+
         novos_dados: dict = {
             "k_maj": self.doublevar_geral_coeficiente_k_maj.get(),
             "gama_f": self.doublevar_geral_coeficiente_gama_f.get(),
@@ -312,7 +310,6 @@ class Barra_lateral:
         contador = 0
         traduzir = self.tradutor.traduzir
         for i in range(1, len(self.dados.keys())):
-            # print(i)
             if self.lista_variaveis_bitola_sapata[0 + contador].get() == traduzir("tela_lateral.rigido"):
                 var_rigidez = True
             else:

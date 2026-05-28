@@ -7,9 +7,18 @@ import Interface_resultados
 import Sistema_menu, Sistema_salvar_carregar
 import Interface_dados
 
-dados_para_salvar = None
-lista_interfaces_dados_salvar = None
+dados_para_salvar: dict|None = None
+lista_interfaces_dados_salvar: list|None = None
 
+def salvar_dados_notebook():
+    global dados_para_salvar, lista_interfaces_dados_salvar
+    contador = 1
+    for aba_notebook in lista_interfaces_dados_salvar:
+        novos_dados = aba_notebook.obter_dados()
+        dados_para_salvar[f"sapata_{contador}"].update(novos_dados)
+        contador += 1
+    atualizar_infos = Sistema_salvar_carregar
+    atualizar_infos.atualizar_dados(dados_para_salvar)
 
 class Notebook:
     def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
@@ -32,7 +41,6 @@ class Notebook:
         self.criar_notebook()
         self.criar_dados()
 
-
     def criar_notebook (self) -> None:
         self.notebook = tkinter.ttk.Notebook(self.root, padding=5)
         self.notebook.pack(expand=True, fill='both', side='left')
@@ -41,7 +49,6 @@ class Notebook:
             frame = tkinter.ttk.Frame(self.notebook)
             self.notebook.add(frame, text=self.dados[f"sapata_{i}"]["nome_da_sapata"])
             self.lista_abas_notebook.append(frame)
-
 
     def criar_dados(self, indice: int|None = None) -> None:
         global dados_para_salvar, lista_interfaces_dados_salvar
@@ -73,7 +80,6 @@ class Notebook:
         dados_para_salvar = self.dados
         lista_interfaces_dados_salvar = self.lista_interfaces_dados
 
-
     def criar_resultados(self, indice):
         self.salvar_notebook()
         contador_resultados = 0
@@ -89,12 +95,12 @@ class Notebook:
                 self.lista_interfaces_resultados[indice] = interface_de_resultados
             contador_resultados += 1
 
-
     def salvar_notebook(self) -> None:
         global dados_para_salvar, lista_interfaces_dados_salvar
         contador = 1
         for aba_notebook in self.lista_interfaces_dados:
-            self.dados[f"sapata_{contador}"].update(aba_notebook.obter_dados())
+            novos_dados = aba_notebook.obter_dados()
+            self.dados[f"sapata_{contador}"].update(novos_dados)
             contador += 1
 
         dados_para_salvar = self.dados
@@ -104,13 +110,4 @@ class Notebook:
         atualizar_infos.atualizar_dados(dados_para_salvar)
         salvar_dados_notebook()
 
-def salvar_dados_notebook():
-    global dados_para_salvar, lista_interfaces_dados_salvar
-
-    contador = 1
-    for aba_notebook in lista_interfaces_dados_salvar:
-        dados_para_salvar[f"sapata_{contador}"].update(aba_notebook.obter_dados())
-        contador += 1
-    atualizar_infos = Sistema_salvar_carregar
-    atualizar_infos.atualizar_dados(dados_para_salvar)
 #

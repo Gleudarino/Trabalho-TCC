@@ -243,8 +243,6 @@ def estilos(root, inicializando: bool = False) -> None:
         label.grid(column=0, row=0, padx=5, pady=5, sticky="we")
         botao = ttk.Button(frame2, text=texto)
         botao.grid(column=0, row=1, padx=5, pady=5, sticky="we")
-        entry = ttk.Entry(frame2, justify="center")
-        entry.grid(column=0, row=2, padx=5, pady=5, sticky="we")
 
         # widgets de confirmação
         frame3.grid_columnconfigure(0, weight=1)
@@ -262,7 +260,6 @@ def estilos(root, inicializando: bool = False) -> None:
             label.configure(font=tkinter.font.Font(root=root, family=nova_fonte))  # altera direto no named font
             estilo.configure("Custom.TButton", font=nova_fonte)
             botao.configure(style="Custom.TButton")
-            entry.configure(font=tkinter.font.Font(root=root, family=nova_fonte))
 
         def confirmacao(aplicar: bool, cancelar: bool):
             if aplicar:

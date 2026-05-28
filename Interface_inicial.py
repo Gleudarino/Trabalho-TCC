@@ -9,12 +9,10 @@ import Interface_barra_lateral, Interface_notebook
 tela_inicial_carregada = None
 tela_inicial_root = None
 tela_inicial_tradutor = None
-carregar_dados = None
 
 
 def avancar_carregado(dados):
     # avança para coleta de dados
-    carregar_dados = dados
     tela_inicial_carregada.destroy()
     Interface_barra_lateral.Barra_lateral(tela_inicial_root, tela_inicial_tradutor, dados)
     Interface_notebook.Notebook(tela_inicial_root, tela_inicial_tradutor, dados)

@@ -9,7 +9,6 @@ from PIL import Image, ImageTk
 
 # arquivos do programa
 import Sistema_barra_rolagem
-import Equacoes_Bastos
 
 # variáveis globais
 decimal: int = 4
@@ -27,9 +26,6 @@ def aprox_valor(valor: float) -> float:
 class Mostrar_resultados:
     def __init__(self, root: ttkthemes.ThemedTk, aba_notebook: tkinter.ttk.Frame, traducao, dados: dict, indice_aba,
                  classe_notebook) -> None:
-
-        self.equacoes = Equacoes_Bastos.Sapata_Isolada()
-
         # inicialização
         self.root = root
         self.aba_notebook = aba_notebook

@@ -1,6 +1,8 @@
 # geral
 import tkinter, ttkthemes
-from tkinter import ttk
+from tkinter import ttk, messagebox
+
+import _tkinter
 
 # arquivos do programa
 import Sistema_validacao, Sistema_barra_rolagem
@@ -82,7 +84,7 @@ class Coleta_de_dados:
 
         self.stringvar_caixa_selecao_material_concreto = None
         self.stringvar_caixa_selecao_material_aco = None
-        self.doublevar_entrada_material_solo = None
+        self.stringvar_entrada_material_solo = None
         self.stringvar_caixa_selecao_material_solo = None
         # endregion
 
@@ -177,6 +179,12 @@ class Coleta_de_dados:
         self.tela_dados.pack(expand=True, fill="both", side="top", anchor="n")
         self.tela_lateral_scroll = Sistema_barra_rolagem.ScrollFrame(self.tela_dados)
         self.tela_lateral_scroll.pack(fill="both", expand=True)
+
+        self.quadro_acoes = tkinter.ttk.Frame(self.tela_dados, padding=5)
+        self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center")
+        self.botao_calcular = tkinter.ttk.Button(self.quadro_acoes,
+                                                 command=lambda: self.classe_notebook.criar_resultados())
+        self.botao_calcular.place(anchor="center", relx=.5, rely=.5, relwidth=0.75)
 
         self.quadro_acoes = tkinter.ttk.Frame(self.tela_dados, relief="groove", borderwidth=1, padding=5)
         self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40)
@@ -438,7 +446,7 @@ class Coleta_de_dados:
         # variáveis
         self.stringvar_caixa_selecao_material_concreto = tkinter.StringVar()
         self.stringvar_caixa_selecao_material_aco = tkinter.StringVar()
-        self.doublevar_entrada_material_solo = tkinter.DoubleVar()
+        self.stringvar_entrada_material_solo = tkinter.StringVar(value="0.0")
         self.stringvar_caixa_selecao_material_solo = tkinter.StringVar()
 
         # concreto
@@ -463,7 +471,7 @@ class Coleta_de_dados:
         self.texto_titulo_material_solo = ttk.Label(self.tela_dados_material)
         self.texto_titulo_material_solo.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
         self.entrada_material_solo = ttk.Entry(self.tela_dados_material,
-                                               textvariable=self.doublevar_entrada_material_solo, validate="key",
+                                               textvariable=self.stringvar_entrada_material_solo, validate="key",
                                                validatecommand=(self.numero_para_validar, "%P"), width=width)
         self.entrada_material_solo.grid(column=1, row=2, padx=padx, pady=pady)
         self.caixa_selecao_material_solo = ttk.Combobox(self.tela_dados_material,
@@ -572,7 +580,7 @@ class Coleta_de_dados:
         else:
             var_balanco = False
 
-        return {
+        dados_obtidos = {
             "a": self.doublevar_entrada_pilar_x.get(),
             "a_uni": self.stringvar_caixa_selecao_pilar_x.get(),
             "b": self.doublevar_entrada_pilar_y.get(),
@@ -593,7 +601,7 @@ class Coleta_de_dados:
 
             "concreto": self.stringvar_caixa_selecao_material_concreto.get(),
             "aco": self.stringvar_caixa_selecao_material_aco.get(),
-            "R_dsolo": self.doublevar_entrada_material_solo.get(),
+            "R_dsolo": float(self.stringvar_entrada_material_solo.get()),
             "R_dsolo_uni": self.stringvar_caixa_selecao_material_solo.get(),
 
             "cobrimento": self.doublevar_entrada_outros_cobrimento.get(),
@@ -603,6 +611,7 @@ class Coleta_de_dados:
             "balanco": var_balanco,
             "R": self.doublevar_entrada_outros_balanco_razao.get()
         }
+        return dados_obtidos
 
 
     def carregar_dados(self):
@@ -643,7 +652,7 @@ class Coleta_de_dados:
 
                     self.stringvar_caixa_selecao_material_concreto.set(self.dados[f"sapata_{i}"]["concreto"])
                     self.stringvar_caixa_selecao_material_aco.set(self.dados[f"sapata_{i}"]["aco"])
-                    self.doublevar_entrada_material_solo.set(self.dados[f"sapata_{i}"]["R_dsolo"])
+                    self.stringvar_entrada_material_solo.set(self.dados[f"sapata_{i}"]["R_dsolo"])
                     self.stringvar_caixa_selecao_material_solo.set(self.dados[f"sapata_{i}"]["R_dsolo_uni"])
 
                     self.doublevar_entrada_outros_cobrimento.set(self.dados[f"sapata_{i}"]["cobrimento"])
