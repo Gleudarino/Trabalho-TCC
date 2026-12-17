@@ -19,7 +19,7 @@ unidades_atuais = {"comprimento": "cm", "força": "kN", "momento": "kN.cm", "ten
 def principal() -> None:
     # criar janela
     root = tkinter.Tk()
-    root.title("SapCalc")
+    root.title("SapataCalc")
     root.geometry("1080x720+50+50")
     root.resizable(False, False)
 
@@ -54,5 +54,5 @@ if __name__ == '__main__':
     principal()
 
 # comando para criar o arquivo
-# pyinstaller --onefile --windowed --icon=icone.ico --collect-all=matplotlib --add-data "idiomas;idiomas" --add-data "icone.png;." SapCalc.py
+# pyinstaller --onefile --windowed --icon=icone.ico --collect-all=matplotlib --add-data "idiomas;idiomas" --add-data "icone.png;." SapataCalc.py
 
