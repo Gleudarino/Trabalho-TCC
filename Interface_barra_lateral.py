@@ -1,5 +1,5 @@
 # geral
-import tkinter, ttkthemes
+import tkinter
 from tkinter import ttk, messagebox
 
 import _tkinter
@@ -17,7 +17,7 @@ lista_variaveis_bitola_sapata = None
 
 
 class Barra_lateral:
-    def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
+    def __init__(self, root: tkinter.Tk, traducao, dados: dict) -> None:
         global trad
 
         self.tela_lateral = None

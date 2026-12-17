@@ -6,7 +6,7 @@ from typing import Any
 import Interface_ajuda
 import Interface_barra_lateral, Interface_inicial, Interface_notebook
 import Sistema_salvar_carregar
-import Interface_sobre, Interface_glossario, Interface_ajuda
+import Interface_sobre, Interface_ajuda
 
 #Fontes globais
 tradutor: Any
@@ -51,7 +51,6 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
         barra_menu.entryconfigure(2, label=traduzir("tela_menu.editar"))
 
         menu_ajuda.entryconfigure(0, label=traduzir("tela_menu.ajuda"))
-        menu_ajuda.entryconfigure(1, label=traduzir("tela_menu.glossario"))
         menu_ajuda.entryconfigure(3, label=traduzir("tela_menu.sobre"))
         barra_menu.entryconfigure(3, label=traduzir("tela_menu.ajuda"))
 
@@ -82,7 +81,6 @@ def barra_de_menu(root, traducao, inicializando: bool = False) -> None:
 
     menu_ajuda = tkinter.Menu(barra_menu, tearoff=0)
     menu_ajuda.add_command(label=traduzir("tela_menu.ajuda"), command=lambda: Interface_ajuda.ajuda(root, tradutor))
-    menu_ajuda.add_command(label=traduzir("tela_menu.glossario"), command=lambda: Interface_glossario.glossario(root, tradutor))
     menu_ajuda.add_separator()
     menu_ajuda.add_command(label=traduzir("tela_menu.sobre"), command=lambda: Interface_sobre.sobre(root, tradutor))
     barra_menu.add_cascade(label=traduzir("tela_menu.ajuda"), menu=menu_ajuda)
@@ -185,7 +183,7 @@ def estilos(root, inicializando: bool = False) -> None:
                 })],
             })]
         )
-        estilo.configure("TNotebook.Tab", padding=10, anchor="center", width=10)
+        estilo.configure("TNotebook.Tab", padding=10, anchor="center")
 
         # definindo fontes
         fontes_disponiveis = list(tkinter.font.families())
@@ -202,7 +200,7 @@ def estilos(root, inicializando: bool = False) -> None:
         # configurações da janela
         janela = Toplevel(root)
         janela.title("Estilos")
-        posicao(root, janela, 480, 360)
+        posicao(root, janela, 540, 270)
         janela.resizable(False, False)
         janela.transient(root)
         janela.grab_set()

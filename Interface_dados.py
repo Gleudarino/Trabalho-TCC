@@ -1,5 +1,5 @@
 # geral
-import tkinter, ttkthemes
+import tkinter
 from tkinter import ttk, messagebox
 
 import _tkinter
@@ -9,7 +9,7 @@ import Sistema_validacao, Sistema_barra_rolagem
 
 
 class Coleta_de_dados:
-    def __init__(self, root: ttkthemes.ThemedTk, aba_notebook: tkinter.ttk.Frame, traducao, dados: dict, indice_aba,
+    def __init__(self, root: tkinter.Tk, aba_notebook: tkinter.ttk.Frame, traducao, dados: dict, indice_aba,
                  classe_notebook) -> None:
 
         # geral
@@ -155,7 +155,7 @@ class Coleta_de_dados:
         # widgets dos outros
         self.tela_dados_outros.configure(text=traduzir("tela_dados.outros"))
         self.texto_titulo_outros_cobrimento.configure(text=traduzir("tela_dados.outros_cobrimento"))
-        self.texto_titulo_outros_colarinho.configure(text=traduzir("tela_dados.outros_colarinho"))
+        # self.texto_titulo_outros_colarinho.configure(text=traduzir("tela_dados.outros_colarinho"))
         self.texto_titulo_outros_balanco.configure(text=traduzir("tela_dados.outros_balanco"))
         self.lista_outros_balanco = [traduzir("tela_dados.outros_lista_balanco_igual"),
                                      traduzir("tela_dados.outros_lista_balanco_diferente")]
@@ -180,12 +180,6 @@ class Coleta_de_dados:
         self.tela_lateral_scroll = Sistema_barra_rolagem.ScrollFrame(self.tela_dados)
         self.tela_lateral_scroll.pack(fill="both", expand=True)
 
-        self.quadro_acoes = tkinter.ttk.Frame(self.tela_dados, padding=5)
-        self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center")
-        self.botao_calcular = tkinter.ttk.Button(self.quadro_acoes,
-                                                 command=lambda: self.classe_notebook.criar_resultados())
-        self.botao_calcular.place(anchor="center", relx=.5, rely=.5, relwidth=0.75)
-
         self.quadro_acoes = tkinter.ttk.Frame(self.tela_dados, relief="groove", borderwidth=1, padding=5)
         self.quadro_acoes.pack(expand=False, fill='both', side='bottom', anchor="center", ipady=40)
         self.botao_calcular = tkinter.ttk.Button(self.quadro_acoes,
@@ -197,14 +191,12 @@ class Coleta_de_dados:
         # region define a tela de dados - Desenho
         self.tela_dados_desenho = ttk.Frame(self.tela_lateral_scroll.inner, padding=5)
         self.tela_dados_desenho.pack(expand=True, fill="both", anchor="n", pady=25)
-        self.desenho = tkinter.Canvas(self.tela_dados_desenho, width=400, height=240, highlightthickness=0)
-        self.desenho.pack(expand=True, fill="both", anchor="n")
 
         # dimensões da sapata
-        A = 220  # largura sapata
-        B = 160  # altura sapata
-        a = 70  # largura pilar
-        b = 50  # altura pilar
+        A = 250  # largura sapata
+        B = 187.5  # altura sapata
+        a = 100  # largura pilar
+        b = 75  # altura pilar
         x0 = 80 + A / 2
         y0 = 40
         cx = x0 + A / 2
@@ -213,40 +205,60 @@ class Coleta_de_dados:
         py0 = cy - b / 2
         px1 = cx + a / 2
         py1 = cy + b / 2
+        espessura_estrutura = 1
+        espessura_barras = 3
+
+        self.desenho = tkinter.Canvas(self.tela_dados_desenho, width=x0 * 2, height=cy * 2 - 20, highlightthickness=0)
+        self.desenho.pack(expand=True, fill="both", anchor="n")
 
         # sapata
-        self.desenho.create_rectangle(x0, y0, x0 + A, y0 + B, width=3, outline="#222")
+        self.desenho.create_rectangle(x0, y0, x0 + A, y0 + B, width=espessura_estrutura, outline="#222")
         # pilar
-        self.desenho.create_rectangle(px0, py0, px1, py1, width=2, fill="#d9d9d9", outline="#000")
+        self.desenho.create_rectangle(px0, py0, px1, py1, width=espessura_estrutura, fill="#d9d9d9", outline="#000")
         # diagonais
-        self.desenho.create_line(x0, y0, px0, py0, width=2)
-        self.desenho.create_line(x0, y0 + B, px0, py1, width=2)
-        self.desenho.create_line(x0 + A, y0, px1, py0, width=2)
-        self.desenho.create_line(x0 + A, y0 + B, px1, py1, width=2)
-        # eixos
-        self.desenho.create_line(cx, y0 - 15, cx, y0 + B + 15, dash=(4, 2), fill="gray")
-        self.desenho.create_line(x0 - 15, cy, x0 + A + 15, cy, dash=(4, 2), fill="gray")
+        self.desenho.create_line(x0, y0, px0, py0, width=espessura_estrutura)
+        self.desenho.create_line(x0, y0 + B, px0, py1, width=espessura_estrutura)
+        self.desenho.create_line(x0 + A, y0, px1, py0, width=espessura_estrutura)
+        self.desenho.create_line(x0 + A, y0 + B, px1, py1, width=espessura_estrutura)
+
+
+        # seguimento tracejado
+        Ay = y0 - 20
+        Ax = x0 + A
+        Bx = x0 - 20
+        By = y0 + B
+        ay = py1 + 20
+        bx = px1 + 20
+
         # A
-        self.desenho.create_line(x0, y0 - 20, x0 + A, y0 - 20, arrow="both")
-        self.desenho.create_text(cx, y0 - 30, text="A", font=("Segoe UI", 10, "bold"))
-        # a
-        self.desenho.create_line(px0, py1 + 20, px1, py1 + 20, arrow="both")
-        self.desenho.create_text(cx, py1 + 30, text="a", font=("Segoe UI", 10, "bold"))
+        self.desenho.create_line(x0, Ay, Ax, Ay, arrow="both")
+        self.desenho.create_text(cx, Ay, anchor="s", text="A")
+        self.desenho.create_line(x0, y0, x0, Ay, dash=1)
+        self.desenho.create_line(Ax, y0, Ax, Ay, dash=1)
         # B
-        self.desenho.create_line(x0 - 25, y0, x0 - 25, y0 + B, arrow="both")
-        self.desenho.create_text(x0 - 38, cy, text="B", angle=90, font=("Segoe UI", 10, "bold"))
+        self.desenho.create_line(Bx, y0, Bx, By, arrow="both")
+        self.desenho.create_text(Bx, cy, anchor="s", text="B", angle=90)
+        self.desenho.create_line(x0, y0, Bx, y0, dash=1)
+        self.desenho.create_line(x0, By, Bx, By, dash=1)
+        # a
+        self.desenho.create_line(px0, ay, px1, ay, arrow="both")
+        self.desenho.create_text(cx, ay, anchor="n", text="a_p")
+        self.desenho.create_line(px0, py1, px0, ay, dash=1)
+        self.desenho.create_line(px1, py1, px1, ay, dash=1)
         # b
-        self.desenho.create_line(px1 + 20, py0, px1 + 20, py1, arrow="both")
-        self.desenho.create_text(px1 + 32, cy, text="b", angle=90, font=("Segoe UI", 10, "bold"))
-        # N
-        self.desenho.create_oval(cx - 4, cy - 4, cx + 4, cy + 4, fill="black")
-        self.desenho.create_text(cx - 12, cy - 12, text="N", font=("Segoe UI", 10, "bold"))
+        self.desenho.create_line(bx, py0, bx, py1, arrow="both")
+        self.desenho.create_text(bx, cy, anchor="n", text="b_p", angle=90)
+        self.desenho.create_line(px0, py0, bx, py0, dash=1)
+        self.desenho.create_line(px1, py1, bx, py1, dash=1)
         # Ma
-        self.desenho.create_line(cx, cy + 30, cx, cy - 40, arrow="last", width=2, fill="blue")
-        self.desenho.create_text(cx + 18, cy - 40, text="M_a", fill="blue", font=("Segoe UI", 10, "bold"))
+        self.desenho.create_line(cx, cy + 30, cx, cy - 30, arrow="last", width=espessura_barras, fill="blue")
+        self.desenho.create_text(cx + 5, cy - 30, anchor="w", text="M_a", fill="blue", font=("Segoe UI", 10, "bold"))
         # Mb
-        self.desenho.create_line(cx - 30, cy, cx + 40, cy, arrow="last", width=2, fill="red")
-        self.desenho.create_text(cx + 35, cy + 12, text="M_b", fill="red", font=("Segoe UI", 10, "bold"))
+        self.desenho.create_line(cx - 30, cy, cx + 30, cy, arrow="last", width=espessura_barras, fill="red")
+        self.desenho.create_text(cx + 30, cy + 5, anchor="n", text="M_b", fill="red", font=("Segoe UI", 10, "bold"))
+        # N
+        self.desenho.create_oval(cx, cy, cx, cy, width=espessura_barras * 2, fill="black")
+        self.desenho.create_text(cx - 5, cy + 5, anchor="ne", text="N", font=("Segoe UI", 10, "bold"))
         # endregion
 
 
@@ -515,18 +527,18 @@ class Coleta_de_dados:
         self.caixa_selecao_outros_cobrimento.current(1)
 
         # colarinho
-        self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
-        self.texto_titulo_outros_colarinho.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
-        self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros,
-                                                  textvariable=self.doublevar_entrada_outros_colarinho,
-                                                  validate="key", validatecommand=(self.numero_para_validar, "%P"),
-                                                  width=width)
-        self.entrada_outros_colarinho.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
-        self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros,
-                                                           textvariable=self.stringvar_caixa_selecao_outros_colarinho,
-                                                           values=unidade_comprimento, state="readonly", width=8)
-        self.caixa_selecao_outros_colarinho.grid(column=2, row=1, sticky="w", padx=padx, pady=pady)
-        self.caixa_selecao_outros_colarinho.current(1)
+        # self.texto_titulo_outros_colarinho = ttk.Label(self.tela_dados_outros)
+        # self.texto_titulo_outros_colarinho.grid(column=0, row=1, sticky="w", padx=padx, pady=pady)
+        # self.entrada_outros_colarinho = ttk.Entry(self.tela_dados_outros,
+        #                                           textvariable=self.doublevar_entrada_outros_colarinho,
+        #                                           validate="key", validatecommand=(self.numero_para_validar, "%P"),
+        #                                           width=width)
+        # self.entrada_outros_colarinho.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
+        # self.caixa_selecao_outros_colarinho = ttk.Combobox(self.tela_dados_outros,
+        #                                                    textvariable=self.stringvar_caixa_selecao_outros_colarinho,
+        #                                                    values=unidade_comprimento, state="readonly", width=8)
+        # self.caixa_selecao_outros_colarinho.grid(column=2, row=1, sticky="w", padx=padx, pady=pady)
+        # self.caixa_selecao_outros_colarinho.current(1)
 
         # balanço
         def validar_balanco(texto):
@@ -661,9 +673,27 @@ class Coleta_de_dados:
                     self.stringvar_caixa_selecao_outros_colarinho.set(self.dados[f"sapata_{i}"]["bf_uni"])
                     self.doublevar_entrada_outros_balanco_razao.set(self.dados[f"sapata_{i}"]["R"])
 
+            def cargas_normal_atualizar():
+                if self.intvar_cargas_normal.get() == 1:
+                    entrada_div = "normal"
+                    entrada_tot = "disabled"
+                    caixa_div = "readonly"
+                    caixa_tot = "disabled"
+                else:
+                    entrada_div = "disabled"
+                    entrada_tot = "normal"
+                    caixa_div = "disabled"
+                    caixa_tot = "readonly"
+
+                self.entrada_cargas_normal_divididas_per.configure(state=entrada_div)
+                self.caixa_selecao_cargas_normal_divididas_per.configure(state=caixa_div)
+                self.entrada_cargas_normal_divididas_var.configure(state=entrada_div)
+                self.caixa_selecao_cargas_normal_divididas_var.configure(state=caixa_div)
+                self.entrada_cargas_normal_unica.configure(state=entrada_tot)
+                self.caixa_selecao_cargas_normal_unica.configure(state=caixa_tot)
+            cargas_normal_atualizar()
         except:
             pass
-                
 
 
 

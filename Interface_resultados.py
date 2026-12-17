@@ -2,8 +2,9 @@
 import tkinter, ttkthemes
 from tkinter import ttk
 import copy
-from math import pi, atan, degrees, radians, sin, cos, tan, isclose
+from math import pi, atan, degrees, radians, sin, cos, isclose
 
+from io import BytesIO
 import matplotlib.pyplot as plt
 from PIL import Image, ImageTk
 
@@ -82,11 +83,10 @@ class Mostrar_resultados:
         self.f_cd = aprox_valor(self.concreto / self.gama_c)
         self.aco = int(self.dados[f"sapata_{self.indice_sapata}"]["aco"][3:])                       # número inteiro
         self.f_yd = aprox_valor(self.aco / self.gama_s)
-        self.R_dsolo = self.dados[f"sapata_{self.indice_sapata}"]["R_dsolo"]                        # kN/cm²
-        self.P_adm = self.R_dsolo / self.gama_f
+        self.P_adm = self.dados[f"sapata_{self.indice_sapata}"]["R_dsolo"]                        # kN/cm²
         # outros
         self.cobrimento = self.dados[f"sapata_{self.indice_sapata}"]["cobrimento"]                  # cm
-        self.bf = self.dados[f"sapata_{self.indice_sapata}"]["bf"]                                  # cm
+        # self.bf = self.dados[f"sapata_{self.indice_sapata}"]["bf"]                                  # cm
         self.balanco_igual = self.dados[f"sapata_{self.indice_sapata}"]["balanco"]                  # True ou False
         self.R = self.dados[f"sapata_{self.indice_sapata}"]["R"]
         # endregion
@@ -122,7 +122,7 @@ class Mostrar_resultados:
         self.S_est = 0
         self.S_sap = 0
         self.B = 0
-        self.tentativa_area = 0
+        self.tentativa_area = 1
         self.A = 0
         self.c_a = 0
         self.c_b = 0
@@ -167,7 +167,7 @@ class Mostrar_resultados:
         self.H2 = None
         self.h = None
         self.d = None
-        self.tentativa_altura = 0
+        self.tentativa_altura = 1
         self.h_0 = None
         self.alfa_inca = None
         self.alfa_incb = None
@@ -481,6 +481,19 @@ class Mostrar_resultados:
             self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_nec')} B")
         else:
             self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} B")
+
+
+        if self.alfa_inca > 30:
+            if self.alfa_incb > 30:
+                self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_nec')} A. {traduzir('tela_resultados.altura_angulo_sup_incl_nec')} B.")
+            else:
+                self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_nec')} A. {traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} B.")
+        else:
+            if self.alfa_incb > 30:
+                self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} A. {traduzir('tela_resultados.altura_angulo_sup_incl_nec')} B.")
+            else:
+                self.texto_altura_angulo_alfa.configure(text=f"{traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} A. {traduzir('tela_resultados.altura_angulo_sup_incl_desnec')} B.")
+
         # endregion
 
         if self.M_a == 0 and self.M_b == 0:
@@ -498,7 +511,7 @@ class Mostrar_resultados:
                 self.texto_momentos_internos_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites_nao_ok"))
             # endregion
 
-        elif self.M_a != 0 or self.M_b != 0:
+        elif (self.M_a != 0 and self.M_b == 0) or (self.M_a == 0 and self.M_b != 0):
             # region widgets dos momentos internos com uma excentricidade
             self.tela_resultados_momentos_uma_excentricidade.configure(text=traduzir("tela_resultados.momentos_internos"))
             self.texto_titulo_momentos_uma_excentricidade_limites.configure(text=traduzir("tela_resultados.momentos_internos_limites"))
@@ -627,13 +640,10 @@ class Mostrar_resultados:
 
             tau_Rd = aprox_valor(0.25 * self.f_ctd)
             if self.unidades["comprimento"] == "m":
-                altura = self.d
                 k = 1.6 - self.d
             elif self.unidades["comprimento"] == "cm":
-                altura = self.d / 100
                 k = 1.6 - self.d / 100
             else:
-                altura = self.d / 1000
                 k = 1.6 - self.d / 1000
             k = abs(k)
             k = max(k, 1)
@@ -761,10 +771,10 @@ class Mostrar_resultados:
         self.texto_titulo_base_estimativa_area = ttk.Label(self.quadro_base_estimativa_area)
         self.texto_titulo_base_estimativa_area.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
         
-        self.S_est = aprox_valor(self.gama_f * self.N_sk / self.R_dsolo)
+        self.S_est = aprox_valor(self.N_sk / self.P_adm)
         latex_base_estimativa_area: list = [
-            r"S_{est} = \gamma_{f} \cdot \dfrac{N_{sk}}{R_{d,solo}}",
-            rf"S_{{est}} = {self.gama_f} \cdot \dfrac{{{self.N_sk}}}{{{self.R_dsolo}}}",
+            r"S_{est} = \dfrac{N_{sk}}{P_{adm}}",
+            rf"S_{{est}} = \dfrac{{{self.N_sk}}}{{{self.P_adm}}}",
             rf"S_{{est}} = {self.S_est} \ \mathrm{{{self.unidades["área"]}}}"
         ]
         imagem_base_estimativa_area = Imagem_Latex.criar_imagem(latex_base_estimativa_area)
@@ -794,22 +804,21 @@ class Mostrar_resultados:
                 self.A = self.B * self.R
             # área
             self.S_sap = self.A * self.B
-
             # verificação
             if self.S_sap >= self.S_est:
-                # lado 1
-                self.A += self.aumentar_lado_1
-                if self.A % 5 != 0:
-                    self.A = (self.A // 5 + 1) * 5
-                # lado 2
-                self.B += self.aumentar_lado_2
-                if self.B % 5 != 0:
-                    self.B = (self.B // 5 + 1) * 5
-                # área
-                self.S_sap = aprox_valor(self.A * self.B)
                 break
             else:
                 self.tentativa_area += 1
+        # lado 1
+        self.A += self.aumentar_lado_1
+        if self.A % 5 != 0:
+            self.A = (self.A // 5 + 1) * 5
+        # lado 2
+        self.B += self.aumentar_lado_2
+        if self.B % 5 != 0:
+            self.B = (self.B // 5 + 1) * 5
+        # área
+        self.S_sap = aprox_valor(self.A * self.B)
 
         # Base - lado 2
         self.quadro_base_lado_2_sapata = ttk.Frame(self.tela_resultados_base, padding=5)
@@ -818,14 +827,16 @@ class Mostrar_resultados:
         self.texto_titulo_base_lado_2_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
         if self.balanco_igual:
             latex_base_lado_2: list = [
-                r"B = \dfrac{b - a}{2} + \sqrt{\dfrac{(b - a)^2}{4} + S_{est}}",
+                r"B = \dfrac{b_p - a_p}{2} + \sqrt{\dfrac{(b_p - a_p)^2}{4} + S_{est}}",
                 rf"B = \dfrac{{{self.b_p} - {self.a_p}}}{{2}} + \sqrt{{\dfrac{{({self.b_p} - {self.a_p})^2}}{{4}}  + {self.S_est}}}",
+                rf"B = {aprox_valor(0.5 * (self.b_p - self.a_p) + (0.25 * (self.b_p - self.a_p) ** 2 + self.S_est) ** 0.5)} \ \mathrm{{{self.unidades["comprimento"]}}}",
                 rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
             ]
         else:
             latex_base_lado_2: list = [
                 r"B = \sqrt{\dfrac{S_{est}}{R}}",
                 rf"B = \sqrt{{\dfrac{{{self.S_est}}}{{{self.R}}}}}",
+                rf"B = {aprox_valor((self.S_est / self.R) ** 0.5)} \ \mathrm{{{self.unidades["comprimento"]}}}",
                 rf"B = {self.B} \ \mathrm{{{self.unidades["comprimento"]}}}"
             ]
         imagem_base_lado_2 = Imagem_Latex.criar_imagem(latex_base_lado_2)
@@ -843,14 +854,16 @@ class Mostrar_resultados:
         self.texto_titulo_base_lado_1_sapata.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
         if self.balanco_igual:
             latex_base_lado_1: list = [
-                r"A = B - b + a",
+                r"A = B - b_p + a_p",
                 rf"A = {self.B} - {self.b_p} + {self.a_p}",
+                rf"A = {self.B - self.b_p + self.a_p} \ \mathrm{{{self.unidades["comprimento"]}}}",
                 rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
             ]
         else:
             latex_base_lado_1: list = [
                 r"A = B \cdot R",
                 rf"A = {self.B} \cdot {self.R}",
+                rf"A = {self.B * self.R} \ \mathrm{{{self.unidades["comprimento"]}}}"
                 rf"A = {self.A} \ \mathrm{{{self.unidades["comprimento"]}}}"
             ]
         imagem_base_lado_1 = Imagem_Latex.criar_imagem(latex_base_lado_1)
@@ -890,12 +903,12 @@ class Mostrar_resultados:
         self.c_a = (self.A - self.a_p) / 2
         self.c_b = (self.B - self.b_p) / 2
         latex_base_abas: list = [
-            r"c_a = \dfrac{A - a}{2}",
+            r"c_a = \dfrac{A - a_p}{2}",
             rf"c_a = \dfrac{{{self.A} - {self.a_p}}}{{2}}",
             rf"c_a = {self.c_a} \ \mathrm{{{self.unidades["comprimento"]}}}",
         ]
         latex_base_abas_2: list = [
-            r"c_b = \dfrac{B - b}{2}",
+            r"c_b = \dfrac{B - b_p}{2}",
             rf"c_b = \dfrac{{{self.B} - {self.b_p}}}{{2}}",
             rf"c_b = {self.c_b} \ \mathrm{{{self.unidades["comprimento"]}}}"
         ]
@@ -1168,7 +1181,7 @@ class Mostrar_resultados:
         self.texto_altura_angulo_alfa_equacao_2.grid(column=1, row=1, sticky="w", padx=padx, pady=pady)
 
         self.texto_altura_angulo_alfa = ttk.Label(self.quadro_altura_angulo_alfa)
-        self.texto_altura_angulo_alfa.grid(column=0, row=2, sticky="w", padx=padx, pady=pady)
+        self.texto_altura_angulo_alfa.grid(column=0, row=2, columnspan=2, sticky="w", padx=padx, pady=pady)
         # endregion
 
     def momentos_internos(self):
@@ -1229,7 +1242,7 @@ class Mostrar_resultados:
                 self.quadro_momentos_internos_distancia_referencia.columnconfigure(0, weight=1)
                 self.quadro_momentos_internos_distancia_referencia.columnconfigure(1, weight=1)
                 self.texto_titulo_momentos_internos_distancia_referencia = ttk.Label(self.quadro_momentos_internos_distancia_referencia)
-                self.texto_titulo_momentos_internos_distancia_referencia.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+                self.texto_titulo_momentos_internos_distancia_referencia.grid(column=0, row=0, columnspan=2, sticky="w", padx=padx, pady=pady)
                 latex_momentos_internos_distancia_referencia_1: list = [
                     r"x_A = c_a + 0.15 \cdot a_p",
                     rf"x_A = {self.c_a} + 0.15 \cdot {self.a_p}",
@@ -1260,7 +1273,7 @@ class Mostrar_resultados:
                 self.quadro_momentos_internos_momento_referencia.columnconfigure(0, weight=1)
                 self.quadro_momentos_internos_momento_referencia.columnconfigure(1, weight=1)
                 self.texto_titulo_momentos_internos_momento_referencia = ttk.Label(self.quadro_momentos_internos_momento_referencia)
-                self.texto_titulo_momentos_internos_momento_referencia.grid(column=0, row=0, sticky="w", padx=padx, pady=pady)
+                self.texto_titulo_momentos_internos_momento_referencia.grid(column=0, row=0, columnspan=2, sticky="w", padx=padx, pady=pady)
                 latex_momentos_internos_momento_referencia_1: list = [
                     r"M_{1Ad} = p_d \cdot \dfrac{x_A^2 \cdot B}{2}",
                     rf"M_{{1Ad}} = {self.p_d} \cdot \dfrac{{{self.x_A}^2 \cdot {self.B}}}{{2}}",
@@ -1502,11 +1515,11 @@ class Mostrar_resultados:
 
                 if self.M_a != 0:
                     latex_momentos_uma_excentricidade_tensoes: list = [
-                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{A} \right )"
+                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_{sap}} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{A} \right )"
                     ]
                 elif self.M_b != 0:
                     latex_momentos_uma_excentricidade_tensoes: list = [
-                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_sap} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{B} \right )"
+                        r"\sigma = \dfrac{\gamma_f \cdot N_k}{S_{sap}} \cdot \left ( 1 ± \dfrac{6 \cdot e_d}{B} \right )"
                     ]
                 imagem_momentos_uma_excentricidade_tensoes = Imagem_Latex.criar_imagem(latex_momentos_uma_excentricidade_tensoes)
                 self.texto_momentos_uma_excentricidade_tensoes_equacao = ttk.Label(self.quadro_momentos_uma_excentricidade_tensoes, image=imagem_momentos_uma_excentricidade_tensoes)
@@ -2649,9 +2662,11 @@ class Mostrar_resultados:
 
         # configurações
         largura_canvas = self.A + 100
-        altura_canvas = self.B + 100
+        altura_canvas = 20 + self.B + 30 + self.gancho_vert + self.gancho_incl * sin(radians(self.alfa_inca)) + 50 + 50 + self.h - self.cobrimento + 30 + 20
+        espessura_estrutura = 1
+        espessura_barras = 3
 
-        # region desenho
+        # region desenho plano
         self.canvas_detalhamento = tkinter.Canvas(self.tela_detalhamento,width=largura_canvas,height=altura_canvas)
         self.canvas_detalhamento.pack(expand=True,fill="both",anchor="center")
 
@@ -2666,9 +2681,9 @@ class Mostrar_resultados:
         yp1 = y0 + self.B / 2 + self.b_p / 2
 
         # sapata
-        self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=2)
+        self.canvas_detalhamento.create_rectangle(x0,y0,x1,y1,width=espessura_estrutura)
         # pilar
-        self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=2,fill="#d9d9d9")
+        self.canvas_detalhamento.create_rectangle(xp0,yp0,xp1,yp1,width=espessura_estrutura,fill="#d9d9d9")
         # diagonais
         self.canvas_detalhamento.create_line(x0,y0,xp0,yp0)
         self.canvas_detalhamento.create_line(x0,y1,xp0,yp1)
@@ -2682,40 +2697,42 @@ class Mostrar_resultados:
         # setas armaduras
         self.canvas_detalhamento.create_line(x0 + 5 / 6 * self.A,y0,x0 + 5 / 6 * self.A,y1,width=1,arrow="both")
         self.canvas_detalhamento.create_line(x0,y0 + 1 / 5 * self.B,x1,y0 + 1 / 5 * self.B,width=1,arrow="both")
-        self.canvas_detalhamento.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2,anchor="s",angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
+        self.canvas_detalhamento.create_text(x0 + 5 / 6 * self.A - 1,y0 + self.B / 2, anchor="s", angle=90,text=f"N1 - {self.barras_A} c/{self.s_A}")
         self.canvas_detalhamento.create_text(x0 + self.A / 2,y0 + 1 / 5 * self.B,anchor="s",text=f"N2 - {self.barras_B} c/{self.s_B}")
         # endregion
 
         # region barra A
-        x1_barraA = (x0+ self.cobrimento+ self.gancho_incl * cos(radians(self.alfa_inca)))
-        y1_barraA = (70+ self.B- self.cobrimento- self.gancho_vert- self.gancho_incl * sin(radians(self.alfa_inca)))
+        base_barraA = 20 + self.B + 30 + self.gancho_vert + self.gancho_incl * sin(radians(self.alfa_inca))
+        x1_barraA = x0+ self.cobrimento+ self.gancho_incl * cos(radians(self.alfa_inca))
+        y1_barraA = base_barraA - self.gancho_vert - self.gancho_incl * sin(radians(self.alfa_inca))
         x2_barraA = x0 + self.cobrimento
-        y2_barraA = 70 + self.B - self.cobrimento - self.gancho_vert
+        y2_barraA = base_barraA - self.gancho_vert
         x3_barraA = x0 + self.cobrimento
-        y3_barraA = 70 + self.B - self.cobrimento
+        y3_barraA = base_barraA
         x4_barraA = x0 + self.A - self.cobrimento
         y4_barraA = y3_barraA
         x5_barraA = x0 + self.A - self.cobrimento
         y5_barraA = y2_barraA
-        x6_barraA = (x0+ self.A- self.cobrimento- self.gancho_incl * cos(radians(self.alfa_inca)))
+        x6_barraA = x0 + self.A - self.cobrimento - self.gancho_incl * cos(radians(self.alfa_inca))
         y6_barraA = y1_barraA
-        C_A = (self.A- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
+        C_A = self.A - self.cobrimento * 2 + (self.gancho_vert + self.gancho_incl) * 2
 
-        self.canvas_detalhamento.create_line((x1_barraA, y1_barraA),(x2_barraA, y2_barraA),(x3_barraA, y3_barraA),(x4_barraA, y4_barraA),(x5_barraA, y5_barraA),(x6_barraA, y6_barraA),width=2)
-        self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="n",text=(f"{self.barras_A} N1 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_A} "f"C = {C_A}"))
-        self.canvas_detalhamento.create_text(x0 + self.A / 2,y3_barraA,anchor="s",text=f"{self.A - self.cobrimento * 2}")
-        self.canvas_detalhamento.create_text(x2_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=90,text=f"{self.gancho_vert}")
-        self.canvas_detalhamento.create_text(x4_barraA,y3_barraA - self.gancho_vert / 2,anchor="s",angle=270,text=f"{self.gancho_vert}")
-        self.canvas_detalhamento.create_text(x2_barraA+ self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=self.alfa_inca,text=f"{self.gancho_incl}")
-        self.canvas_detalhamento.create_text(x4_barraA- self.gancho_incl * cos(radians(self.alfa_inca)) / 2,y2_barraA- self.gancho_incl * sin(radians(self.alfa_inca)) / 2,anchor="s",angle=-self.alfa_inca,text=f"{self.gancho_incl}")
+        self.canvas_detalhamento.create_line(x1_barraA, y1_barraA, x2_barraA, y2_barraA, x3_barraA, y3_barraA, x4_barraA, y4_barraA, x5_barraA, y5_barraA, x6_barraA, y6_barraA, width=espessura_barras)
+        self.canvas_detalhamento.create_text(x0 + self.A / 2, y3_barraA, anchor="n", text=(f"{self.barras_A} N1 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_A} "f"C = {C_A}"))
+        self.canvas_detalhamento.create_text(x0 + self.A / 2, y3_barraA, anchor="s", text=f"{self.A - self.cobrimento * 2}")
+        self.canvas_detalhamento.create_text(x2_barraA, y3_barraA - self.gancho_vert / 2,anchor="n", angle=90, text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x4_barraA, y3_barraA - self.gancho_vert / 2,anchor="n", angle=270, text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x2_barraA + self.gancho_incl * cos(radians(self.alfa_inca)) / 2, y2_barraA - self.gancho_incl * sin(radians(self.alfa_inca)) / 2, anchor="s",angle=self.alfa_inca, text=f"{self.gancho_incl}")
+        self.canvas_detalhamento.create_text(x4_barraA - self.gancho_incl * cos(radians(self.alfa_inca)) / 2, y2_barraA - self.gancho_incl * sin(radians(self.alfa_inca)) / 2, anchor="s",angle=-self.alfa_inca, text=f"{self.gancho_incl}")
         # endregion
 
         # region barra B
-        x1_barraB = (70+ self.A- self.cobrimento- self.gancho_vert- self.gancho_incl * cos(radians(90 - self.alfa_incb)))
-        y1_barraB = (y0+ self.cobrimento+ self.gancho_incl * sin(radians(90 - self.alfa_incb)))
-        x2_barraB = (70+ self.A- self.cobrimento- self.gancho_vert)
+        base_barraB = 20 + self.A + 30 + self.gancho_vert + self.gancho_incl * cos(radians(90 - self.alfa_incb))
+        x1_barraB = base_barraB - self.gancho_vert - self.gancho_incl * cos(radians(90 - self.alfa_incb))
+        y1_barraB = y0+ self.cobrimento+ self.gancho_incl * sin(radians(90 - self.alfa_incb))
+        x2_barraB = base_barraB - self.gancho_vert
         y2_barraB = y0 + self.cobrimento
-        x3_barraB = (70+ self.A- self.cobrimento)
+        x3_barraB = base_barraB
         y3_barraB = y0 + self.cobrimento
         x4_barraB = x3_barraB
         y4_barraB = y0 + self.B - self.cobrimento
@@ -2725,14 +2742,151 @@ class Mostrar_resultados:
         y6_barraB = (y0+ self.B- self.cobrimento- self.gancho_incl * sin(radians(90 - self.alfa_incb)))
         C_B = (self.B- self.cobrimento * 2+ (self.gancho_vert + self.gancho_incl) * 2)
 
-        self.canvas_detalhamento.create_line((x1_barraB, y1_barraB),(x2_barraB, y2_barraB),(x3_barraB, y3_barraB),(x4_barraB, y4_barraB),(x5_barraB, y5_barraB),(x6_barraB, y6_barraB),width=2)
+        self.canvas_detalhamento.create_line((x1_barraB, y1_barraB),(x2_barraB, y2_barraB),(x3_barraB, y3_barraB),(x4_barraB, y4_barraB),(x5_barraB, y5_barraB),(x6_barraB, y6_barraB),width=espessura_barras)
         self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="n",angle=90,text=(f"{self.barras_B} N2 - "f"Ø {self.bitola_sapata} "f"{self.unidades['bitola']} "f"c/{self.s_B} "f"C = {C_B}"))
         self.canvas_detalhamento.create_text(x3_barraB,y0 + self.B / 2,anchor="s",angle=90,text=f"{self.B - self.cobrimento * 2}")
-        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y2_barraB,anchor="s",text=f"{self.gancho_vert}")
-        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y4_barraB,anchor="s",angle=180,text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y2_barraB,anchor="n",text=f"{self.gancho_vert}")
+        self.canvas_detalhamento.create_text(x3_barraB - self.gancho_vert / 2,y4_barraB,anchor="n",angle=180,text=f"{self.gancho_vert}")
         self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y2_barraB+ self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 - self.alfa_incb,text=f"{self.gancho_incl}")
         self.canvas_detalhamento.create_text(x2_barraB- self.gancho_incl * cos(radians(90 - self.alfa_incb)) / 2,y4_barraB- self.gancho_incl * sin(radians(90 - self.alfa_incb)) / 2,anchor="s",angle=90 + self.alfa_incb,text=f"{self.gancho_incl}")
         # endregion
+
+        # region perfil sapata
+        p_x1 = x0 + self.A / 2 - self.a_p / 2
+        p_y1 = base_barraA + 50
+        p_x2 = p_x1
+        p_y2 = p_y1 + 50
+        p_x3 = x0
+        p_y3 = p_y2 + self.h - self.h_0
+        p_x4 = p_x3
+        p_y4 = p_y2 + self.h
+        p_x5 = x0 + self.A
+        p_y5 = p_y4
+        p_x6 = p_x5
+        p_y6 = p_y3
+        p_x7 = x0 + self.A / 2 + self.a_p / 2
+        p_y7 = p_y2
+        p_x8 = p_x7
+        p_y8 = p_y1
+        self.canvas_detalhamento.create_line(p_x1, p_y1, p_x2, p_y2, p_x3, p_y3, p_x4, p_y4, p_x5, p_y5, p_x6, p_y6, p_x7, p_y7, p_x8, p_y8, width=espessura_estrutura)
+        # notação
+        p_pil_nota_x1 = p_x8
+        p_pil_nota_x2 = p_x5
+        p_pil_nota_med = p_pil_nota_x1 + (p_pil_nota_x2 - p_pil_nota_x1) / 2
+        p_pil_nota_y = p_y1 + 30
+        self.canvas_detalhamento.create_line(p_pil_nota_x1, p_pil_nota_y, p_pil_nota_x2, p_pil_nota_y, arrow="both")
+        self.canvas_detalhamento.create_text(p_pil_nota_med, p_pil_nota_y, anchor="s", text=f"{self.c_a}")
+
+        p_cota_x1 = p_x5 + 30
+        p_cota_x2 = p_x5 + 60
+        self.canvas_detalhamento.create_line(p_cota_x1, p_y3, p_cota_x1, p_y3 - 15, arrow="first")
+        self.canvas_detalhamento.create_line(p_cota_x1, p_y4, p_cota_x1, p_y4 + 15, arrow="first")
+        self.canvas_detalhamento.create_text(p_cota_x1, p_y3 + (p_y4 - p_y3) / 2, anchor="center", angle=90, text=f"{self.h_0}")
+
+        self.canvas_detalhamento.create_line(p_cota_x2, p_y2, p_cota_x2, p_y4, arrow="both")
+        self.canvas_detalhamento.create_text(p_cota_x2, p_y2 + (p_y4 - p_y2) / 2, anchor="s", angle=90, text=f"{self.h}")
+
+        self.canvas_detalhamento.create_line(p_x5 + 5, p_y5, p_cota_x2 + 5, p_y5)
+        self.canvas_detalhamento.create_line(p_x6 + 5, p_y6, p_cota_x1 + 5, p_y6)
+        self.canvas_detalhamento.create_line(p_x2, p_y2, p_x7, p_y7, dash=5, dashoffset=5)
+        self.canvas_detalhamento.create_line(p_x7 + 5, p_y7, p_cota_x2 + 5, p_y7)
+
+        # seguimento tracejado baixo
+        ps_x1 = x0
+        ps_y1 = y1 + 5
+        ps_x2 = x1
+        ps_y2 = p_y3 - 5
+        self.canvas_detalhamento.create_line(ps_x1, ps_y1, ps_x1, ps_y2, dash=10)
+        self.canvas_detalhamento.create_line(ps_x2, ps_y1, ps_x2, ps_y2, dash=10)
+        # seguimento tracejado lateral
+        psl_x1 = x1 + 5
+        psl_y1 = y0
+        psl_x2 = base_barraB + 20
+        psl_y2 = y1
+        self.canvas_detalhamento.create_line(psl_x1, psl_y1, psl_x2, psl_y1, dash=10)
+        self.canvas_detalhamento.create_line(psl_x1, psl_y2, psl_x2, psl_y2, dash=10)
+        # endregion
+
+        # region perfil pilar
+        # corte
+        corte_x1 = p_x1 - 10
+        corte_y1 = p_y1
+        corte_x2 = x0 + self.A / 2 - 10
+        corte_y2 = p_y1
+        corte_x3 = corte_x2 + 5
+        corte_y3 = p_y1 + 10
+        corte_x4 = corte_x2 + 15
+        corte_y4 = p_y1 - 10
+        corte_x5 = corte_x2 + 20
+        corte_y5 = p_y1
+        corte_x6 = p_x7 + 10
+        corte_y6 = p_y1
+        self.canvas_detalhamento.create_line(corte_x1, corte_y1, corte_x2, corte_y2, corte_x3, corte_y3, corte_x4, corte_y4, corte_x5, corte_y5, corte_x6, corte_y6, width=espessura_estrutura)
+        # barras
+        p_barra_x1 = p_x1 + self.cobrimento
+        p_barra_y1 = p_y1
+        p_barra_x2 = p_barra_x1
+        p_barra_y2 = p_y1 + 50 + self.d - (espessura_barras * 2)
+        p_barra_x3 = p_barra_x1 + (p_x8 - p_x1 - self.cobrimento) / 3
+        p_barra_y3 = p_barra_y2
+        self.canvas_detalhamento.create_line(p_barra_x1, p_barra_y1, p_barra_x2, p_barra_y2, p_barra_x3, p_barra_y3, width=espessura_barras)
+        p_barra_x4 = p_x8 - self.cobrimento
+        p_barra_y4 = p_y1
+        p_barra_x5 = p_barra_x4
+        p_barra_y5 = p_y1 + 50 + self.d - (espessura_barras * 2)
+        p_barra_x6 = p_barra_x4 - (p_x8 - p_x1 - self.cobrimento) / 3
+        p_barra_y6 = p_barra_y5
+        self.canvas_detalhamento.create_line(p_barra_x4, p_barra_y4, p_barra_x5, p_barra_y5, p_barra_x6, p_barra_y6, width=espessura_barras)
+        # notação
+        p_barra_nota_x1 = p_barra_x1
+        p_barra_nota_y1 = p_y1 + 30
+        p_barra_nota_x2 = p_barra_x1 - 15
+        p_barra_nota_y2 = p_y1 + 15
+        p_barra_nota_x3 = x0 + self.cobrimento
+        p_barra_nota_y3 = p_y1 + 15
+        p_barra_nota_med = p_barra_nota_x3 + (p_barra_nota_x2 - p_barra_nota_x3) / 2
+        self.canvas_detalhamento.create_line(p_barra_nota_x1, p_barra_nota_y1, p_barra_nota_x2, p_barra_nota_y2, p_barra_nota_x3, p_barra_nota_y3, arrow="first")
+        self.canvas_detalhamento.create_text(p_barra_nota_med, p_barra_nota_y2, anchor="s", text="Ø_pil")
+        # endregion
+
+        # region perfil barras
+        # barra A
+        x1_p_barra = x0 + self.cobrimento + self.gancho_incl * cos(radians(self.alfa_inca))
+        y1_p_barra = p_y4 - self.cobrimento - self.gancho_vert - self.gancho_incl * sin(radians(self.alfa_inca))
+        x2_p_barra = x0 + self.cobrimento
+        y2_p_barra = p_y4 - self.cobrimento - self.gancho_vert
+        x3_p_barra = x0 + self.cobrimento
+        y3_p_barra = p_y4 - self.cobrimento
+        x4_p_barra = x0 + self.A - self.cobrimento
+        y4_p_barra = y3_p_barra
+        x5_p_barra = x0 + self.A - self.cobrimento
+        y5_p_barra = y2_p_barra
+        x6_p_barra = x0 + self.A - self.cobrimento - self.gancho_incl * cos(radians(self.alfa_inca))
+        y6_p_barra = y1_p_barra
+        C_A = self.A - self.cobrimento * 2 + (self.gancho_vert + self.gancho_incl) * 2
+        self.canvas_detalhamento.create_line(x1_p_barra, y1_p_barra, x2_p_barra, y2_p_barra, x3_p_barra, y3_p_barra, x4_p_barra, y4_p_barra, x5_p_barra, y5_p_barra, x6_p_barra, y6_p_barra, width=espessura_barras)
+        # notação
+        nba_x1 = x0 + (4 * self.A / 5)
+        nba_y1 = y3_p_barra
+        nba_x2 = nba_x1 + 15
+        nba_y2 = nba_y1 + 30
+        self.canvas_detalhamento.create_line(nba_x1, nba_y1, nba_x2, nba_y2, arrow="first")
+        self.canvas_detalhamento.create_text(nba_x2, nba_y2, anchor="n", text=(f"{self.barras_A} N1"))
+
+        # barra B
+        p_circ_y = p_y4 - self.cobrimento - espessura_barras
+        nbb_x = x0 + (self.A / 5) - 15
+        nbb_y = nba_y1 + 30
+        for i in range(self.barras_B):
+            p_circ_x = x0 + self.cobrimento + espessura_barras + self.s_B * i
+            self.canvas_detalhamento.create_oval(p_circ_x, p_circ_y, p_circ_x, p_circ_y, width=espessura_barras)
+            #notação
+            if i != 0 and i < self.barras_B / 5 + 1:
+                self.canvas_detalhamento.create_line(p_circ_x, p_circ_y, nbb_x, nbb_y, arrow="first")
+        self.canvas_detalhamento.create_text(nbb_x, nbb_y, anchor="n", text=(f"{self.barras_B} N2"))
+
+        # endregion
+
 
     def diagonal_comprimida(self):
         # define a tela diagonal comprimida
@@ -3689,33 +3843,39 @@ class Mostrar_resultados:
         self.texto_escorregamento.grid(row=0,column=0,sticky="w",padx=padx,pady=pady)
 
 
+figura_imagem = None
 # classe que cria imagens de equações
 class Imagem_Latex:
     @staticmethod
     def tem_fracao(texto: str) -> int:
-        """Retorna o nível de frações da expressão."""
         quantidade = texto.count(r"\frac{") + texto.count(r"\dfrac{")
+        return 4  if quantidade >= 1 else 3
 
-        if quantidade >= 1:
-            return 4  # com fração
-        return 3  # sem fração
-
-    def criar_imagem(latex, tamanho=3):
+    def criar_imagem(latex: list, tamanho=10):
+        global figura_imagem
         """ Cria imagens a partir de equações em Latex."""
-        qt = 0
-        espacamento: list = []
-        for i in latex:
-            qt += Imagem_Latex.tem_fracao(i)
-            espacamento.append(Imagem_Latex.tem_fracao(i))
-        div = 1 / qt
+        if not latex:
+            return None
 
-        largura = max(4.0, len(latex) * 0.12)
-        altura = qt * 0.05
-        fig, ax = plt.subplots(figsize=(largura, altura))
+        espacamento = [Imagem_Latex.tem_fracao(i) for i in latex]
+        qt = sum(espacamento)
+        div = 1 / qt if qt > 0 else 1.0
+
+        largura = max(1.0, len(latex) * 0.12)
+        altura = qt * 0.16
+
+        if figura_imagem is None:
+            figura_imagem = plt.figure()
+
+        fig = figura_imagem
+        fig.clear()  # Limpa o conteúdo anterior
+        fig.set_size_inches(largura, altura)  # Redimensiona a existente
+
+        ax = fig.add_subplot(111)
+        ax.axis('off')
 
         y = 1.0
-        cont = 0
-        for linha in latex:
+        for cont, linha in enumerate(latex):
             ax.text(
                 0.0,
                 y,
@@ -3725,18 +3885,21 @@ class Imagem_Latex:
                 va='top'
             )
             y -= espacamento[cont] * div
-            cont += 1
-        ax.axis('off')
 
-        caminho = "temp.png"
+        buffer = BytesIO()
         fig.savefig(
-            caminho,
+            buffer,
+            format="png",
             transparent=True,
             bbox_inches='tight',
             pad_inches=0.0,
-            dpi=300
+            dpi=100
         )
-        plt.close(fig)
+        ax.clear()
+        buffer.seek(0)
+        imagem = Image.open(buffer)
+        imagem.load()
+        buffer.close()
 
-        return ImageTk.PhotoImage(Image.open(caminho))
+        return ImageTk.PhotoImage(imagem)
 

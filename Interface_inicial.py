@@ -1,5 +1,5 @@
 # geral
-import tkinter, ttkthemes
+import tkinter
 from tkinter import ttk
 
 # arquivos do programa
@@ -18,7 +18,7 @@ def avancar_carregado(dados):
     Interface_notebook.Notebook(tela_inicial_root, tela_inicial_tradutor, dados)
 
 class Tela_de_inicio:
-    def __init__(self, root: ttkthemes.ThemedTk, traducao):
+    def __init__(self, root: tkinter.Tk, traducao):
         self.tela_inicio = None
         self.tela_saudacao = None
         self.texto_saudacao = None

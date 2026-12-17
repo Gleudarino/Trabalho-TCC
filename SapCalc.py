@@ -1,5 +1,6 @@
 # geral
-import ttkthemes, os, sys
+import tkinter, os, sys
+from tkinter import ttk
 from PIL import Image, ImageTk
 
 # arquivos do programa
@@ -17,7 +18,7 @@ unidades_atuais = {"comprimento": "cm", "força": "kN", "momento": "kN.cm", "ten
 
 def principal() -> None:
     # criar janela
-    root = ttkthemes.ThemedTk()
+    root = tkinter.Tk()
     root.title("SapCalc")
     root.geometry("1080x720+50+50")
     root.resizable(False, False)
@@ -51,4 +52,7 @@ def principal() -> None:
 
 if __name__ == '__main__':
     principal()
+
+# comando para criar o arquivo
+# pyinstaller --onefile --windowed --icon=icone.ico --collect-all=matplotlib --add-data "idiomas;idiomas" --add-data "icone.png;." SapCalc.py
 

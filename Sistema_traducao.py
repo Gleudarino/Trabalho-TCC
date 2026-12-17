@@ -1,5 +1,13 @@
 # geral
-import json, os
+import json, os, sys
+
+
+def caminho_relativo(caminho):
+    try:
+        base_path = sys._MEIPASS
+    except AttributeError:
+        base_path = os.path.abspath(".")
+    return os.path.join(base_path, caminho)
 
 
 class Tradutor:
@@ -10,7 +18,9 @@ class Tradutor:
         self.carregar()
 
     def carregar(self):
-        caminho = os.path.join("idiomas", f"{self.idioma}.json")
+        caminho = caminho_relativo(
+            os.path.join("idiomas", f"{self.idioma}.json")
+        )
         with open(caminho, encoding="utf-8") as f:
             self.dados = json.load(f)
 
@@ -21,7 +31,7 @@ class Tradutor:
             for p in partes:
                 valor = valor[p]
             return valor
-        except:
+        except KeyError:
             return chave
 
     def mudar_idioma(self, novo_idioma):

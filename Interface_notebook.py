@@ -1,5 +1,5 @@
 # geral
-import tkinter, ttkthemes
+import tkinter
 from tkinter import ttk
 
 import Interface_resultados
@@ -21,7 +21,7 @@ def salvar_dados_notebook():
     atualizar_infos.atualizar_dados(dados_para_salvar)
 
 class Notebook:
-    def __init__(self, root: ttkthemes.ThemedTk, traducao, dados: dict) -> None:
+    def __init__(self, root: tkinter.Tk, traducao, dados: dict) -> None:
 
         self.notebook = None
         self.lista_abas_notebook: list = []
